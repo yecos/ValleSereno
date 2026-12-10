@@ -63,11 +63,11 @@ function newGame(isDemo) {
     else if (y >= 7 && x <= 17) { const v = r(); k = v < .13 ? 'rock' : v < .33 ? 'weed' : 'grass'; }
     row.push({ k }); } map.push(row); }
   for (const b of BLDS) if (b.x < 18 && !b.scene) for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) map[y][x] = { k: 'bld', b: b.id };
-  decorate(map); farmExtras(map); buildTown(map, r); buildDistrict(map, r); townExtras(map); farmExits(map); layoutFarm(map); sprinkleWood(map, 14, 5, r);
+  decorate(map); farmExtras(map); buildTown(map, r); buildDistrict(map, r); townExtras(map); farmExits(map); layoutFarm(map); clearPathTrees(map); sprinkleWood(map, 14, 5, r);
   G = { v: 3, own: ['azada', 'regadera', 'martillo', 'semillas', 'mano'], lvl: { azada: 1, regadera: 1, martillo: 1 }, ores: { cobre: 0, plata: 0, oro: 0 }, animals: [], fodder: 0, trough: 0, fr: {}, talk: {}, gift: {}, house: 0, fest: {}, ach: {}, seasonShip: 0, ended: false, day: 1, season: 0, year: 1, min: 360, money: 500, st: 100, tool: 0, sel: 'nabo', seeds: { nabo: 1 }, bag: {}, feed: 0, water: 20,
     weather: 'sol', tomorrow: 'sol', ship: 0, shipN: 0, map, hens: [], eggs: [], total: 0, scene: 'farm', stats: {}, quest: 0 };
   P = { x: 4 * T + 8, y: 5 * T + 8, dir: 'down', walk: 0, hold: null, ride: false };
-  phase1Defaults(G); G.v = 7;
+  phase1Defaults(G); G.v = 11;
   if (isDemo) {
     const kinds = ['nabo', 'papa', 'pepino', 'nabo', 'papa', 'pepino'];
     for (let y = 8; y <= 11; y++) for (let x = 3; x <= 10; x++) { const id = kinds[(x + y) % 6]; map[y][x] = { k: 'soil', wet: (x + y) % 3 > 0, crop: { type: id, age: x < 7 ? CROPS[id].days : 2 + (x % 3) } }; }
@@ -88,6 +88,9 @@ function migrate() {
   if (G.v < 5) { for (const row of G.map) while (row.length < MW) row.push({ k: 'grass' }); buildDistrict(G.map, rng(55)); farmExits(G.map); G.v = 5; }
   if (G.v < 6) { B.migrate(G); G.v = 6; }
   if (G.v < 7) { layoutFarm(G.map); G.v = 7; }
+  if (G.v < 8) { clearPathTrees(G.map); G.v = 8; }
+  if (G.v < 9) { layoutFarm(G.map); G.v = 9; }
+  if (G.v < 11) { clearPathTrees(G.map); G.v = 11; }
   G.coopCap = G.coopCap || 6; G.barnCap = G.barnCap || 6; G.books = G.books || {};
 }
 function save() { if (demo) return; PLATFORM.store.set(SAVE, JSON.stringify({ G, P: { x: P.x, y: P.y, dir: P.dir, hold: P.hold || null, ride: !!P.ride } })); }
@@ -574,6 +577,16 @@ function layoutFarm(map) {
   // comedero del potrero a un costado, para no tapar la entrada del establo
   if (map[10][19].k === 'trough') set(19, 10, { k: 'grass' });
   set(23, 11, { k: 'trough' });
+  // borde este de la granja: seto bajo en vez de árboles altos, para ver el potrero y el silo
+  for (let y = 5; y <= 18; y++) if (map[y][25].k === 'tree') set(25, y, { k: 'bush' });
+}
+function clearPathTrees(map) {
+  const walk = k => k === 'path' || k === 'bridge' || k === 'stone' || k === 'exit';
+  for (let y = 0; y < map.length; y++) for (let x = 0; x < map[0].length; x++) {
+    if (map[y][x].k !== 'tree') continue;
+    if ((y >= 1 && walk(map[y - 1][x].k)) || (y >= 2 && walk(map[y - 2][x].k))) map[y][x] = { k: 'bush', g: map[y][x].g };
+    else if ([-2, -1, 1, 2].some(d => map[y][x + d] && map[y][x + d].k === 'exit')) map[y][x] = { k: 'bush', g: map[y][x].g };
+  }
 }
 function townExtras(map) {
   for (let y = 1; y <= 3; y++) { map[y][50] = { k: 'stone' }; map[y][54] = { k: 'stone' }; for (let x = 51; x <= 53; x++) map[y][x] = { k: 'water', hot: 1 }; }
@@ -666,13 +679,32 @@ function updateCharge(dt) {
   charge.t += dt; const max = G.lvl[charge.tool] || 1, lv = Math.min(max, 1 + Math.floor(charge.t / .45));
   if (lv > charge.lvl) { charge.lvl = lv; AUD.sfx('blip'); emit('spark', P.x, P.y - 8, 4 + lv * 2); }
 }
+// El perro sigue el rastro de tus pasos (como en BTN): nunca te cruza, no tiembla al frenar
+// y se sienta cuando te detienes. El rastro va por donde tú caminaste, así no se atasca en cercas.
+let dogTrail = [], dogScene = '';
 function updatePets(dt) {
-  const d = G.dog; if (!d || demo) return;
-  if (G.scene === 'farm') {
-    const tx = P.x - 14, ty = P.y + 6, dx = tx - d.x, dy = ty - d.y, dist = Math.hypot(dx, dy);
-    if (dist > 160) { d.x = tx; d.y = ty; }
-    else if (dist > 20) { const sp = (dist > 60 ? 95 : 62) * dt, mx = dx / dist * sp, my = dy / dist * sp; if (free(d.x + mx, d.y)) d.x += mx; if (free(d.x, d.y + my)) d.y += my; d.face = dx < 0 ? 'left' : 'right'; d.walk = (d.walk || 0) + dt * 8; d.idle = 0; }
-    else { d.walk = 0; d.idle = (d.idle || 0) + dt; }
+  const d = G.dog; if (!d || demo) { if (P.ride && G.horse) { G.horse.x = P.x; G.horse.y = P.y; } return; }
+  if (G.scene !== 'farm') { dogScene = G.scene; dogTrail = []; }
+  else {
+    if (dogScene !== 'farm') { dogScene = 'farm'; dogTrail = []; if (Math.hypot(d.x - P.x, d.y - P.y) > 48) { d.x = P.x - 12; d.y = P.y + 4; } }
+    const last = dogTrail[dogTrail.length - 1];
+    if (!last || Math.hypot(P.x - last.x, P.y - last.y) >= 3) { dogTrail.push({ x: P.x, y: P.y + 4 }); if (dogTrail.length > 90) dogTrail.shift(); }
+    // punto del rastro a ~22 px detrás del jugador
+    let k = dogTrail.length - 1, acc = 0;
+    while (k > 0 && acc < 22) { acc += Math.hypot(dogTrail[k].x - dogTrail[k - 1].x, dogTrail[k].y - dogTrail[k - 1].y); k--; }
+    const tgt = dogTrail[k] || { x: P.x - 12, y: P.y + 4 }, dx = tgt.x - d.x, dy = tgt.y - d.y, dist = Math.hypot(dx, dy), far = Math.hypot(P.x - d.x, P.y - d.y);
+    if (far > 200) { d.x = tgt.x; d.y = tgt.y; dogTrail = dogTrail.slice(-2); }
+    // arranca si quedó lejos y frena al llegar (con margen, para no alternar cada cuadro)
+    if (!d.run && dist > 10) d.run = true;
+    if (d.run && dist < 2) d.run = false;
+    if (d.run) {
+      const sp = Math.min(dist, (far > 70 ? 96 : 66) * dt), vx = dx / dist * sp, vy = dy / dist * sp;
+      d.x += vx; d.y += vy;
+      if (Math.abs(vx) > Math.abs(vy) * .6 && Math.abs(vx) > .05) d.face = vx < 0 ? 'left' : 'right';
+      d.walk = (d.walk || 0) + dt * (far > 70 ? 11 : 8); d.idle = 0;
+    } else { d.walk = 0; d.idle = (d.idle || 0) + dt; }
+    // ya quieto, mira hacia el jugador
+    if (!d.run && Math.abs(P.x - d.x) > 4) d.face = P.x < d.x ? 'left' : 'right';
   }
   if (P.ride && G.horse) { G.horse.x = P.x; G.horse.y = P.y; }
 }
@@ -745,7 +777,7 @@ function genHill() {
     if (m[y][x].k !== 'grass' || keep.some(([a, b]) => Math.abs(a - x) <= 1 && Math.abs(b - y) <= 1)) continue;
     const v = r(); m[y][x] = v < .07 ? { k: 'tree' } : v < .1 ? { k: 'bush' } : v < .12 ? { k: 'rock' } : v < .135 ? { k: 'stump' } : v < .17 ? { k: 'flower', v: Math.floor(r() * 4) } : { k: 'grass' };
   }
-  return m;
+  clearPathTrees(m); return m;
 }
 function genBeach() {
   const r = rng(91), W = 40, H = 16, m = frame(W, H, 'sand');
@@ -754,7 +786,7 @@ function genBeach() {
   m[0][20] = { k: 'exit', to: 'farm', tx: 41, ty: 18 }; m[1][20] = { k: 'path' };
   for (let i = 0; i < 9; i++) { const x = 2 + Math.floor(r() * 36), y = 2 + Math.floor(r() * 6); if (m[y][x].k === 'sand' && Math.abs(x - 20) > 2) m[y][x] = { k: 'palm', g: 'sand' }; }
   for (let i = 0; i < 4; i++) { const x = 2 + Math.floor(r() * 36), y = 3 + Math.floor(r() * 6); if (m[y][x].k === 'sand') m[y][x] = { k: 'rock', g: 'sand' }; }
-  return m;
+  clearPathTrees(m); return m;
 }
 function genMine(floor) {
   const r = Math.random, W = 18, H = 13, m = frame(W, H, 'cave', 'cwall');
@@ -957,7 +989,6 @@ function act() {
   if (P.hold && !(t.k === 'bld' && !['caja', 'casa', 'establo', 'gallinero', 'silo', 'casaL', 'casaT', 'casaA', 'casaB'].includes(t.b))) return actHolding(x, y, t);
   const gi = G.ground.findIndex(g => g.x === x && g.y === y);
   if (gi >= 0) { lift(G.ground[gi].id); G.ground.splice(gi, 1); return; }
-  if (G.dog && Math.abs(G.dog.x - (x * T + 8)) < 12 && Math.abs(G.dog.y - (y * T + 8)) < 12) return dogAct();
   if (G.horse && Math.abs(G.horse.x - (x * T + 8)) < 16 && Math.abs(G.horse.y - (y * T + 8)) < 14) return horseAct(tool);
   if (t.hot) return bathe();
   if (t.k === 'forage') { lift(t.id); M[y][x] = { k: floorKind(), g: t.g }; stat('forage'); emit('spark', x * T + 8, y * T + 8, 6); checkAch(); return; }
@@ -965,6 +996,7 @@ function act() {
   if (t.k === 'bld' && t.b === 'silo') return toast(`Silo: ${G.fodder} de forraje. Córtalo con la hoz o cómpralo con Julián.`);
   const npc = npcAt(x * T + 8, y * T + 8);
   if (npc) { npc.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[P.dir]; return talk(npc); }
+  if (G.dog && Math.abs(G.dog.x - (x * T + 8)) < 12 && Math.abs(G.dog.y - (y * T + 8)) < 12) return dogAct();
   const an = G.animals.find(a => Math.abs(a.x - (x * T + 8)) < 13 && Math.abs(a.y - (y * T + 8)) < 12);
   if (an) return animalAct(an, tool);
   if (t.k === 'trough') return fillTrough();
@@ -1269,6 +1301,14 @@ const DARK = '#2b1a10';
 const sc = document.createElement('canvas'), sx2 = sc.getContext('2d');
 let splashes = [];
 function shadow(x, y, w) { ctx.fillStyle = 'rgba(26,20,48,.26)'; ctx.fillRect(Math.round(x - w / 2) + 1, Math.round(y) - 1, w - 2, 1); ctx.fillRect(Math.round(x - w / 2), Math.round(y), w, 2); ctx.fillRect(Math.round(x - w / 2) + 1, Math.round(y) + 2, w - 2, 1); }
+// ¿Hay alguien (jugador o vecino) detrás de este follaje? Así el árbol se vuelve translúcido y no tapa el camino.
+function behind(x, y, w, h, base) {
+  const inside = (px, py) => px > x && px < x + w && py - 10 > y && py < base;
+  if (inside(P.x, P.y)) return true;
+  if (G.dog && G.scene === 'farm' && inside(G.dog.x, G.dog.y)) return true;
+  for (const n of npcs) if (n.vis && n.scene === G.scene && inside(n.x, n.y)) return true;
+  return false;
+}
 function dImg(img, x, y) { ctx.drawImage(img, Math.round(x), Math.round(y)); }
 function dSkew(img, x, y, base, k) { if (Math.abs(k) < .015) return dImg(img, x, y); ctx.save(); ctx.transform(1, 0, k, 1, -k * base, 0); ctx.drawImage(img, Math.round(x), Math.round(y)); ctx.restore(); }
 function wind(t) { return (G.weather === 'lluvia' ? .9 : .5) + .3 * Math.sin(t * .37) + .22 * Math.sin(t * 1.13 + 1); }
@@ -1418,13 +1458,14 @@ function render(dt) {
     drawBlades(now, x0, y0, x1, y1);
     if (!mine && (x0 < 0 || y0 < 0 || x1 > MWc || y1 > MHc)) { ctx.fillStyle = FORP[G.season][1]; ctx.fillRect(-T * 2, -T * 2, (MWc + 4) * T, T * 2); ctx.fillRect(-T * 2, 0, T * 2, MHc * T); ctx.fillRect(MWc * T, 0, T * 2, MHc * T); ctx.fillRect(-T * 2, MHc * T, (MWc + 4) * T, T * 2); }
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      if (y >= MHc && !mine) continue; // fuera del mapa por abajo: sin árboles que tapen la última fila
       const tl = (x < 0 || y < 0 || x >= MWc || y >= MHc) ? { k: mine ? 'cwall' : 'tree' } : M[y][x], px = x * T, py = y * T, by = py + T;
       switch (tl.k) {
         case 'tree': {
-          const tr = SPR.trees2[G.season][(h3(x, y, 90) * 3) | 0], ox = Math.round((h3(x, y, 91) - .5) * 6), oy = Math.round((h3(x, y, 92) - .5) * 4);
+          const tr = SPR.trees2[G.season][(h3(x, y, 90) * 3) | 0], ox = Math.round((h3(x, y, 91) - .5) * 6), oy = Math.round((h3(x, y, 92) - .5) * 4) + (y === MHc - 1 ? 18 : 0);
           const dx = px + 8 - (tr.trunk.width >> 1) + ox, dy = py + 17 - tr.trunk.height + oy, base = dy + tr.trunk.height - 3;
           const sw = Math.round(Math.sin(t * 1.25 + x * .9 + y * 1.7) * wn * 1.1);
-          list.push({ y: by + oy, sh: [tr.full, dx, dy, base], f: () => { shadow(px + 8 + ox, base, 14); dImg(tr.trunk, dx, dy); dImg(tr.canopy, dx + sw, dy); } });
+          list.push({ y: by + oy, sh: [tr.full, dx, dy, base], f: () => { shadow(px + 8 + ox, base, 14); dImg(tr.trunk, dx, dy); const hid = behind(dx - 2, dy, tr.canopy.width + 4, base - dy - 2, base); if (hid) ctx.globalAlpha = .42; dImg(tr.canopy, dx + sw, dy); ctx.globalAlpha = 1; } });
           break;
         }
         case 'rock': { const v = (h3(x, y, 93) * 3) | 0, img = tl.gem ? SPR.crystal[(x + y) % 2] : (G.season < 2 && !mine && h3(x, y, 94) > .6 ? SPR.moss : SPR.rocks2)[v]; list.push({ y: by - 2, sh: [img, px - 1, py + 2, py + 14], f: () => { shadow(px + 8, py + 14, 13); dImg(img, px - 1, py + 2); } }); break; }
@@ -1463,7 +1504,7 @@ function render(dt) {
     for (const b of BLDS) if (b.spr && !b.d && b.x * T < cam.x + vw + 64 && (b.x + b.w) * T > cam.x - 64) { const img = b.spr === 'gallinero' ? B.coopSprite(G.season) : SPR.building(b.spr, G.season), bx = b.x * T + Math.round((b.w * T - img.width) / 2), by2 = (b.y + b.h) * T - img.height + 2; list.push({ y: (b.y + b.h) * T, sh: [img, bx, by2, (b.y + b.h) * T - 1], f: () => dImg(img, bx, by2) }); }
     { const si = SPR.siloS(G.season); list.push({ y: 10 * T, sh: [si, 24 * T - 3, 10 * T - si.height + 1, 10 * T - 1], f: () => dImg(si, 24 * T - 3, 10 * T - si.height + 1) }); }
     for (const g of G.ground) { const ic = itemCanvas(g.id); list.push({ y: g.y * T + 12, f: () => { shadow(g.x * T + 8, g.y * T + 13, 8); dImg(ic, g.x * T + 8 - (ic.width >> 1), g.y * T + 12 - ic.height); } }); }
-    if (G.dog && !demo) { const d = G.dog, img = d.walk ? SPR.dog[d.face || 'right'][Math.floor(d.walk) % 2] : (d.face === 'left' ? SPR.dog.sitL : SPR.dog.sit); list.push({ y: d.y + 4, sh: [img, d.x - 7, d.y - img.height + 5, d.y + 5], f: () => { shadow(d.x, d.y + 5, 10); dImg(img, d.x - 7, d.y - img.height + 5); } }); }
+    if (G.dog && !demo) { const d = G.dog, img = d.run ? SPR.dog[d.face || 'right'][Math.floor(d.walk) % 2] : (d.idle || 0) < .8 ? SPR.dog[d.face || 'right'][0] : (d.face === 'left' ? SPR.dog.sitL : SPR.dog.sit); list.push({ y: d.y + 4, sh: [img, d.x - 7, d.y - img.height + 5, d.y + 5], f: () => { shadow(d.x, d.y + 5, 10); dImg(img, d.x - 7, d.y - img.height + 5); } }); }
     if (G.horse && !P.ride && !demo) { const h = G.horse, img = SPR.horse[h.face || 'right'][0]; list.push({ y: h.y + 5, sh: [img, h.x - 13, h.y - 17, h.y + 6], f: () => { shadow(h.x, h.y + 6, 20); dImg(img, h.x - 13, h.y - 17); } }); }
     if (cam.x + vw > 40 * T && cam.x < 48 * T) list.push({ y: 10 * T, sh: [SPR.statue, 44 * T - 8, 9 * T - 14, 10 * T], f: () => dImg(SPR.statue, 44 * T - 8, 9 * T - 14) });
     if (false) for (const n of npcs) { if (n.x < cam.x - 20 || n.x > cam.x + vw + 20) continue; const img = SPR.npcs[n.d.id][n.dir][n.walk ? Math.floor(n.walk) % 4 : 0]; list.push({ y: n.y + 5, sh: [img, n.x - 9, n.y + 8 - img.height, n.y + 7], f: () => { shadow(n.x, n.y + 6, 10); dImg(img, n.x - 9, n.y + 8 - img.height); } }); }
