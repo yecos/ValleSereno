@@ -12,6 +12,7 @@ import { interior, farmhouse, stall } from '../art/interiors';
 import { logo, dayDial } from '../art/ui';
 import { makeRomance, FAMILY } from './romance';
 import { makePhase4 } from './phase4';
+import { makeBarns } from './barns';
 import { PLATFORM } from '../platform/platform';
 // Valle Sereno — lógica, escenas y presentación
 {
@@ -23,8 +24,8 @@ const SONG = ['primavera', 'verano', 'otono', 'invierno'];
 const CROPS = D.crops;
 const TOOLS = D.tools;
 const EGG = 50, FEED = 10, HEN = 1500;
-const SOLID = { C: 1, cwall: 1, palm: 1, tree: 1, fence: 1, rock: 1, weed: 1, water: 1, bld: 1, bush: 1, lamp: 1, trough: 1, bench: 1, branch: 1, stump: 1, incub: 1, W: 1, w: 1, c: 1, B: 1, T: 1, S: 1, t: 1, X: 1, K: 1 };
-const BLDS = [{ id: 'casa', x: 2, y: 1, w: 5, h: 3 }, { id: 'caja', x: 8, y: 3, w: 1, h: 1 }, { id: 'tienda', x: 11, y: 1, w: 3, h: 2 }, { id: 'establo', x: 20, y: 7, w: 4, h: 3, spr: 'establo' }, { id: 'herreria', x: 28, y: 1, w: 4, h: 3, spr: 'herreria' }, { id: 'ganaderia', x: 33, y: 1, w: 5, h: 3, spr: 'ganaderia' }, { id: 'ayunt', x: 44, y: 1, w: 6, h: 3, spr: 'ayunt' }, { id: 'casaL', x: 30, y: 7, w: 4, h: 3, spr: 'casaL' }, { id: 'casaT', x: 50, y: 7, w: 4, h: 3, spr: 'casaT' }, { id: 'super', x: 57, y: 1, w: 5, h: 3, spr: 'super', d: 1 }, { id: 'clinica', x: 63, y: 1, w: 4, h: 3, spr: 'clinica', d: 1 }, { id: 'iglesia', x: 70, y: 1, w: 6, h: 3, spr: 'iglesia', d: 1 }, { id: 'biblio', x: 78, y: 1, w: 5, h: 3, spr: 'biblio', d: 1 }, { id: 'taberna', x: 58, y: 7, w: 5, h: 3, spr: 'taberna', d: 1 }, { id: 'carpin', x: 66, y: 7, w: 5, h: 3, spr: 'carpin', d: 1 }, { id: 'casaA', x: 72, y: 7, w: 4, h: 3, spr: 'casaA', d: 1 }, { id: 'casaB', x: 79, y: 7, w: 4, h: 3, spr: 'casaB', d: 1 }, { id: 'mina', x: 8, y: 2, w: 3, h: 3, spr: 'mina', d: 1, scene: 'hill' }];
+const SOLID = { C: 1, cwall: 1, palm: 1, tree: 1, fence: 1, rock: 1, weed: 1, water: 1, bld: 1, bush: 1, lamp: 1, trough: 1, bench: 1, branch: 1, stump: 1, incub: 1, W: 1, w: 1, c: 1, B: 1, T: 1, S: 1, t: 1, X: 1, K: 1, F: 1, Q: 1, H: 1, I: 1 };
+const BLDS = [{ id: 'casa', x: 2, y: 1, w: 5, h: 3 }, { id: 'caja', x: 8, y: 3, w: 1, h: 1 }, { id: 'tienda', x: 11, y: 1, w: 3, h: 2 }, { id: 'establo', x: 20, y: 7, w: 4, h: 3, spr: 'establo' }, { id: 'gallinero', x: 14, y: 7, w: 4, h: 3, spr: 'gallinero' }, { id: 'herreria', x: 28, y: 1, w: 4, h: 3, spr: 'herreria' }, { id: 'ganaderia', x: 33, y: 1, w: 5, h: 3, spr: 'ganaderia' }, { id: 'ayunt', x: 44, y: 1, w: 6, h: 3, spr: 'ayunt' }, { id: 'casaL', x: 30, y: 7, w: 4, h: 3, spr: 'casaL' }, { id: 'casaT', x: 50, y: 7, w: 4, h: 3, spr: 'casaT' }, { id: 'super', x: 57, y: 1, w: 5, h: 3, spr: 'super', d: 1 }, { id: 'clinica', x: 63, y: 1, w: 4, h: 3, spr: 'clinica', d: 1 }, { id: 'iglesia', x: 70, y: 1, w: 6, h: 3, spr: 'iglesia', d: 1 }, { id: 'biblio', x: 78, y: 1, w: 5, h: 3, spr: 'biblio', d: 1 }, { id: 'taberna', x: 58, y: 7, w: 5, h: 3, spr: 'taberna', d: 1 }, { id: 'carpin', x: 66, y: 7, w: 5, h: 3, spr: 'carpin', d: 1 }, { id: 'casaA', x: 72, y: 7, w: 4, h: 3, spr: 'casaA', d: 1 }, { id: 'casaB', x: 79, y: 7, w: 4, h: 3, spr: 'casaB', d: 1 }, { id: 'mina', x: 8, y: 2, w: 3, h: 3, spr: 'mina', d: 1, scene: 'hill' }];
 const HOUSE = ['WWWWWWWWWW', 'WwWWcWwWWW', 'WBBffffTSW', 'WBBffffffW', 'WfffttfffW', 'WfffrrfffW', 'WfffrrfffW', 'XXXXDXXXXX'];
 const HW = 10, HH = 8;
 const QUESTS = D.quests;
@@ -66,11 +67,11 @@ function newGame(isDemo) {
   G = { v: 3, own: ['azada', 'regadera', 'martillo', 'semillas', 'mano'], lvl: { azada: 1, regadera: 1, martillo: 1 }, ores: { cobre: 0, plata: 0, oro: 0 }, animals: [], fodder: 0, trough: 0, fr: {}, talk: {}, gift: {}, house: 0, fest: {}, ach: {}, seasonShip: 0, ended: false, day: 1, season: 0, year: 1, min: 360, money: 500, st: 100, tool: 0, sel: 'nabo', seeds: { nabo: 1 }, bag: {}, feed: 0, water: 20,
     weather: 'sol', tomorrow: 'sol', ship: 0, shipN: 0, map, hens: [], eggs: [], total: 0, scene: 'farm', stats: {}, quest: 0 };
   P = { x: 4 * T + 8, y: 5 * T + 8, dir: 'down', walk: 0, hold: null, ride: false };
-  phase1Defaults(G);
+  phase1Defaults(G); G.v = 6;
   if (isDemo) {
     const kinds = ['nabo', 'papa', 'pepino', 'nabo', 'papa', 'pepino'];
     for (let y = 8; y <= 11; y++) for (let x = 3; x <= 10; x++) { const id = kinds[(x + y) % 6]; map[y][x] = { k: 'soil', wet: (x + y) % 3 > 0, crop: { type: id, age: x < 7 ? CROPS[id].days : 2 + (x % 3) } }; }
-    for (let i = 0; i < 3; i++) G.hens.push({ x: (8 + i * 5) * T + 8, y: 5 * T + 8, tx: 0, ty: 0, t: 0, fed: false });
+    for (let i = 0; i < 3; i++) G.hens.push(B.newHen());
     G.animals.push(newAnimal('vaca'), newAnimal('oveja'), newAnimal('vaca'));
   }
   invalidateGround();
@@ -85,6 +86,7 @@ function migrate() {
   }
   if (G.v < 4) { townExtras(G.map); sprinkleWood(G.map, 12, 4); phase1Defaults(G); }
   if (G.v < 5) { for (const row of G.map) while (row.length < MW) row.push({ k: 'grass' }); buildDistrict(G.map, rng(55)); farmExits(G.map); G.v = 5; }
+  if (G.v < 6) { B.placeCoop(G.map); B.migrate(G); G.v = 6; }
   G.coopCap = G.coopCap || 6; G.barnCap = G.barnCap || 6; G.books = G.books || {};
 }
 function save() { if (demo) return; PLATFORM.store.set(SAVE, JSON.stringify({ G, P: { x: P.x, y: P.y, dir: P.dir, hold: P.hold || null, ride: !!P.ride } })); }
@@ -167,7 +169,7 @@ function shop() {
     else if (id === 'mochila') { G.money -= [0, 3000, 8000][(G.bagLv || 0) + 1]; G.bagLv = (G.bagLv || 0) + 1; toast(`Ahora llevas hasta ${bagCap()} objetos.`); }
     else if (id === 'baya') { G.money -= 5000; powerBerry('rosa', 'Doña Rosa te vendió su baya de poder.'); }
     else if (id === 'feed') { G.money -= FEED; G.feed++; }
-    else if (id === 'hen') { G.money -= HEN; G.hens.push({ x: (6 + G.hens.length * 4) * T + 8, y: 5 * T + 8, tx: 0, ty: 0, t: 0, fed: false }); stat('hens'); }
+    else if (id === 'hen') { G.money -= HEN; G.hens.push(B.newHen()); stat('hens'); }
     else { G.money -= CROPS[id].seed; G.seeds[id] = (G.seeds[id] || 0) + 1; G.sel = id; }
     AUD.sfx('moneda'); checkQuest(); const sc = $('dlgp').scrollTop; shop(); $('dlgp').scrollTop = sc;
   });
@@ -204,7 +206,7 @@ function options(fromTitle) {
 function help(fromTitle) {
   dialog(`<h2>Cómo jugar</h2>
   <p><b>Usar</b> aplica la herramienta en la casilla marcada frente a ti, o habla con quien tengas enfrente. <b>Herr.</b> cambia de herramienta.</p>
-  <ol><li>Limpia el campo: maleza con la <b>Mano</b>, rocas con el <b>Martillo</b>. Ara con la <b>Azada</b>, siembra y riega cada día.</li><li>Cosecha y deja todo en la caja roja. Te pagan al día siguiente.</li><li>Sal por el camino del este hacia el <b>pueblo</b>: herrería, ganadería, ayuntamiento, la plaza y el río.</li><li>En el <b>potrero</b> (a la derecha del campo) viven tus vacas y ovejas. Pon forraje en el comedero cada día.</li><li>Habla con los vecinos y hazles regalos para ganar corazones.</li><li>Rompe rocas para encontrar mineral y mejora tus herramientas con Marta. Con herramientas mejoradas, <b>mantén presionado Usar</b> para trabajar un área más grande.</li><li>Lo que cosechas queda <b>en tus manos</b>: llévalo a la caja, regálalo, suéltalo o guárdalo en la mochila con Herr.</li><li>Corta ramas y tocones con el <b>hacha</b> para juntar madera, y pasto con la <b>hoz</b> para llenar el silo.</li><li>Si trabajas cansado, sube el cansancio. Báñate en las aguas termales del pueblo.</li><li>Al norte de la plaza está la <b>colina</b> (recolección y mina) y al sur, cruzando el puente, la <b>playa</b>. Al este hay un barrio con supermercado, clínica, taberna, iglesia, biblioteca y carpintería. Cada vecino sigue su propio horario.</li><li>Lucía, Elena, Valentina, Clara y Marta tienen <b>corazón de color</b>. Al subirlo vivirás sus eventos. Con corazón rojo, sus 4 eventos y la casa ampliada, compra la <b>pluma azul</b> en el supermercado y dásela para pedirle matrimonio. Revisa todo en Bolsa → Vecinos.</li><li>Con la casa completa tienes <b>cocina</b>: aprende recetas en el canal de cocina de la TV. En la colina viven los <b>duendes</b>, que trabajan en tu granja si son tus amigos, y en su lago aparece la <b>Diosa de la Cosecha</b> si le lanzas una ofrenda. Ojo con el pronóstico: en verano hay tifones y en invierno ventiscas.</li></ol>
+  <ol><li>Limpia el campo: maleza con la <b>Mano</b>, rocas con el <b>Martillo</b>. Ara con la <b>Azada</b>, siembra y riega cada día.</li><li>Cosecha y deja todo en la caja roja. Te pagan al día siguiente.</li><li>Sal por el camino del este hacia el <b>pueblo</b>: herrería, ganadería, ayuntamiento, la plaza y el río.</li><li>Tus gallinas viven en el <b>gallinero</b> (esquina del campo): llénales el comedero y recoge los huevos de la paja. Las vacas y ovejas viven en el <b>establo</b>: pon forraje en su comedero; adentro las ordeñas, esquilas y cepillas. Los días de sol salen solas al potrero.</li><li>Habla con los vecinos y hazles regalos para ganar corazones.</li><li>Rompe rocas para encontrar mineral y mejora tus herramientas con Marta. Con herramientas mejoradas, <b>mantén presionado Usar</b> para trabajar un área más grande.</li><li>Lo que cosechas queda <b>en tus manos</b>: llévalo a la caja, regálalo, suéltalo o guárdalo en la mochila con Herr.</li><li>Corta ramas y tocones con el <b>hacha</b> para juntar madera, y pasto con la <b>hoz</b> para llenar el silo.</li><li>Si trabajas cansado, sube el cansancio. Báñate en las aguas termales del pueblo.</li><li>Al norte de la plaza está la <b>colina</b> (recolección y mina) y al sur, cruzando el puente, la <b>playa</b>. Al este hay un barrio con supermercado, clínica, taberna, iglesia, biblioteca y carpintería. Cada vecino sigue su propio horario.</li><li>Lucía, Elena, Valentina, Clara y Marta tienen <b>corazón de color</b>. Al subirlo vivirás sus eventos. Con corazón rojo, sus 4 eventos y la casa ampliada, compra la <b>pluma azul</b> en el supermercado y dásela para pedirle matrimonio. Revisa todo en Bolsa → Vecinos.</li><li>Con la casa completa tienes <b>cocina</b>: aprende recetas en el canal de cocina de la TV. En la colina viven los <b>duendes</b>, que trabajan en tu granja si son tus amigos, y en su lago aparece la <b>Diosa de la Cosecha</b> si le lanzas una ofrenda. Ojo con el pronóstico: en verano hay tifones y en invierno ventiscas.</li></ol>
   <p>Duerme antes de medianoche. Al final del tercer año, tu abuelo evaluará tu granja.</p>
   <p class="foot">Teclado: flechas o WASD mover, Z o Espacio usar, X/Q/E herramienta, C bolsa, F pantalla completa.<br>Mando: stick o cruceta mover, A usar, X o gatillos herramienta, Y o Start bolsa, B volver.</p>`, [{ t: 'Entendido', f: fromTitle === true ? title : null }]);
 }
@@ -235,7 +237,7 @@ function newDay(why) {
   const fedToday = G.trough === dayId();
   phase1Day(fedToday);
   for (const a of G.animals) { if (a.sick) continue; if (fedToday) { a.aff = Math.min(100, a.aff + 1); if (a.type === 'vaca') a.milk = true; else a.wool = Math.min(3, a.wool + 1); } else { a.aff = Math.max(0, a.aff - 4); a.milk = false; } a.petted = false; }
-  for (const h of G.hens) { if (h.fed) { for (let i = 0; i < 30; i++) { const x = 1 + Math.floor(Math.random() * 24); if (G.map[5][x].k === 'grass' && !G.eggs.some(e => e.x === x && e.y === 5)) { G.eggs.push({ x, y: 5 }); break; } } } h.fed = false; }
+  B.lay();
   const paid = G.ship; G.money += paid; G.total += paid; G.ship = 0; G.shipN = 0;
   G.day++; let ns = false;
   if (G.day > 30) { G.day = 1; G.season++; ns = true; if (G.season > 3) { G.season = 0; G.year++; } }
@@ -325,7 +327,7 @@ function respawnQuarry() { for (let y = 11; y <= 13; y++) for (let x = 27; x <= 
 
 /* ---------- vecinos ---------- */
 const NPCS = D.npcs;
-let npcs = [], R: any = null, P4: any = null;
+let npcs = [], R: any = null, P4: any = null, B: any = null;
 function hearts(id) { return Math.floor((G.fr[id] || 0) / 10); }
 function heartRow(id) { const h = hearts(id); return `<span class="hearts">${'♥'.repeat(h)}<span>${'♥'.repeat(10 - h)}</span></span>`; }
 function addFr(id, n) { G.fr[id] = Math.max(0, Math.min(100, (G.fr[id] || 0) + n)); }
@@ -446,9 +448,9 @@ function ganaderia() {
     + (G.own.includes('cepillo') ? '' : row(ICON.cepillo, 'Cepillo', '800 G', 'Cepilla vacas, ovejas y tu caballo cada día.', 'cepillo', G.money >= 800))
     + row(ICON.medicina, 'Medicina', '1000 G', `Cura animales enfermos. Tienes ${G.bag.medicina || 0}.`, 'medicina', G.money >= 1000)
     + row(ICON.pasto, 'Semillas de pasto', '500 G', 'Siembra pasto en el campo y córtalo con la hoz: llena el silo.', 'pasto', G.money >= 500 && G.season < 3);
-  dialog(`<div class="say"><img class="por" src="${ICON.npc_julian}" alt=""><div><div class="tag">Ganadería de Julián</div><p>${full ? 'Tu potrero está lleno: máximo 6 animales.' : 'Los animales viven en tu potrero, junto al establo.'}</p></div></div><div class="wallet">Tienes <b>${G.money} G</b></div>${rows}`, [{ t: 'Salir' }]);
+  dialog(`<div class="say"><img class="por" src="${ICON.npc_julian}" alt=""><div><div class="tag">Ganadería de Julián</div><p>${full ? 'Tu potrero está lleno: máximo 6 animales.' : 'Los animales viven en tu establo y salen al potrero los días de sol.'}</p></div></div><div class="wallet">Tienes <b>${G.money} G</b></div>${rows}`, [{ t: 'Salir' }]);
   bindShop(k => {
-    if (k === 'vaca' || k === 'oveja') { G.money -= k === 'vaca' ? 4000 : 3000; G.animals.push(newAnimal(k)); toast(`¡Llegó ${G.animals[G.animals.length - 1].name} a tu potrero!`); }
+    if (k === 'vaca' || k === 'oveja') { G.money -= k === 'vaca' ? 4000 : 3000; G.animals.push(newAnimal(k)); toast(`¡Llegó ${G.animals[G.animals.length - 1].name} a tu establo!`); }
     else if (k === 'f5') { G.money -= 100; G.fodder += 5; }
     else if (k === 'f20') { G.money -= 380; G.fodder += 20; }
     else if (k === 'medicina') { G.money -= 1000; G.bag.medicina = (G.bag.medicina || 0) + 1; }
@@ -553,7 +555,7 @@ function sprinkleWood(map, n, stumps, rnd = Math.random) {
 function townExtras(map) {
   for (let y = 1; y <= 3; y++) { map[y][50] = { k: 'stone' }; map[y][54] = { k: 'stone' }; for (let x = 51; x <= 53; x++) map[y][x] = { k: 'water', hot: 1 }; }
   for (const [x, y] of [[28, 14], [34, 13], [53, 14], [27, 10]]) if (map[y][x].k === 'grass') map[y][x] = { k: 'stump' };
-  map[5][16] = { k: 'incub' }; if (map[7][24].k !== 'bld') for (let y = 7; y <= 9; y++) map[y][24] = { k: 'bld', b: 'silo' };
+  if (map[7][24].k !== 'bld') for (let y = 7; y <= 9; y++) map[y][24] = { k: 'bld', b: 'silo' };
 }
 function itemCanvas(id) {
   return CROPS[id] ? (ITEM_CV[id] || (ITEM_CV[id] = SPR.cropIcon(CROPS[id]))) : SPR.ICON5[id] || SPR.ICON3[id.replace(/[BOF]$/, '')] || SPR.ICON4[id] || SPR.ICONS[id] || SPR.ICON3.leche;
@@ -566,13 +568,20 @@ function storeHeld() {
   if (bagCount() >= bagCap()) { AUD.sfx('error'); toast(`La mochila está llena (${bagCap()}). Envía cosas o compra una mochila más grande con Doña Rosa.`); return true; }
   G.bag[P.hold] = (G.bag[P.hold] || 0) + 1; float(P.x, P.y - 24, `${itemName(P.hold)} a la mochila`); P.hold = null; AUD.sfx('blip'); return true;
 }
+function incubate(cx, cy) {
+  const id = P.hold;
+  if (id !== 'huevo') return toast('La incubadora solo recibe huevos.');
+  if (G.incub) return toast('Ya hay un huevo incubándose.');
+  if (G.hens.length + G.chicks.length >= (G.coopCap || 6)) return toast(`El gallinero está lleno (${G.coopCap || 6} gallinas). Gonzalo puede ampliarlo.`);
+  G.incub = { until: dayId() + 3 }; P.hold = null; AUD.sfx('sembrar'); return float(cx, cy - 10, 'Nacerá en 3 días');
+}
 function actHolding(x, y, t) {
   const id = P.hold, cx = x * T + 8, cy = y * T + 8;
   const npc = npcAt(cx, cy);
   if (npc) { if (G.gift[npc.d.id] === dayId()) return toast(`Ya le diste un regalo a ${npc.d.n} hoy.`); giveGift(npc, id, true); P.hold = null; return; }
   if (t.k === 'bld' && t.b === 'caja') { const v = shipValue(id); P.hold = null; AUD.sfx('moneda'); emit('spark', cx, cy - 4, 8); float(cx, cy - 10, `+${v} G mañana`, '#ffe27a'); checkQuest(); return; }
   if (G.horse && !P.ride && Math.abs(G.horse.x - cx) < 16 && Math.abs(G.horse.y - cy) < 14) { const v = shipValue(id); P.hold = null; AUD.sfx('moneda'); float(G.horse.x, G.horse.y - 22, `Alforjas: +${v} G mañana`, '#ffe27a'); return; }
-  if (t.k === 'incub') { if (id !== 'huevo') return toast('La incubadora solo recibe huevos.'); if (G.incub) return toast('Ya hay un huevo incubándose.'); if (G.hens.length + G.chicks.length >= (G.coopCap || 6)) return toast(`El corral está lleno (${G.coopCap || 6} gallinas). Gonzalo puede ampliarlo.`); G.incub = { until: dayId() + 3 }; P.hold = null; AUD.sfx('sembrar'); return float(cx, cy - 10, 'Nacerá en 3 días'); }
+  if (t.k === 'incub') return incubate(cx, cy);
   if (t.k === 'bld' && t.b === 'duendes') { P.hold = null; return P4.giveSprite(id); }
   if (t.k === 'water' && G.scene === 'hill' && P4.offer(id, cx, cy)) { P.hold = null; return; }
   if (t.k === 'water') { P.hold = null; AUD.sfx('agua'); emit('water', cx, cy, 10); return float(cx, cy - 10, 'Lo lanzaste al agua'); }
@@ -642,11 +651,6 @@ function updatePets(dt) {
     else if (dist > 20) { const sp = (dist > 60 ? 95 : 62) * dt, mx = dx / dist * sp, my = dy / dist * sp; if (free(d.x + mx, d.y)) d.x += mx; if (free(d.x, d.y + my)) d.y += my; d.face = dx < 0 ? 'left' : 'right'; d.walk = (d.walk || 0) + dt * 8; d.idle = 0; }
     else { d.walk = 0; d.idle = (d.idle || 0) + dt; }
   }
-  for (const c of G.chicks) {
-    c.t = (c.t || 0) - dt; if (c.t <= 0) { c.t = 1 + Math.random() * 2; c.tx = (Math.random() * 2 - 1) * 12; }
-    const sx = Math.sign(c.tx || 0) * Math.min(Math.abs(c.tx || 0), 10 * dt); c.tx = (c.tx || 0) - sx; if (sx) c.face = sx < 0 ? 'left' : 'right';
-    const nx = c.x + sx; if (nx > T * 1.5 && nx < T * 24.5) c.x = nx; c.walk = (c.walk || 0) + (sx ? dt * 8 : 0);
-  }
   if (P.ride && G.horse) { G.horse.x = P.x; G.horse.y = P.y; }
 }
 function phase1Day(fedToday) {
@@ -656,9 +660,9 @@ function phase1Day(fedToday) {
     if (a.sick) { a.aff = Math.max(0, a.aff - 2); a.milk = false; }
   }
   if (G.dog) G.dog.petted = false; if (G.horse) G.horse.brushed = false;
-  if (G.incub && dayId() >= G.incub.until) { G.chicks.push({ x: 16 * T + 8, y: 5 * T + 10, age: 0 }); G.incub = null; stat('chicks'); }
+  if (G.incub && dayId() >= G.incub.until) { G.chicks.push(B.newChick()); G.incub = null; stat('chicks'); }
   for (const c of G.chicks) c.age++;
-  for (const c of G.chicks.filter(c => c.age >= 5)) { G.hens.push({ x: c.x, y: 5 * T + 8, tx: 0, ty: 0, t: 0, fed: false }); }
+  for (const c of G.chicks.filter(c => c.age >= 5)) { G.hens.push({ ...B.newHen(), ix: c.ix, iy: c.iy }); }
   G.chicks = G.chicks.filter(c => c.age < 5);
   if (G.season < 3) sprinkleWood(G.map, 2, 0);
   G.ground = G.ground.filter(g => !CROPS[g.id] || Math.random() < .7);
@@ -887,7 +891,7 @@ function carpinteria() {
 
 /* ---------- interiores ---------- */
 const INT = {};
-function intr(id) { return INT[id] || (INT[id] = interior(id)); }
+function intr(id) { return INT[id] || (INT[id] = B && B.is(id) ? B.interior(id) : interior(id)); }
 function enterInterior(id) {
   if (P.ride) { toast('Bájate del caballo para entrar.'); return true; }
   if (P._going) return true; P._going = true; AUD.sfx('puerta');
@@ -906,6 +910,7 @@ function act() {
   if (paused || swing || demo) return;
   const { x, y } = target(), t = tile(x, y), tool = TOOLS[G.tool].id;
   if (G.scene === 'in') {
+    if (B.is(G.inside)) return B.act(x, y, t);
     const I2 = intr(G.inside);
     if (t.k === 'C' || (x === I2.owner[0] && y === I2.owner[1])) { const fn = { super: supermercado, clinica, taberna, iglesia, biblio: biblioteca, carpin: carpinteria, herreria, ganaderia, ayunt: ayuntamiento }[G.inside]; AUD.sfx('menu'); return fn(); }
     if (t.k === 'X' && G.inside === 'biblio') return biblioteca();
@@ -926,7 +931,7 @@ function act() {
   }
   if (fishing) return reel();
   if (P.ride) return dismount();
-  if (P.hold && !(t.k === 'bld' && !['caja', 'casa', 'establo', 'silo', 'casaL', 'casaT', 'casaA', 'casaB'].includes(t.b))) return actHolding(x, y, t);
+  if (P.hold && !(t.k === 'bld' && !['caja', 'casa', 'establo', 'gallinero', 'silo', 'casaL', 'casaT', 'casaA', 'casaB'].includes(t.b))) return actHolding(x, y, t);
   const gi = G.ground.findIndex(g => g.x === x && g.y === y);
   if (gi >= 0) { lift(G.ground[gi].id); G.ground.splice(gi, 1); return; }
   if (G.dog && Math.abs(G.dog.x - (x * T + 8)) < 12 && Math.abs(G.dog.y - (y * T + 8)) < 12) return dogAct();
@@ -946,7 +951,8 @@ function act() {
     if (t.b === 'herreria') return shopOpen('La herrería') && enterInterior('herreria');
     if (t.b === 'ganaderia') return shopOpen('La ganadería') && enterInterior('ganaderia');
     if (t.b === 'ayunt') return shopOpen('El ayuntamiento') && enterInterior('ayunt');
-    if (t.b === 'establo') return toast(G.animals.length ? `Tus ${G.animals.length} animales duermen aquí. Están en el potrero de día.` : 'El establo del abuelo. Compra vacas y ovejas con Julián, en el pueblo.');
+    if (t.b === 'establo') return enterInterior('establo');
+    if (t.b === 'gallinero') return enterInterior('gallinero');
     if (t.b === 'duendes') { if (P.hold) { const id = P.hold; P.hold = null; return P4.giveSprite(id); } AUD.sfx('menu'); return P4.hutMenu(); }
     if (t.b === 'mina') return mineEnter();
     if (t.b === 'super') return open2('super') && enterInterior('super');
@@ -1068,17 +1074,11 @@ function update(dt) {
   while (clock >= 1.2) { clock -= 1.2; G.min += 5; if (G.min % 60 === 0 && G.min >= 20 * 60) G.fat = Math.min(100, G.fat + 3); if (G.min === 22 * 60) toast('Ya es tarde. Ve a dormir pronto.'); if (G.min >= 26 * 60) { sleep('tarde'); return; } }
 }
 function updateWorld(dt) {
-  for (const h of G.hens) {
-    h.t -= dt; if (h.t <= 0) { h.t = 1 + Math.random() * 3; h.tx = (Math.random() * 2 - 1) * 16; h.ty = (Math.random() * 2 - 1) * 6; if (Math.random() < .15 && !inHouse() && !demo) { const d = Math.hypot(h.x - P.x, h.y - P.y); if (d < 70) AUD.sfx('gallina'); } }
-    const sx = Math.sign(h.tx) * Math.min(Math.abs(h.tx), 12 * dt), sy = Math.sign(h.ty) * Math.min(Math.abs(h.ty), 12 * dt);
-    h.tx -= sx; h.ty -= sy; if (sx) h.face = sx < 0 ? 'left' : 'right';
-    h.walk = (h.walk || 0) + (sx || sy ? dt * 6 : 0);
-    const nx = h.x + sx, ny = h.y + sy; if (nx > T * 1.5 && nx < T * 24.5 && ny > T * 4.5 && ny < T * 5.8) { h.x = nx; h.y = ny; }
-  }
+  B.update(dt);
   // vecinos
   updateNpcs(dt);
-  // animales
-  for (const a of G.animals) {
+  // animales (en el potrero solo los días buenos; si no, están en el establo)
+  if (B.out()) for (const a of G.animals) {
     a.t -= dt; if (a.t <= 0) { a.t = 2 + Math.random() * 4; a.tx = (Math.random() * 2 - 1) * 24; a.ty = (Math.random() * 2 - 1) * 14; }
     const sx = Math.sign(a.tx) * Math.min(Math.abs(a.tx), 8 * dt), sy = Math.sign(a.ty) * Math.min(Math.abs(a.ty), 8 * dt);
     a.tx -= sx; a.ty -= sy; if (sx) a.face = sx < 0 ? 'left' : 'right'; a.walk = (a.walk || 0) + (sx || sy ? dt * 4 : 0);
@@ -1371,7 +1371,8 @@ function render(dt) {
   if (inside) {
     ctx.drawImage(I2.c, 0, 0);
     if (!demo && !paused && !swing) target2(target());
-    const oimg = SPR.npcs[I2.ownerId] && SPR.npcs[I2.ownerId].down[Math.floor(now / 900) % 2 ? 0 : 0], ox = I2.owner[0] * T + 8, oy = I2.owner[1] * T + 8;
+    const oimg = I2.ownerId && SPR.npcs[I2.ownerId] && SPR.npcs[I2.ownerId].down[0], ox = I2.owner[0] * T + 8, oy = I2.owner[1] * T + 8;
+    if (B.is(G.inside)) B.draw(list, dImg, shadow, now);
     if (oimg) list.push({ y: oy + 5, f: () => { shadow(ox, oy + 6, 10); dImg(oimg, ox - 9, oy + 8 - oimg.height + (Math.floor(now / 800) % 2)); } });
     drawPlayer(list);
     list.sort((a, b) => a.y - b.y); for (const o of list) o.f();
@@ -1436,21 +1437,14 @@ function render(dt) {
     list.push({ y: 4 * T - 2, sh: [SPR.bin, 8 * T - 1, 3 * T, 4 * T - 1], f: () => { shadow(8 * T + 8, 4 * T - 1, 16); dImg(SPR.bin, 8 * T - 1, 3 * T); } });
     const st2 = stallS(); list.push({ y: 3 * T - 6, sh: [st2.back, 11 * T - 4, T - 13, 3 * T + 1], f: () => { dImg(st2.back, 11 * T - 4, T - 13); if (G.min < 17 * 60 || demo) dImg(ROSA.down[0], 12 * T - 1, T - 3 + (Math.floor(now / 700) % 2)); } });
     list.push({ y: 3 * T, f: () => dImg(st2.front, 11 * T - 4, 2 * T + 1) });
-    for (const b of BLDS) if (b.spr && !b.d && b.x * T < cam.x + vw + 64 && (b.x + b.w) * T > cam.x - 64) { const img = SPR.building(b.spr, G.season), bx = b.x * T + Math.round((b.w * T - img.width) / 2), by2 = (b.y + b.h) * T - img.height + 2; list.push({ y: (b.y + b.h) * T, sh: [img, bx, by2, (b.y + b.h) * T - 1], f: () => dImg(img, bx, by2) }); }
+    for (const b of BLDS) if (b.spr && !b.d && b.x * T < cam.x + vw + 64 && (b.x + b.w) * T > cam.x - 64) { const img = b.spr === 'gallinero' ? B.coopSprite(G.season) : SPR.building(b.spr, G.season), bx = b.x * T + Math.round((b.w * T - img.width) / 2), by2 = (b.y + b.h) * T - img.height + 2; list.push({ y: (b.y + b.h) * T, sh: [img, bx, by2, (b.y + b.h) * T - 1], f: () => dImg(img, bx, by2) }); }
     { const si = SPR.siloS(G.season); list.push({ y: 10 * T, sh: [si, 24 * T - 3, 10 * T - si.height + 1, 10 * T - 1], f: () => dImg(si, 24 * T - 3, 10 * T - si.height + 1) }); }
     for (const g of G.ground) { const ic = itemCanvas(g.id); list.push({ y: g.y * T + 12, f: () => { shadow(g.x * T + 8, g.y * T + 13, 8); dImg(ic, g.x * T + 8 - (ic.width >> 1), g.y * T + 12 - ic.height); } }); }
-    for (const c of G.chicks) { const img = SPR.chicks[c.face || 'right'][Math.floor(c.walk || 0) % 2]; list.push({ y: c.y + 3, f: () => { shadow(c.x, c.y + 3, 6); dImg(img, c.x - 4, c.y - 5); } }); }
     if (G.dog && !demo) { const d = G.dog, img = d.walk ? SPR.dog[d.face || 'right'][Math.floor(d.walk) % 2] : (d.face === 'left' ? SPR.dog.sitL : SPR.dog.sit); list.push({ y: d.y + 4, sh: [img, d.x - 7, d.y - img.height + 5, d.y + 5], f: () => { shadow(d.x, d.y + 5, 10); dImg(img, d.x - 7, d.y - img.height + 5); } }); }
     if (G.horse && !P.ride && !demo) { const h = G.horse, img = SPR.horse[h.face || 'right'][0]; list.push({ y: h.y + 5, sh: [img, h.x - 13, h.y - 17, h.y + 6], f: () => { shadow(h.x, h.y + 6, 20); dImg(img, h.x - 13, h.y - 17); } }); }
     if (cam.x + vw > 40 * T && cam.x < 48 * T) list.push({ y: 10 * T, sh: [SPR.statue, 44 * T - 8, 9 * T - 14, 10 * T], f: () => dImg(SPR.statue, 44 * T - 8, 9 * T - 14) });
     if (false) for (const n of npcs) { if (n.x < cam.x - 20 || n.x > cam.x + vw + 20) continue; const img = SPR.npcs[n.d.id][n.dir][n.walk ? Math.floor(n.walk) % 4 : 0]; list.push({ y: n.y + 5, sh: [img, n.x - 9, n.y + 8 - img.height, n.y + 7], f: () => { shadow(n.x, n.y + 6, 10); dImg(img, n.x - 9, n.y + 8 - img.height); } }); }
-    for (const a of G.animals) { const set = SPR.animals[a.type === 'oveja' && a.wool < 2 ? 'ovejaP' : a.type][a.face || 'right'], img = set[Math.floor(a.walk || 0) % 2]; list.push({ y: a.y + 5, sh: [img, a.x - (img.width >> 1), a.y - img.height + 6, a.y + 6], f: () => { shadow(a.x, a.y + 6, img.width - 4); dImg(img, a.x - (img.width >> 1), a.y - img.height + 6); if ((a.type === 'vaca' && a.milk) || (a.type === 'oveja' && a.wool >= 3)) { if (Math.floor(now / 500) % 2) { ctx.fillStyle = '#fff6a8'; ctx.fillRect(Math.round(a.x) + 4, Math.round(a.y) - img.height + 2, 1, 3); ctx.fillRect(Math.round(a.x) + 3, Math.round(a.y) - img.height + 3, 3, 1); } } } }); }
-    for (const h of G.hens) {
-      const moving = Math.abs(h.tx) > .2 || Math.abs(h.ty) > .2, peck = !moving && Math.sin(now / 260 + h.x * 3) > .55;
-      const f = SPR.hen[h.face || 'right'][moving ? Math.floor(h.walk || 0) % 2 : peck ? 1 : 0];
-      list.push({ y: h.y + 4, sh: [f, h.x - 6, h.y - 8, h.y + 4], f: () => { shadow(h.x, h.y + 4, 9); dImg(f, h.x - 6, h.y - 8); if (h.fed) { ctx.fillStyle = '#e8c070'; ctx.fillRect(Math.round(h.x) + 5, Math.round(h.y) + 3, 2, 1); } } });
-    }
-    for (const e of G.eggs) list.push({ y: e.y * T + 13, f: () => dImg(SPR.egg, e.x * T + 5, e.y * T + 7) });
+    if (B.out()) for (const a of G.animals) { const set = SPR.animals[a.type === 'oveja' && a.wool < 2 ? 'ovejaP' : a.type][a.face || 'right'], img = set[Math.floor(a.walk || 0) % 2]; list.push({ y: a.y + 5, sh: [img, a.x - (img.width >> 1), a.y - img.height + 6, a.y + 6], f: () => { shadow(a.x, a.y + 6, img.width - 4); dImg(img, a.x - (img.width >> 1), a.y - img.height + 6); if ((a.type === 'vaca' && a.milk) || (a.type === 'oveja' && a.wool >= 3)) { if (Math.floor(now / 500) % 2) { ctx.fillStyle = '#fff6a8'; ctx.fillRect(Math.round(a.x) + 4, Math.round(a.y) - img.height + 2, 1, 3); ctx.fillRect(Math.round(a.x) + 3, Math.round(a.y) - img.height + 3, 3, 1); } } } }); }
     }
     for (const b of BLDS) if (b.d && (b.scene || 'farm') === G.scene && b.x * T < cam.x + vw + 64 && (b.x + b.w) * T > cam.x - 64) { const img = SPR.district(b.spr, G.season), bx = b.x * T + Math.round((b.w * T - img.width) / 2), by2 = (b.y + b.h) * T - img.height + 2; list.push({ y: (b.y + b.h) * T, sh: [img, bx, by2, (b.y + b.h) * T - 1], f: () => dImg(img, bx, by2) }); }
     for (const n of npcs) { if (!n.vis || n.scene !== G.scene || n.x < cam.x - 20 || n.x > cam.x + vw + 20) continue; const img = SPR.npcs[n.d.id][n.dir][n.walk ? Math.floor(n.walk) % 4 : 0]; list.push({ y: n.y + 5, sh: [img, n.x - 9, n.y + 8 - img.height, n.y + 7], f: () => { shadow(n.x, n.y + 6, 10); dImg(img, n.x - 9, n.y + 8 - img.height); } }); }
@@ -1698,6 +1692,7 @@ function title() {
 
 if (location.search.includes('debug')) (window as any).__vs = { get G() { return G; }, get P() { return P; }, get npcs() { return npcs; }, get fishing() { return fishing; }, sleep: w => sleep(w), get R() { return R; }, get P4() { return P4; } };
 ($('logoimg') as any).src = SPR.url(logo(), 4);
+B = makeBarns({ get G() { return G; }, get P() { return P; }, ctx, AUD, toast, float, emit, lift, shipValue, checkQuest, dayId, fillTrough, animalAct, incubate, tool: () => TOOLS[G.tool].id, demo: () => demo });
 P4 = makePhase4({ get G() { return G; }, get P() { return P; }, ctx, NPCS, ICON, AUD, CROPS, ITEMS, WNAME, say, dialog, toast, addFr, dayId, wd, float, emit, save, stat, checkAch, powerBerry, itemName, nextFest, $, fireworks: n => { fwLeft = n; } });
 R = makeRomance({ get G() { return G; }, NPCS, ICON, AUD, say, dialog, fade, toast, addFr, dayId, float, emit, save, checkAch, giftPick, $ });
 shopB = SPR.shopBack(); shopF = SPR.shopFront(); drawHouseInterior(); icons();
