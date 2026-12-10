@@ -1,0 +1,161 @@
+[
+  {
+    "id": "ernesto",
+    "n": "Don Ernesto",
+    "home": [
+      44,
+      6
+    ],
+    "r": 3,
+    "likes": [
+      "huevo",
+      "leche",
+      "lecheB",
+      "lecheO",
+      "pastel"
+    ],
+    "hates": [
+      "cebolla"
+    ],
+    "l": [
+      [
+        "Bienvenido al pueblo. Soy Ernesto, el alcalde. El ayuntamiento abre de 9:00 a 17:00.",
+        "Tu abuelo fue el mejor granjero que tuvo este valle."
+      ],
+      [
+        "Cada vez se ve mejor tu granja. El pueblo lo nota.",
+        "En el ayuntamiento puedes encargar ampliaciones para tu casa."
+      ],
+      [
+        "Eres parte de la familia de Valle Sereno. Tu abuelo estaría orgulloso.",
+        "Me alegra verte todos los días por la plaza."
+      ]
+    ]
+  },
+  {
+    "id": "lucia",
+    "n": "Lucía",
+    "home": [
+      32,
+      7
+    ],
+    "r": 3,
+    "likes": [
+      "tomate",
+      "nabo",
+      "berenjena",
+      "pastel"
+    ],
+    "hates": [
+      "pezS"
+    ],
+    "l": [
+      [
+        "Hola, soy Lucía. Me encantan las flores… y los tomates bien rojos.",
+        "¿Viste las flores de la plaza? Las sembré yo."
+      ],
+      [
+        "Siempre que pasas me alegras el día.",
+        "En primavera hacemos el Festival de las Flores. ¡No faltes!"
+      ],
+      [
+        "Contigo el tiempo se pasa volando.",
+        "Guardé una flor para ti en mi ventana."
+      ]
+    ]
+  },
+  {
+    "id": "tomas",
+    "n": "Tomás",
+    "home": [
+      46,
+      14
+    ],
+    "r": 4,
+    "likes": [
+      "pezM",
+      "pezL",
+      "papa"
+    ],
+    "hates": [
+      "lana"
+    ],
+    "l": [
+      [
+        "Soy Tomás. El río es mi oficina.",
+        "Los peces grandes pican más cuando llueve."
+      ],
+      [
+        "Hoy el agua está tranquila. Buen día para pescar.",
+        "Si ves la boya hundirse, ¡tira rápido!"
+      ],
+      [
+        "Eres buen compañero de pesca. Eso dice mucho de alguien.",
+        "Un día te llevo a mi lugar secreto del río."
+      ]
+    ]
+  },
+  {
+    "id": "marta",
+    "n": "Marta",
+    "home": [
+      30,
+      5
+    ],
+    "r": 2,
+    "likes": [
+      "oro",
+      "plata",
+      "batata"
+    ],
+    "hates": [
+      "nabo"
+    ],
+    "l": [
+      [
+        "Soy Marta, la herrera. Tráeme mineral y mejoro tus herramientas.",
+        "El cobre sale de las rocas. La plata es más rara, y el oro… casi un milagro."
+      ],
+      [
+        "Tus herramientas ya tienen marcas de trabajo honesto.",
+        "Rompe rocas en la cantera: se reponen cada día."
+      ],
+      [
+        "Te forjaría lo que me pidieras.",
+        "Pocas personas entienden el fuego como tú y yo."
+      ]
+    ]
+  },
+  {
+    "id": "julian",
+    "n": "Julián",
+    "home": [
+      35,
+      5
+    ],
+    "r": 2,
+    "likes": [
+      "maiz",
+      "zanahoria",
+      "lana",
+      "lanaF"
+    ],
+    "hates": [
+      "pezS"
+    ],
+    "l": [
+      [
+        "Soy Julián. Vendo vacas, ovejas y forraje.",
+        "Un animal feliz da la mejor leche. Aliméntalo y acarícialo cada día."
+      ],
+      [
+        "Tus animales te van a querer mucho, ya verás.",
+        "El forraje se pone en el comedero del potrero."
+      ],
+      [
+        "Cuando quieras, te enseño a cuidar terneros.",
+        "Eres de los míos: gente de campo de verdad."
+      ]
+    ]
+  }
+]

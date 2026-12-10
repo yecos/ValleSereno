@@ -1,0 +1,52 @@
+{
+  "huevo": {
+    "n": "Huevo",
+    "sell": 50,
+    "eat": 15
+  },
+  "leche": {
+    "n": "Leche",
+    "sell": 100,
+    "eat": 25
+  },
+  "lecheB": {
+    "n": "Leche buena",
+    "sell": 160,
+    "eat": 35
+  },
+  "lecheO": {
+    "n": "Leche de oro",
+    "sell": 240,
+    "eat": 45
+  },
+  "lana": {
+    "n": "Lana",
+    "sell": 150,
+    "eat": 0
+  },
+  "lanaF": {
+    "n": "Lana fina",
+    "sell": 260,
+    "eat": 0
+  },
+  "pezS": {
+    "n": "Pez pequeño",
+    "sell": 50,
+    "eat": 15
+  },
+  "pezM": {
+    "n": "Pez mediano",
+    "sell": 120,
+    "eat": 25
+  },
+  "pezL": {
+    "n": "Pez grande",
+    "sell": 250,
+    "eat": 40
+  },
+  "pastel": {
+    "n": "Pastel",
+    "sell": 300,
+    "eat": 60
+  }
+}

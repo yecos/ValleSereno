@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2f5d2a">
+<title>Valle Sereno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="app">
+  <div id="hud" class="wood">
+    <img id="sicon" alt="">
+    <div id="date">Primavera 1 · Lun</div>
+    <div class="rt"><img id="wicon" alt=""><div id="clock">6:00</div></div>
+    <div id="stline"><span>Energía</span><div class="bar"><i id="stbar"></i></div></div>
+    <div id="money">500 G</div>
+  </div>
+
+  <div id="screen">
+    <canvas id="cv"></canvas>
+    <div id="quest"><small>Objetivo</small><b></b><i></i></div>
+    <div id="toast"></div>
+
+    <div class="ov" id="dlg"><div class="panel" id="dlgp"></div></div>
+
+    <div id="title" class="on">
+      <div class="logo"><h1>Valle<br>Sereno</h1><p>Una granja, cuatro estaciones y toda una vida por sembrar</p></div>
+      <div style="width:100%;display:flex;flex-direction:column;align-items:center"><div class="tb"></div><div class="credit">Pantalla táctil, teclado o mando · Mejor con sonido</div></div>
+    </div>
+    <div id="fade"><span></span></div>
+  </div>
+  <div id="padhint">Z usar · X herramienta · C bolsa · F pantalla completa · también con mando</div>
+
+  <div id="bar2">
+    <div id="toolbox" class="wood"><img id="ticon" alt=""><div style="min-width:0"><div id="tname">Azada</div><div id="toolsub"></div></div></div>
+    <button id="bag" class="wood">Bolsa</button>
+  </div>
+  <div id="pad">
+    <div id="dpad">
+      <span></span><div class="d wood" data-d="up"><svg viewBox="0 0 10 10"><path d="M5 2 9 7H1z"/></svg></div><span></span>
+      <div class="d wood" data-d="left"><svg viewBox="0 0 10 10"><path d="M2 5 7 1v8z"/></svg></div><span></span><div class="d wood" data-d="right"><svg viewBox="0 0 10 10"><path d="M8 5 3 1v8z"/></svg></div>
+      <span></span><div class="d wood" data-d="down"><svg viewBox="0 0 10 10"><path d="M5 8 9 3H1z"/></svg></div><span></span>
+    </div>
+    <div id="ab"><button class="r" id="bB" aria-label="Cambiar herramienta">Herr.</button><button class="r" id="bA" aria-label="Usar">Usar</button></div>
+  </div>
+</div>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

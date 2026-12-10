@@ -1,0 +1,32 @@
+{
+  "costs": [
+    null,
+    null,
+    {
+      "g": 1500,
+      "ore": "cobre",
+      "n": 3,
+      "name": "de cobre"
+    },
+    {
+      "g": 4000,
+      "ore": "plata",
+      "n": 3,
+      "name": "de plata"
+    }
+  ],
+  "text": {
+    "azada": [
+      "ara 3 casillas en línea",
+      "ara un cuadro de 3×3"
+    ],
+    "regadera": [
+      "40 de agua y riega 3 en línea",
+      "60 de agua y riega 3×3"
+    ],
+    "martillo": [
+      "cuesta menos energía",
+      "casi sin esfuerzo y encuentra más mineral"
+    ]
+  }
+}

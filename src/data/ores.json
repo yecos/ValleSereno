@@ -1,0 +1,14 @@
+{
+  "cobre": {
+    "n": "Cobre",
+    "sell": 60
+  },
+  "plata": {
+    "n": "Plata",
+    "sell": 150
+  },
+  "oro": {
+    "n": "Oro",
+    "sell": 400
+  }
+}

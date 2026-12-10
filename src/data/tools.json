@@ -1,0 +1,42 @@
+[
+  {
+    "id": "azada",
+    "n": "Azada",
+    "d": "Arar la tierra"
+  },
+  {
+    "id": "regadera",
+    "n": "Regadera",
+    "d": "Regar"
+  },
+  {
+    "id": "martillo",
+    "n": "Martillo",
+    "d": "Romper rocas"
+  },
+  {
+    "id": "semillas",
+    "n": "Semillas",
+    "d": ""
+  },
+  {
+    "id": "mano",
+    "n": "Mano",
+    "d": "Cosechar y arrancar"
+  },
+  {
+    "id": "cana",
+    "n": "Caña",
+    "d": "Pescar en agua"
+  },
+  {
+    "id": "ordenadora",
+    "n": "Ordeñadora",
+    "d": "Ordeñar vacas"
+  },
+  {
+    "id": "tijeras",
+    "n": "Tijeras",
+    "d": "Esquilar ovejas"
+  }
+]

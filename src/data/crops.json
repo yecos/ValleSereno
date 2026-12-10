@@ -1,0 +1,103 @@
+{
+  "nabo": {
+    "n": "Nabo",
+    "s": 0,
+    "days": 4,
+    "regrow": 0,
+    "seed": 120,
+    "sell": 60,
+    "col": "#f6f1fa",
+    "col2": "#b06ad0",
+    "kind": "root"
+  },
+  "papa": {
+    "n": "Papa",
+    "s": 0,
+    "days": 7,
+    "regrow": 0,
+    "seed": 150,
+    "sell": 80,
+    "col": "#d4ac72",
+    "col2": "#9c7442",
+    "kind": "root"
+  },
+  "pepino": {
+    "n": "Pepino",
+    "s": 0,
+    "days": 9,
+    "regrow": 5,
+    "seed": 200,
+    "sell": 60,
+    "col": "#3f9a3a",
+    "col2": "#2a6e27",
+    "kind": "vine",
+    "long": 1
+  },
+  "tomate": {
+    "n": "Tomate",
+    "s": 1,
+    "days": 9,
+    "regrow": 3,
+    "seed": 200,
+    "sell": 60,
+    "col": "#e8412f",
+    "col2": "#a82a1c",
+    "kind": "vine"
+  },
+  "maiz": {
+    "n": "Maíz",
+    "s": 1,
+    "days": 14,
+    "regrow": 3,
+    "seed": 300,
+    "sell": 100,
+    "col": "#f6d040",
+    "col2": "#c99a1a",
+    "kind": "corn"
+  },
+  "cebolla": {
+    "n": "Cebolla",
+    "s": 1,
+    "days": 7,
+    "regrow": 0,
+    "seed": 150,
+    "sell": 80,
+    "col": "#ecc890",
+    "col2": "#b8884a",
+    "kind": "root"
+  },
+  "berenjena": {
+    "n": "Berenjena",
+    "s": 2,
+    "days": 9,
+    "regrow": 3,
+    "seed": 120,
+    "sell": 80,
+    "col": "#7a44a0",
+    "col2": "#4a2466",
+    "kind": "vine",
+    "long": 1
+  },
+  "zanahoria": {
+    "n": "Zanahoria",
+    "s": 2,
+    "days": 7,
+    "regrow": 0,
+    "seed": 300,
+    "sell": 120,
+    "col": "#f08a2a",
+    "col2": "#c0601a",
+    "kind": "root"
+  },
+  "batata": {
+    "n": "Batata",
+    "s": 2,
+    "days": 5,
+    "regrow": 2,
+    "seed": 300,
+    "sell": 120,
+    "col": "#c05a78",
+    "col2": "#82344a",
+    "kind": "root"
+  }
+}
