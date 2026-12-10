@@ -1,0 +1,64 @@
+{
+  "super": {
+    "n": "Abarrotes Gloria",
+    "owner": "gloria",
+    "h": [
+      9,
+      17
+    ],
+    "closed": [
+      6
+    ]
+  },
+  "clinica": {
+    "n": "La clínica",
+    "owner": "andres",
+    "h": [
+      9,
+      16
+    ],
+    "closed": [
+      6
+    ]
+  },
+  "taberna": {
+    "n": "La taberna El Fogón",
+    "owner": "ines",
+    "h": [
+      17,
+      23
+    ],
+    "closed": []
+  },
+  "iglesia": {
+    "n": "La iglesia",
+    "owner": "ramiro",
+    "h": [
+      7,
+      19
+    ],
+    "closed": []
+  },
+  "biblio": {
+    "n": "La biblioteca",
+    "owner": "clara",
+    "h": [
+      10,
+      17
+    ],
+    "closed": [
+      0
+    ]
+  },
+  "carpin": {
+    "n": "La carpintería",
+    "owner": "gonzalo",
+    "h": [
+      9,
+      17
+    ],
+    "closed": [
+      6
+    ]
+  }
+}

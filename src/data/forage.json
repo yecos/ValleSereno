@@ -1,0 +1,40 @@
+{
+  "hill": {
+    "n": 8,
+    "0": [
+      "hierba",
+      "hierba",
+      "brote",
+      "florLuna"
+    ],
+    "1": [
+      "hierbaRoja",
+      "hierba",
+      "hierbaRoja"
+    ],
+    "2": [
+      "hongo",
+      "hongo",
+      "uva",
+      "uva",
+      "trufa"
+    ],
+    "3": []
+  },
+  "beach": {
+    "n": 5,
+    "0": [
+      "concha"
+    ],
+    "1": [
+      "concha",
+      "coral"
+    ],
+    "2": [
+      "concha"
+    ],
+    "3": [
+      "concha"
+    ]
+  }
+}

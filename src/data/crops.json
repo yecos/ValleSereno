@@ -110,5 +110,42 @@
     "col": "#86d65e",
     "col2": "#4caf3c",
     "kind": "grass"
+  },
+  "fresa": {
+    "n": "Fresa",
+    "s": 0,
+    "days": 8,
+    "regrow": 2,
+    "seed": 200,
+    "sell": 40,
+    "col": "#e8414a",
+    "col2": "#a82a2a",
+    "kind": "vine",
+    "shop": "super"
+  },
+  "pina": {
+    "n": "Piña",
+    "s": 1,
+    "days": 20,
+    "regrow": 5,
+    "seed": 1000,
+    "sell": 500,
+    "col": "#f0c040",
+    "col2": "#c08a20",
+    "kind": "root",
+    "shop": "super"
+  },
+  "pimiento": {
+    "n": "Pimiento",
+    "s": 2,
+    "days": 8,
+    "regrow": 3,
+    "seed": 150,
+    "sell": 50,
+    "col": "#e85a2a",
+    "col2": "#a83a1a",
+    "kind": "vine",
+    "long": 1,
+    "shop": "super"
   }
 }

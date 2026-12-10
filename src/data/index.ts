@@ -10,5 +10,9 @@ import houseUpgrades from './houseUpgrades.json';
 import toolUpgrades from './toolUpgrades.json';
 import dialogue from './dialogue.json';
 import achievements from './achievements.json';
+import shops from './shops.json';
+import forage from './forage.json';
+import mine from './mine.json';
+import books from './books.json';
 
-export const D: any = { crops, tools, quests, items, ores, npcs, festivals, houseUpgrades, toolUpgrades, dialogue, achievements };
+export const D: any = { crops, tools, quests, items, ores, npcs, festivals, houseUpgrades, toolUpgrades, dialogue, achievements, shops, forage, mine, books };

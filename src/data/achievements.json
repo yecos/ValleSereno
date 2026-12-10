@@ -68,5 +68,25 @@
     "id": "hogar",
     "n": "Hogar soñado",
     "d": "Completa las ampliaciones de la casa."
+  },
+  {
+    "id": "minero",
+    "n": "Minero",
+    "d": "Llega al piso 10 de la mina."
+  },
+  {
+    "id": "lector",
+    "n": "Ratón de biblioteca",
+    "d": "Lee todos los libros de la biblioteca."
+  },
+  {
+    "id": "recolector",
+    "n": "Recolector",
+    "d": "Recoge 50 objetos en la colina y la playa."
+  },
+  {
+    "id": "vecindario",
+    "n": "Buen vecino",
+    "d": "Habla con todos los vecinos del valle."
   }
 ]

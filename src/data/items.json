@@ -68,5 +68,100 @@
     "n": "Madera",
     "sell": 10,
     "eat": 0
+  },
+  "hierba": {
+    "n": "Hierba medicinal",
+    "sell": 60,
+    "eat": 10
+  },
+  "brote": {
+    "n": "Brote de bambú",
+    "sell": 50,
+    "eat": 8
+  },
+  "florLuna": {
+    "n": "Flor de luna",
+    "sell": 60,
+    "eat": 0
+  },
+  "hierbaRoja": {
+    "n": "Hierba roja",
+    "sell": 110,
+    "eat": 15
+  },
+  "uva": {
+    "n": "Uva silvestre",
+    "sell": 80,
+    "eat": 12
+  },
+  "hongo": {
+    "n": "Hongo",
+    "sell": 70,
+    "eat": 10
+  },
+  "trufa": {
+    "n": "Trufa",
+    "sell": 500,
+    "eat": 20
+  },
+  "concha": {
+    "n": "Concha",
+    "sell": 40,
+    "eat": 0
+  },
+  "coral": {
+    "n": "Coral",
+    "sell": 120,
+    "eat": 0
+  },
+  "amatista": {
+    "n": "Amatista",
+    "sell": 150,
+    "eat": 0
+  },
+  "esmeralda": {
+    "n": "Esmeralda",
+    "sell": 280,
+    "eat": 0
+  },
+  "rubi": {
+    "n": "Rubí",
+    "sell": 450,
+    "eat": 0
+  },
+  "diamante": {
+    "n": "Diamante",
+    "sell": 900,
+    "eat": 0
+  },
+  "pan": {
+    "n": "Pan",
+    "sell": 30,
+    "eat": 20
+  },
+  "jugo": {
+    "n": "Jugo",
+    "sell": 20,
+    "eat": 12
+  },
+  "sopa": {
+    "n": "Sopa",
+    "sell": 100,
+    "eat": 40
+  },
+  "plato": {
+    "n": "Plato del día",
+    "sell": 200,
+    "eat": 80
+  },
+  "cafe": {
+    "n": "Café",
+    "sell": 40,
+    "eat": 15
+  },
+  "tonico": {
+    "n": "Tónico",
+    "sell": 250,
+    "eat": 50
   }
 }

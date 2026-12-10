@@ -17,7 +17,7 @@ npm run build     # compila a dist/
 | `src/data/` | Contenido como datos (JSON): cultivos, herramientas, objetos, vecinos y diálogos, festivales, logros, misiones, mejoras. Agregar contenido = editar estos archivos. |
 | `src/art/` | Arte en pixel art generado por código (sprites, árboles, edificios, animales, íconos, marcos de interfaz). |
 | `src/audio/` | Música chiptune por estación y efectos sintetizados (Web Audio). |
-| `src/game/core.ts` | Núcleo: mundo, reglas, interfaz y dibujo. Se dividirá en sistemas en próximas versiones. |
+| `src/game/core.ts` | Núcleo: escenas (granja y pueblo, casa, colina, playa, mina), reglas, interfaz y dibujo. Se dividirá en sistemas en próximas versiones. |
 | `src/platform/` | Capa de plataforma: guardado, logros y pantalla completa para web o escritorio/Steam. |
 | `desktop/` | App de escritorio con Electron y puente a Steamworks (logros, guardado en archivo). |
 
@@ -36,7 +36,7 @@ Controles: pantalla táctil, teclado (flechas/WASD, Z usar, X/Q/E herramienta, C
 - [x] Pueblo con 5 vecinos, amistad y regalos; herrería, ganadería, ayuntamiento
 - [x] Vacas, ovejas, gallinas; pesca; minerales y mejoras de herramientas; 4 festivales; logros; final de 3 años
 - [x] **Fase 1:** cargar y lanzar objetos, hoz y silo, hacha y madera, herramientas cargadas (nivel oro), perro, caballo con alforjas, cepillo, enfermedad y medicina, incubadora y pollitos, cansancio, aguas termales, bayas de poder
-- [ ] **Fase 2:** pueblo de 15–20 vecinos con horarios por día y clima; supermercado, clínica, taberna, iglesia, biblioteca, carpintería; colina para recolectar; playa; mina con pisos
+- [x] **Fase 2:** 16 vecinos con horarios por día de la semana y clima (`npcs.json`); barrio con supermercado, clínica, taberna, iglesia, biblioteca y carpintería (`shops.json`); colina con lago y recolección por estación (`forage.json`); playa; mina con pisos generados, escaleras ocultas y gemas (`mine.json`); libros (`books.json`); motor de escenas con pintado del suelo por bloques
 - [ ] **Fase 3:** cinco candidatas, color de corazón, escenas de corazón, pluma azul, boda, hijo, rivales, cumpleaños
 - [ ] **Fase 4:** ~15 festivales, cocina con recetas, duendes ayudantes, canales de TV, herramientas malditas y benditas, tifones
 - [ ] **Steam:** dividir `core.ts` en sistemas, i18n (inglés), arte final en hojas de sprites, Electron + Steamworks
