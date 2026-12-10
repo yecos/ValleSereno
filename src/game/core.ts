@@ -11,6 +11,7 @@ import { character, portrait } from '../art/chars';
 import { interior, farmhouse, stall } from '../art/interiors';
 import { logo, dayDial } from '../art/ui';
 import { makeRomance, FAMILY } from './romance';
+import { makePhase4 } from './phase4';
 import { PLATFORM } from '../platform/platform';
 // Valle Sereno — lógica, escenas y presentación
 {
@@ -22,7 +23,7 @@ const SONG = ['primavera', 'verano', 'otono', 'invierno'];
 const CROPS = D.crops;
 const TOOLS = D.tools;
 const EGG = 50, FEED = 10, HEN = 1500;
-const SOLID = { C: 1, cwall: 1, palm: 1, tree: 1, fence: 1, rock: 1, weed: 1, water: 1, bld: 1, bush: 1, lamp: 1, trough: 1, bench: 1, branch: 1, stump: 1, incub: 1, W: 1, w: 1, c: 1, B: 1, T: 1, S: 1, t: 1, X: 1 };
+const SOLID = { C: 1, cwall: 1, palm: 1, tree: 1, fence: 1, rock: 1, weed: 1, water: 1, bld: 1, bush: 1, lamp: 1, trough: 1, bench: 1, branch: 1, stump: 1, incub: 1, W: 1, w: 1, c: 1, B: 1, T: 1, S: 1, t: 1, X: 1, K: 1 };
 const BLDS = [{ id: 'casa', x: 2, y: 1, w: 5, h: 3 }, { id: 'caja', x: 8, y: 3, w: 1, h: 1 }, { id: 'tienda', x: 11, y: 1, w: 3, h: 2 }, { id: 'establo', x: 20, y: 7, w: 4, h: 3, spr: 'establo' }, { id: 'herreria', x: 28, y: 1, w: 4, h: 3, spr: 'herreria' }, { id: 'ganaderia', x: 33, y: 1, w: 5, h: 3, spr: 'ganaderia' }, { id: 'ayunt', x: 44, y: 1, w: 6, h: 3, spr: 'ayunt' }, { id: 'casaL', x: 30, y: 7, w: 4, h: 3, spr: 'casaL' }, { id: 'casaT', x: 50, y: 7, w: 4, h: 3, spr: 'casaT' }, { id: 'super', x: 57, y: 1, w: 5, h: 3, spr: 'super', d: 1 }, { id: 'clinica', x: 63, y: 1, w: 4, h: 3, spr: 'clinica', d: 1 }, { id: 'iglesia', x: 70, y: 1, w: 6, h: 3, spr: 'iglesia', d: 1 }, { id: 'biblio', x: 78, y: 1, w: 5, h: 3, spr: 'biblio', d: 1 }, { id: 'taberna', x: 58, y: 7, w: 5, h: 3, spr: 'taberna', d: 1 }, { id: 'carpin', x: 66, y: 7, w: 5, h: 3, spr: 'carpin', d: 1 }, { id: 'casaA', x: 72, y: 7, w: 4, h: 3, spr: 'casaA', d: 1 }, { id: 'casaB', x: 79, y: 7, w: 4, h: 3, spr: 'casaB', d: 1 }, { id: 'mina', x: 8, y: 2, w: 3, h: 3, spr: 'mina', d: 1, scene: 'hill' }];
 const HOUSE = ['WWWWWWWWWW', 'WwWWcWwWWW', 'WBBffffTSW', 'WBBffffffW', 'WfffttfffW', 'WfffrrfffW', 'WfffrrfffW', 'XXXXDXXXXX'];
 const HW = 10, HH = 8;
@@ -96,7 +97,7 @@ const inHouse = () => G.scene === 'house';
 const indoor = () => G.scene === 'house' || G.scene === 'in';
 function tile(x, y) {
   if (G.scene === 'in') { const I2 = intr(G.inside); return (x < 0 || y < 0 || x >= I2.w || y >= I2.h) ? { k: 'W' } : { k: I2.map[y][x] }; }
-  if (inHouse()) return (x < 0 || y < 0 || x >= HW || y >= HH) ? { k: 'X' } : { k: HOUSE[y][x] };
+  if (inHouse()) return (x < 0 || y < 0 || x >= HW || y >= HH) ? { k: 'X' } : { k: P4 ? P4.houseTile(x, y, HOUSE[y][x]) : HOUSE[y][x] };
   const m = M || G.map; return (x < 0 || y < 0 || x >= m[0].length || y >= m.length) ? { k: G.scene === 'mine' ? 'cwall' : 'tree' } : m[y][x];
 }
 function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); toastT = 2.8; }
@@ -143,6 +144,7 @@ function icons() {
   for (const k in SPR.ICON4) ICON[k] = SPR.url(SPR.ICON4[k], 3);
   for (const k in SPR.ICON5) ICON[k] = SPR.url(SPR.ICON5[k], 3);
   for (const k in FAMILY.icons) ICON[k] = SPR.url(FAMILY.icons[k], 3);
+  if (P4) Object.assign(ICON, P4.icons());
   ICON.lecheB = ICON.lecheO = ICON.leche; ICON.lanaF = ICON.lana; ICON.casa = SPR.url(SPR.house(0), 1);
 }
 const ROSA_LINES = D.dialogue.rosa;
@@ -202,7 +204,7 @@ function options(fromTitle) {
 function help(fromTitle) {
   dialog(`<h2>Cómo jugar</h2>
   <p><b>Usar</b> aplica la herramienta en la casilla marcada frente a ti, o habla con quien tengas enfrente. <b>Herr.</b> cambia de herramienta.</p>
-  <ol><li>Limpia el campo: maleza con la <b>Mano</b>, rocas con el <b>Martillo</b>. Ara con la <b>Azada</b>, siembra y riega cada día.</li><li>Cosecha y deja todo en la caja roja. Te pagan al día siguiente.</li><li>Sal por el camino del este hacia el <b>pueblo</b>: herrería, ganadería, ayuntamiento, la plaza y el río.</li><li>En el <b>potrero</b> (a la derecha del campo) viven tus vacas y ovejas. Pon forraje en el comedero cada día.</li><li>Habla con los vecinos y hazles regalos para ganar corazones.</li><li>Rompe rocas para encontrar mineral y mejora tus herramientas con Marta. Con herramientas mejoradas, <b>mantén presionado Usar</b> para trabajar un área más grande.</li><li>Lo que cosechas queda <b>en tus manos</b>: llévalo a la caja, regálalo, suéltalo o guárdalo en la mochila con Herr.</li><li>Corta ramas y tocones con el <b>hacha</b> para juntar madera, y pasto con la <b>hoz</b> para llenar el silo.</li><li>Si trabajas cansado, sube el cansancio. Báñate en las aguas termales del pueblo.</li><li>Al norte de la plaza está la <b>colina</b> (recolección y mina) y al sur, cruzando el puente, la <b>playa</b>. Al este hay un barrio con supermercado, clínica, taberna, iglesia, biblioteca y carpintería. Cada vecino sigue su propio horario.</li><li>Lucía, Elena, Valentina, Clara y Marta tienen <b>corazón de color</b>. Al subirlo vivirás sus eventos. Con corazón rojo, sus 4 eventos y la casa ampliada, compra la <b>pluma azul</b> en el supermercado y dásela para pedirle matrimonio. Revisa todo en Bolsa → Vecinos.</li></ol>
+  <ol><li>Limpia el campo: maleza con la <b>Mano</b>, rocas con el <b>Martillo</b>. Ara con la <b>Azada</b>, siembra y riega cada día.</li><li>Cosecha y deja todo en la caja roja. Te pagan al día siguiente.</li><li>Sal por el camino del este hacia el <b>pueblo</b>: herrería, ganadería, ayuntamiento, la plaza y el río.</li><li>En el <b>potrero</b> (a la derecha del campo) viven tus vacas y ovejas. Pon forraje en el comedero cada día.</li><li>Habla con los vecinos y hazles regalos para ganar corazones.</li><li>Rompe rocas para encontrar mineral y mejora tus herramientas con Marta. Con herramientas mejoradas, <b>mantén presionado Usar</b> para trabajar un área más grande.</li><li>Lo que cosechas queda <b>en tus manos</b>: llévalo a la caja, regálalo, suéltalo o guárdalo en la mochila con Herr.</li><li>Corta ramas y tocones con el <b>hacha</b> para juntar madera, y pasto con la <b>hoz</b> para llenar el silo.</li><li>Si trabajas cansado, sube el cansancio. Báñate en las aguas termales del pueblo.</li><li>Al norte de la plaza está la <b>colina</b> (recolección y mina) y al sur, cruzando el puente, la <b>playa</b>. Al este hay un barrio con supermercado, clínica, taberna, iglesia, biblioteca y carpintería. Cada vecino sigue su propio horario.</li><li>Lucía, Elena, Valentina, Clara y Marta tienen <b>corazón de color</b>. Al subirlo vivirás sus eventos. Con corazón rojo, sus 4 eventos y la casa ampliada, compra la <b>pluma azul</b> en el supermercado y dásela para pedirle matrimonio. Revisa todo en Bolsa → Vecinos.</li><li>Con la casa completa tienes <b>cocina</b>: aprende recetas en el canal de cocina de la TV. En la colina viven los <b>duendes</b>, que trabajan en tu granja si son tus amigos, y en su lago aparece la <b>Diosa de la Cosecha</b> si le lanzas una ofrenda. Ojo con el pronóstico: en verano hay tifones y en invierno ventiscas.</li></ol>
   <p>Duerme antes de medianoche. Al final del tercer año, tu abuelo evaluará tu granja.</p>
   <p class="foot">Teclado: flechas o WASD mover, Z o Espacio usar, X/Q/E herramienta, C bolsa, F pantalla completa.<br>Mando: stick o cruceta mover, A usar, X o gatillos herramienta, Y o Start bolsa, B volver.</p>`, [{ t: 'Entendido', f: fromTitle === true ? title : null }]);
 }
@@ -241,7 +243,7 @@ function newDay(why) {
   respawnQuarry();
   const ending = G.year === 4 && G.season === 0 && G.day === 1 && !G.ended;
   for (let i = 0; i < 5; i++) { const x = 1 + Math.floor(Math.random() * 17), y = 7 + Math.floor(Math.random() * (MH - 8)); if (G.map[y][x].k === 'grass' && G.season !== 3) G.map[y][x] = { k: 'weed' }; }
-  G.weather = G.tomorrow; G.tomorrow = rollWeather(G.season);
+  G.weather = G.tomorrow; G.tomorrow = rollWeather(G.season); P4.weather();
   if (G.weather === 'lluvia') for (const row of G.map) for (const t of row) if (t.k === 'soil') t.wet = true;
   G.min = 360; G.st = Math.round(maxSt() * (why === 'cama' ? (late ? .75 : 1) : .5)); G.fat = why === 'cama' ? (late ? 25 : 0) : 40; if (P.ride) dismount(); if (G.dog) { G.dog.x = 4 * T + 8; G.dog.y = 5 * T + 8; }
   G.scene = 'house'; P.x = 3 * T + 8; P.y = 3 * T + 8; P.dir = 'down';
@@ -251,11 +253,11 @@ function newDay(why) {
   if (why === 'tarde') lines.push('Te quedaste dormido afuera. Hoy tienes media energía.');
   if (ns) lines.push(`¡Comienza ${SEASONS[G.season]}! Los cultivos de la estación anterior se marchitaron.`);
   if (paid) lines.push(`El comprador pasó por la caja de envíos: ganaste <b>${paid} G</b>.`);
-  lines.push(`Clima: ${WNAME[G.weather]}${G.weather === 'lluvia' ? '. La lluvia regó tus cultivos.' : '.'}`);
+  lines.push(`Clima: ${P4.wname() || WNAME[G.weather]}${G.weather === 'lluvia' ? '. La lluvia regó tus cultivos.' : '.'}`);
   if (G.animals.some(a => a.sick)) lines.push('Algún animal está enfermo. Dale medicina (la vende Julián) y aliméntalo cada día.');
   if (G.animals.length && !fedToday) lines.push('Tus animales no comieron ayer y están tristes. Pon forraje en el comedero.');
   const f = festToday(); if (f) lines.push(`¡Hoy es el <b>${f.n}</b>! En la plaza del pueblo de ${f.h[0]}:00 a ${f.h[1]}:00.`);
-  R.day(lines); save();
+  R.day(lines); P4.day(lines); save();
   return { lines, paid, ending };
 }
 function sleep(why) {
@@ -270,11 +272,12 @@ function sleep(why) {
   }, 1300);
 }
 function sleepMorning(r) {
-      dialog(`<div class="morning"><img src="${ICON['s' + G.season]}" alt=""><div><h2>${SEASONS[G.season]} ${G.day}</h2><span>${WEEK[(G.day - 1) % 7]} · Año ${G.year} · Partida guardada</span></div><img src="${ICON[G.weather]}" alt=""></div>` + r.lines.map(l => `<p>${l}</p>`).join(''), [{ t: '¡A trabajar!', f: () => { checkQuest(); R.morning(); } }]);
+      dialog(`<div class="morning"><img src="${ICON['s' + G.season]}" alt=""><div><h2>${SEASONS[G.season]} ${G.day}</h2><span>${WEEK[(G.day - 1) % 7]} · Año ${G.year} · Partida guardada</span></div><img src="${ICON[P4.weatherIcon() || G.weather]}" alt=""></div>` + r.lines.map(l => `<p>${l}</p>`).join(''), [{ t: '¡A trabajar!', f: () => { checkQuest(); R.morning(); } }]);
       if (r.paid) AUD.sfx('moneda');
 }
 function enterHouse() { if (P.ride) return toast('Bájate del caballo para entrar.'); AUD.sfx('puerta'); fade('', () => { G.scene = 'house'; P.x = 4 * T + 8; P.y = 6 * T + 8; P.dir = 'up'; paused = false; }); }
-function exitHouse() { AUD.sfx('puerta'); fade('', () => { G.scene = 'farm'; P.x = 4 * T + 8; P.y = 4 * T + 10; P.dir = 'down'; paused = false; }); }
+function exitHouse() { const bx = P4.blockedExit(); if (bx) { P.y = 6 * T + 2; P.dir = 'up'; held = {}; clearPad(); AUD.sfx('error'); return toast(bx); }
+  AUD.sfx('puerta'); fade('', () => { G.scene = 'farm'; P.x = 4 * T + 8; P.y = 4 * T + 10; P.dir = 'down'; paused = false; }); }
 
 /* ---------- contenido: pueblo, vecinos, animales, pesca, tiendas, festivales, logros ---------- */
 const ITEMS = D.items;
@@ -322,7 +325,7 @@ function respawnQuarry() { for (let y = 11; y <= 13; y++) for (let x = 27; x <= 
 
 /* ---------- vecinos ---------- */
 const NPCS = D.npcs;
-let npcs = [], R: any = null;
+let npcs = [], R: any = null, P4: any = null;
 function hearts(id) { return Math.floor((G.fr[id] || 0) / 10); }
 function heartRow(id) { const h = hearts(id); return `<span class="hearts">${'♥'.repeat(h)}<span>${'♥'.repeat(10 - h)}</span></span>`; }
 function addFr(id, n) { G.fr[id] = Math.max(0, Math.min(100, (G.fr[id] || 0) + n)); }
@@ -476,6 +479,7 @@ function checkFestival() {
   if (f.id === 'flores') { NPCS.forEach(n => addFr(n.id, 5)); setTimeout(() => powerBerry('flores', 'En la corona de flores había una baya de poder.'), 4000); const s = ['pepino', 'papa'][G.year % 2]; G.seeds[s] = (G.seeds[s] || 0) + 2; say('Lucía', `¡Bienvenido al Festival de las Flores! La plaza entera huele a primavera. Toma, dos bolsas de ${CROPS[s].n.toLowerCase()} para tu campo. ¡Y gracias por venir!`, [{ t: '¡Qué lindo!', f: done }], ICON.npc_lucia); }
   else if (f.id === 'fuegos') { NPCS.forEach(n => addFr(n.id, 5)); fwLeft = 30; say('Don Ernesto', '¡Atención, vecinos! Como cada verano… ¡miren el cielo! Que empiecen los fuegos artificiales.', [{ t: '¡Ooooh!', f: done }], ICON.npc_ernesto); }
   else if (f.id === 'cosecha') { const n = G.seasonShip || 0, prize = n >= 60 ? 3000 : n >= 25 ? 1500 : 500, place = n >= 60 ? 'el primer lugar' : n >= 25 ? 'el segundo lugar' : 'el premio de participación'; G.money += prize; say('Don Ernesto', `En esta temporada enviaste ${n} productos. ¡El jurado te da ${place}! Aquí tienes ${prize} G.`, [{ t: '¡Gracias!', f: () => { AUD.sfx('moneda'); done(); } }], ICON.npc_ernesto); }
+  else if (f.id !== 'estrellas') { if (!P4.festival(f, done)) done(); }
   else { const best = NPCS.slice().sort((a, b) => (G.fr[b.id] || 0) - (G.fr[a.id] || 0))[0]; addFr(best.id, 10); G.bag.pastel = (G.bag.pastel || 0) + 1; say(best.n, 'La Noche de Estrellas es para pasarla con quien uno quiere. Te traje un pastel que hice para ti. Mira esas estrellas…', [{ t: 'Gracias, de verdad', f: done }], ICON['npc_' + best.id]); }
   AUD.sfx('mision');
 }
@@ -508,7 +512,8 @@ primera: () => (G.stats.harvested || 0) >= 1,
   familia: () => !!(G.rom && G.rom.child),
   todos: () => NPCS.every(n => (G.fr[n.id] || 0) >= 50),
   fiesta: () => (G.stats.fests || 0) >= 4,
-  hogar: () => (G.house || 0) >= 2};
+  hogar: () => (G.house || 0) >= 2,
+  chef: () => P4.ach.chef(), duendes: () => P4.ach.duendes(), bendita: () => P4.ach.bendita(), fiestero: () => P4.ach.fiestero()};
 const ACH = D.achievements.map(a => [a.id, a.n, a.d, ACH_CHECK[a.id]]);
 function checkAch() {
   if (!G || demo) return;
@@ -568,6 +573,8 @@ function actHolding(x, y, t) {
   if (t.k === 'bld' && t.b === 'caja') { const v = shipValue(id); P.hold = null; AUD.sfx('moneda'); emit('spark', cx, cy - 4, 8); float(cx, cy - 10, `+${v} G mañana`, '#ffe27a'); checkQuest(); return; }
   if (G.horse && !P.ride && Math.abs(G.horse.x - cx) < 16 && Math.abs(G.horse.y - cy) < 14) { const v = shipValue(id); P.hold = null; AUD.sfx('moneda'); float(G.horse.x, G.horse.y - 22, `Alforjas: +${v} G mañana`, '#ffe27a'); return; }
   if (t.k === 'incub') { if (id !== 'huevo') return toast('La incubadora solo recibe huevos.'); if (G.incub) return toast('Ya hay un huevo incubándose.'); if (G.hens.length + G.chicks.length >= (G.coopCap || 6)) return toast(`El corral está lleno (${G.coopCap || 6} gallinas). Gonzalo puede ampliarlo.`); G.incub = { until: dayId() + 3 }; P.hold = null; AUD.sfx('sembrar'); return float(cx, cy - 10, 'Nacerá en 3 días'); }
+  if (t.k === 'bld' && t.b === 'duendes') { P.hold = null; return P4.giveSprite(id); }
+  if (t.k === 'water' && G.scene === 'hill' && P4.offer(id, cx, cy)) { P.hold = null; return; }
   if (t.k === 'water') { P.hold = null; AUD.sfx('agua'); emit('water', cx, cy, 10); return float(cx, cy - 10, 'Lo lanzaste al agua'); }
   const walk = G.scene === 'farm' && !SOLID[t.k] && t.k !== 'bld' && !(t.k === 'soil' && t.crop) && !G.ground.some(g => g.x === x && g.y === y);
   if (walk) { G.ground.push({ x, y, id }); P.hold = null; AUD.sfx('tierra'); return; }
@@ -704,7 +711,9 @@ function genHill() {
   m[H - 1][20] = { k: 'exit', to: 'farm', tx: 40, ty: 1 };
   for (let y = 1; y <= 4; y++) for (let x = 6; x <= 12; x++) m[y][x] = { k: 'grass' };
   for (let y = 2; y <= 4; y++) for (let x = 8; x <= 10; x++) m[y][x] = { k: 'bld', b: 'mina' };
-  const keep = [[20, 12], [15, 10], [28, 12], [18, 8], [9, 5]];
+  for (let y = 7; y <= 11; y++) for (let x = 2; x <= 6; x++) m[y][x] = { k: 'grass' };
+  for (let y = 8; y <= 9; y++) for (let x = 3; x <= 5; x++) m[y][x] = { k: 'bld', b: 'duendes' };
+  const keep = [[20, 12], [15, 10], [28, 12], [18, 8], [9, 5], [4, 9], [4, 10]];
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
     if (m[y][x].k !== 'grass' || keep.some(([a, b]) => Math.abs(a - x) <= 1 && Math.abs(b - y) <= 1)) continue;
     const v = r(); m[y][x] = v < .07 ? { k: 'tree' } : v < .1 ? { k: 'bush' } : v < .12 ? { k: 'rock' } : v < .135 ? { k: 'stump' } : v < .17 ? { k: 'flower', v: Math.floor(r() * 4) } : { k: 'grass' };
@@ -744,6 +753,7 @@ function mineRock(x, y, t) {
   const cx = x * T + 8, cy = y * T + 10, f = SC.mine.floor;
   M[y][x] = t.ladder ? { k: 'ladder' } : { k: 'cave' };
   if (t.ladder) { AUD.sfx('mision'); float(cx, cy - 10, '¡Una escalera!', '#ffe27a'); }
+  P4.mineFind(f, cx, cy);
   const id = t.gem ? rollTable(MINE.gem, f) : rollTable(MINE.ore, f);
   if (!id) return;
   if (ORES[id]) { G.ores[id]++; stat(id); } else { if (!P.hold) lift(id); else G.bag[id] = (G.bag[id] || 0) + 1; stat('gems'); }
@@ -843,7 +853,7 @@ function taberna() {
 }
 function iglesia() {
   const prayed = G.prayed === dayId();
-  dialog(head('ramiro', 'Iglesia de Valle Sereno', R.churchLine() || (prayed ? 'Ya rezaste hoy. Ve en paz, hijo.' : 'La puerta siempre está abierta. ¿Quieres rezar un momento?')), prayed ? [{ t: 'Salir' }] : [{ t: 'Rezar', f: () => { G.prayed = dayId(); G.st = Math.min(maxSt(), G.st + 10); G.fat = Math.max(0, G.fat - 10); AUD.sfx('dormir'); float(P.x, P.y - 22, 'Te sientes en paz', '#fff4d8'); } }, { t: 'Salir' }]);
+  dialog(head('ramiro', 'Iglesia de Valle Sereno', R.churchLine() || (prayed ? 'Ya rezaste hoy. Ve en paz, hijo.' : 'La puerta siempre está abierta. ¿Quieres rezar un momento?')), prayed ? [{ t: 'Salir' }] : [{ t: 'Rezar', f: () => { G.prayed = dayId(); G.st = Math.min(maxSt(), G.st + 10); G.fat = Math.max(0, G.fat - 10); AUD.sfx('dormir'); float(P.x, P.y - 22, 'Te sientes en paz', '#fff4d8'); const pm = P4.pray(); if (pm) say('Iglesia', 'Rezas en silencio con la herramienta maldita en las manos.' + pm, [{ t: 'Amén' }], ICON.npc_ramiro); } }, { t: 'Salir' }]);
 }
 function biblioteca() {
   G.books = G.books || {};
@@ -899,7 +909,8 @@ function act() {
     const hn = npcAt(x * T + 8, y * T + 8); if (hn) { hn.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[P.dir]; return talk(hn); }
     if (R.houseAct(x, y)) return;
     if (t.k === 'B') return dialog(`<h2>Tu cama</h2><p>Son las ${fmtTime(G.min)}. ¿Dormir hasta mañana? La partida se guarda.</p>`, [{ t: 'Dormir', f: () => sleep('cama') }, { t: 'Todavía no' }]);
-    if (t.k === 'T') { AUD.sfx('blip'); const nf = nextFest(); return say('Televisión', `Pronóstico para mañana: ${WNAME[G.tomorrow]}. ${G.tomorrow === 'lluvia' ? 'No hará falta regar.' : G.tomorrow === 'nieve' ? 'Abríguese bien.' : 'Un buen día para trabajar el campo.'}${nf ? (nf.k === 0 ? ` ¡Hoy es el ${nf.f.n}!` : ` Faltan ${nf.k} días para el ${nf.f.n}.`) : ''}`, [{ t: 'Apagar' }]); }
+    if (t.k === 'T') { AUD.sfx('blip'); return P4.tv(); }
+    if (t.k === 'K') { AUD.sfx('menu'); return P4.kitchen(); }
     if (t.k === 'c') { const nf = nextFest(); return say('Calendario', `${SEASONS[G.season]} ${G.day}, año ${G.year}. Faltan ${30 - G.day} días para ${SEASONS[(G.season + 1) % 4]}.${nf ? ` Próximo festival: ${nf.f.n} (${SEASONS[nf.f.s]} ${nf.f.d}).` : ''}${R.calText()}`, [{ t: 'Cerrar' }]); }
     if (t.k === 'S') return say('Estante', 'Los cuadernos del abuelo: "Riega cada mañana, cosecha con paciencia y nunca trabajes de noche".', [{ t: 'Cerrar' }]);
     if (t.k === 't') return say('Mesa', 'La mesa que hizo el abuelo con madera del valle. Aún huele a pino.', [{ t: 'Cerrar' }]);
@@ -928,6 +939,7 @@ function act() {
     if (t.b === 'ganaderia') return shopOpen('La ganadería') && enterInterior('ganaderia');
     if (t.b === 'ayunt') return shopOpen('El ayuntamiento') && enterInterior('ayunt');
     if (t.b === 'establo') return toast(G.animals.length ? `Tus ${G.animals.length} animales duermen aquí. Están en el potrero de día.` : 'El establo del abuelo. Compra vacas y ovejas con Julián, en el pueblo.');
+    if (t.b === 'duendes') { if (P.hold) { const id = P.hold; P.hold = null; return P4.giveSprite(id); } AUD.sfx('menu'); return P4.hutMenu(); }
     if (t.b === 'mina') return go('mine', 2, 2, 'Piso 1'), (SC.mine.map = null, SC.mine.floor = 1);
     if (t.b === 'super') return open2('super') && enterInterior('super');
     if (t.b === 'clinica') return open2('clinica') && enterInterior('clinica');
@@ -1002,6 +1014,7 @@ function useTool(x, y, tool, lvl = 1) {
   } else if (tool === 'cepillo') { AUD.sfx('blip'); no('Ponte frente a un animal o a tu caballo para cepillarlo.');
   } else if (tool === 'cana') { AUD.sfx('blip'); no('Lanza la caña frente al agua: el estanque o el río.'); }
   else if (tool === 'ordenadora' || tool === 'tijeras') { AUD.sfx('blip'); no(tool === 'ordenadora' ? 'Ponte frente a una vaca para ordeñarla.' : 'Ponte frente a una oveja para esquilarla.'); }
+  if (cost) cost = P4.cost(tool, cost);
   if (cost && G.st < 30) G.fat = Math.min(100, G.fat + cost * 1.5);
   if (G.fat >= 100 && !collapsing) { collapsing = true; setTimeout(() => { collapsing = false; sleep('cansancio'); }, 500); }
   if (cost) { G.st = Math.max(0, G.st - cost); if (G.st <= 0 && !collapsing) { collapsing = true; setTimeout(() => { collapsing = false; sleep('cansancio'); }, 500); } else if (G.st < 20 && G.st + cost >= 20) toast('Estás muy cansado. Come algo o ve a descansar.'); }
@@ -1360,7 +1373,7 @@ function render(dt) {
     ctx.fillStyle = `hsl(${(now / 20) % 360},40%,${45 + Math.sin(now / 90) * 8}%)`; ctx.fillRect(7 * T + 2, 2 * T + 3, 9, 8); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(7 * T + 2, 2 * T + 3 + (Math.floor(now / 40) % 8), 9, 1);
     if (!demo && !paused && !swing) target2(target());
     for (const n of npcs) { if (!n.vis || n.scene !== 'house') continue; const img = SPR.npcs[n.d.id][n.dir][n.walk ? Math.floor(n.walk) % 4 : 0]; list.push({ y: n.y + 5, f: () => { shadow(n.x, n.y + 6, 10); dImg(img, n.x - 9, n.y + 8 - img.height); } }); }
-    R.drawHouse(list, dImg, shadow, now, paused ? 0 : dt);
+    R.drawHouse(list, dImg, shadow, now, paused ? 0 : dt); P4.drawHouse(list, dImg, now);
     drawPlayer(list);
     list.sort((a, b) => a.y - b.y); for (const o of list) o.f();
   } else {
@@ -1435,6 +1448,7 @@ function render(dt) {
     for (const n of npcs) { if (!n.vis || n.scene !== G.scene || n.x < cam.x - 20 || n.x > cam.x + vw + 20) continue; const img = SPR.npcs[n.d.id][n.dir][n.walk ? Math.floor(n.walk) % 4 : 0]; list.push({ y: n.y + 5, sh: [img, n.x - 9, n.y + 8 - img.height, n.y + 7], f: () => { shadow(n.x, n.y + 6, 10); dImg(img, n.x - 9, n.y + 8 - img.height); } }); }
     if (!demo && !paused && !swing) target2(target());
     if (!demo) drawPlayer(list);
+    P4.drawScene(G.scene, list, dImg, shadow, now, paused ? 0 : dt);
     reflections(list, camX, camY, now);
     // sombras proyectadas por el sol
     const sn = sun();
@@ -1559,10 +1573,10 @@ function hud() {
   $('date').textContent = `${SEASONS[G.season]} ${G.day} · ${WEEK[(G.day - 1) % 7]}`;
   $('clock').textContent = fmtTime(G.min); $('money').textContent = G.money.toLocaleString('es-CO') + ' G';
   const bar = $('stbar'); bar.style.width = (G.st / maxSt() * 100) + '%'; bar.classList.toggle('low', G.st < 25); $('fatbar').style.width = (G.fat || 0) + '%'; const lab = $('stline').querySelector('span'); lab.textContent = G.fat >= 50 ? 'Cansado' : 'Energía'; lab.classList.toggle('tired', G.fat >= 50); checkAch();
-  if (lastW !== G.weather) { lastW = G.weather; $('wicon').src = ICON[G.weather]; }
+  const wk = P4.weatherIcon() || G.weather; if (lastW !== wk) { lastW = wk; $('wicon').src = ICON[wk]; }
   const dk = Math.floor(G.min / 10); if (dk !== lastDial) { lastDial = dk; $('dial').src = SPR.url(dayDial(G.min), 3); }
   if (lastS !== G.season) { lastS = G.season; $('sicon').src = ICON['s' + G.season]; }
-  const t = TOOLS[G.tool]; $('ticon').src = ICON[t.id === 'semillas' && G.seeds[G.sel] ? G.sel : t.id]; $('tname').textContent = t.n;
+  const t = TOOLS[G.tool]; $('ticon').src = ICON[t.id === 'semillas' && G.seeds[G.sel] ? G.sel : t.id]; $('tname').textContent = P4.toolName(t.id, t.n);
   $('toolsub').textContent = t.id === 'regadera' ? `Agua ${G.water}/${CAP[G.lvl.regadera]}` : t.id === 'semillas' ? (G.seeds[G.sel] ? `${CROPS[G.sel].n} ×${G.seeds[G.sel]}` : 'Sin semillas') : t.d;
   questCard();
 }
@@ -1674,8 +1688,9 @@ function title() {
 
 (() => { const st = document.documentElement.style; for (const k in SPR.frames) { st.setProperty('--f-' + k, `url(${SPR.url(SPR.frames[k], 3)})`); st.setProperty('--f2-' + k, `url(${SPR.url(SPR.frames[k], 2)})`); } for (const k in SPR.orbs) st.setProperty('--o-' + k, `url(${SPR.url(SPR.orbs[k], 4)})`); })();
 
-if (location.search.includes('debug')) (window as any).__vs = { get G() { return G; }, get P() { return P; }, get npcs() { return npcs; }, get fishing() { return fishing; }, sleep: w => sleep(w), get R() { return R; } };
+if (location.search.includes('debug')) (window as any).__vs = { get G() { return G; }, get P() { return P; }, get npcs() { return npcs; }, get fishing() { return fishing; }, sleep: w => sleep(w), get R() { return R; }, get P4() { return P4; } };
 ($('logoimg') as any).src = SPR.url(logo(), 4);
+P4 = makePhase4({ get G() { return G; }, get P() { return P; }, ctx, NPCS, ICON, AUD, CROPS, ITEMS, WNAME, say, dialog, toast, addFr, dayId, wd, float, emit, save, stat, checkAch, powerBerry, itemName, nextFest, $, fireworks: n => { fwLeft = n; } });
 R = makeRomance({ get G() { return G; }, NPCS, ICON, AUD, say, dialog, fade, toast, addFr, dayId, float, emit, save, checkAch, giftPick, $ });
 shopB = SPR.shopBack(); shopF = SPR.shopFront(); drawHouseInterior(); icons();
 resize(); title(); requestAnimationFrame(loop);

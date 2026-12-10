@@ -98,5 +98,25 @@
     "id": "familia",
     "n": "La granja crece",
     "d": "Ten un hijo."
+  },
+  {
+    "id": "chef",
+    "n": "Chef del valle",
+    "d": "Cocina 10 platos."
+  },
+  {
+    "id": "duendes",
+    "n": "Amigo de los duendes",
+    "d": "Contrata a un duende ayudante."
+  },
+  {
+    "id": "bendita",
+    "n": "Purificada",
+    "d": "Purifica una herramienta maldita."
+  },
+  {
+    "id": "fiestero",
+    "n": "Alma de la fiesta",
+    "d": "Asiste a 12 festivales."
   }
 ]

@@ -173,5 +173,95 @@
     "n": "Almuerzo casero",
     "sell": 0,
     "eat": 45
+  },
+  "ensalada": {
+    "n": "Ensalada fresca",
+    "sell": 120,
+    "eat": 30,
+    "dish": true
+  },
+  "tortilla": {
+    "n": "Tortilla de cebolla",
+    "sell": 140,
+    "eat": 35,
+    "dish": true
+  },
+  "jugoT": {
+    "n": "Jugo de tomate",
+    "sell": 80,
+    "eat": 20,
+    "dish": true
+  },
+  "palomitas": {
+    "n": "Palomitas",
+    "sell": 70,
+    "eat": 15,
+    "dish": true
+  },
+  "pureP": {
+    "n": "Puré de papa",
+    "sell": 150,
+    "eat": 35,
+    "dish": true
+  },
+  "batataA": {
+    "n": "Batata asada",
+    "sell": 120,
+    "eat": 30,
+    "dish": true
+  },
+  "sopaV": {
+    "n": "Sopa de verduras",
+    "sell": 200,
+    "eat": 45,
+    "dish": true
+  },
+  "mermelada": {
+    "n": "Mermelada de uva",
+    "sell": 160,
+    "eat": 25,
+    "dish": true
+  },
+  "te": {
+    "n": "Té de hierbas",
+    "sell": 100,
+    "eat": 30,
+    "dish": true
+  },
+  "pezAsado": {
+    "n": "Pescado asado",
+    "sell": 260,
+    "eat": 50,
+    "dish": true
+  },
+  "pinaD": {
+    "n": "Batido de piña",
+    "sell": 300,
+    "eat": 40,
+    "dish": true
+  },
+  "curry": {
+    "n": "Curry de verduras",
+    "sell": 380,
+    "eat": 60,
+    "dish": true
+  },
+  "pastelF": {
+    "n": "Pastel de fresa",
+    "sell": 400,
+    "eat": 60,
+    "dish": true
+  },
+  "hongoS": {
+    "n": "Salteado de hongos",
+    "sell": 450,
+    "eat": 55,
+    "dish": true
+  },
+  "estofado": {
+    "n": "Estofado de mar",
+    "sell": 600,
+    "eat": 80,
+    "dish": true
   }
 }

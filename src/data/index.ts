@@ -16,5 +16,6 @@ import mine from './mine.json';
 import books from './books.json';
 import looks from './looks.json';
 import romance from './romance.json';
+import phase4 from './phase4.json';
 
-export const D: any = { crops, tools, quests, items, ores, npcs, festivals, houseUpgrades, toolUpgrades, dialogue, achievements, shops, forage, mine, books, looks, romance };
+export const D: any = { crops, tools, quests, items, ores, npcs, festivals, houseUpgrades, toolUpgrades, dialogue, achievements, shops, forage, mine, books, looks, romance, phase4 };
