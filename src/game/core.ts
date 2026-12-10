@@ -25,7 +25,7 @@ const CROPS = D.crops;
 const TOOLS = D.tools;
 const EGG = 50, FEED = 10, HEN = 1500;
 const SOLID = { C: 1, cwall: 1, palm: 1, tree: 1, fence: 1, rock: 1, weed: 1, water: 1, bld: 1, bush: 1, lamp: 1, trough: 1, bench: 1, branch: 1, stump: 1, incub: 1, W: 1, w: 1, c: 1, B: 1, T: 1, S: 1, t: 1, X: 1, K: 1, F: 1, Q: 1, H: 1, I: 1 };
-const BLDS = [{ id: 'casa', x: 2, y: 1, w: 5, h: 3 }, { id: 'caja', x: 8, y: 3, w: 1, h: 1 }, { id: 'tienda', x: 11, y: 1, w: 3, h: 2 }, { id: 'establo', x: 20, y: 7, w: 4, h: 3, spr: 'establo' }, { id: 'gallinero', x: 14, y: 7, w: 4, h: 3, spr: 'gallinero' }, { id: 'herreria', x: 28, y: 1, w: 4, h: 3, spr: 'herreria' }, { id: 'ganaderia', x: 33, y: 1, w: 5, h: 3, spr: 'ganaderia' }, { id: 'ayunt', x: 44, y: 1, w: 6, h: 3, spr: 'ayunt' }, { id: 'casaL', x: 30, y: 7, w: 4, h: 3, spr: 'casaL' }, { id: 'casaT', x: 50, y: 7, w: 4, h: 3, spr: 'casaT' }, { id: 'super', x: 57, y: 1, w: 5, h: 3, spr: 'super', d: 1 }, { id: 'clinica', x: 63, y: 1, w: 4, h: 3, spr: 'clinica', d: 1 }, { id: 'iglesia', x: 70, y: 1, w: 6, h: 3, spr: 'iglesia', d: 1 }, { id: 'biblio', x: 78, y: 1, w: 5, h: 3, spr: 'biblio', d: 1 }, { id: 'taberna', x: 58, y: 7, w: 5, h: 3, spr: 'taberna', d: 1 }, { id: 'carpin', x: 66, y: 7, w: 5, h: 3, spr: 'carpin', d: 1 }, { id: 'casaA', x: 72, y: 7, w: 4, h: 3, spr: 'casaA', d: 1 }, { id: 'casaB', x: 79, y: 7, w: 4, h: 3, spr: 'casaB', d: 1 }, { id: 'mina', x: 8, y: 2, w: 3, h: 3, spr: 'mina', d: 1, scene: 'hill' }];
+const BLDS = [{ id: 'casa', x: 2, y: 1, w: 5, h: 3 }, { id: 'caja', x: 8, y: 3, w: 1, h: 1 }, { id: 'tienda', x: 11, y: 1, w: 3, h: 2 }, { id: 'establo', x: 20, y: 7, w: 4, h: 3, spr: 'establo' }, { id: 'gallinero', x: 15, y: 1, w: 4, h: 3, spr: 'gallinero' }, { id: 'herreria', x: 28, y: 1, w: 4, h: 3, spr: 'herreria' }, { id: 'ganaderia', x: 33, y: 1, w: 5, h: 3, spr: 'ganaderia' }, { id: 'ayunt', x: 44, y: 1, w: 6, h: 3, spr: 'ayunt' }, { id: 'casaL', x: 30, y: 7, w: 4, h: 3, spr: 'casaL' }, { id: 'casaT', x: 50, y: 7, w: 4, h: 3, spr: 'casaT' }, { id: 'super', x: 57, y: 1, w: 5, h: 3, spr: 'super', d: 1 }, { id: 'clinica', x: 63, y: 1, w: 4, h: 3, spr: 'clinica', d: 1 }, { id: 'iglesia', x: 70, y: 1, w: 6, h: 3, spr: 'iglesia', d: 1 }, { id: 'biblio', x: 78, y: 1, w: 5, h: 3, spr: 'biblio', d: 1 }, { id: 'taberna', x: 58, y: 7, w: 5, h: 3, spr: 'taberna', d: 1 }, { id: 'carpin', x: 66, y: 7, w: 5, h: 3, spr: 'carpin', d: 1 }, { id: 'casaA', x: 72, y: 7, w: 4, h: 3, spr: 'casaA', d: 1 }, { id: 'casaB', x: 79, y: 7, w: 4, h: 3, spr: 'casaB', d: 1 }, { id: 'mina', x: 8, y: 2, w: 3, h: 3, spr: 'mina', d: 1, scene: 'hill' }];
 const HOUSE = ['WWWWWWWWWW', 'WwWWcWwWWW', 'WBBffffTSW', 'WBBffffffW', 'WfffttfffW', 'WfffrrfffW', 'WfffrrfffW', 'XXXXDXXXXX'];
 const HW = 10, HH = 8;
 const QUESTS = D.quests;
@@ -46,9 +46,9 @@ let bugs = [], clouds = [], leaves = [], precip = [], repaintFarm = false, npcKe
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function decorate(map) {
   const put = (x, y, o) => { if (map[y][x].k === 'grass') map[y][x] = o; };
-  put(10, 3, { k: 'lamp' }); put(15, 3, { k: 'lamp' });
+  put(10, 3, { k: 'lamp' });
   put(1, 2, { k: 'flower', v: 0 }); put(1, 3, { k: 'flower', v: 1 }); put(7, 1, { k: 'flower', v: 2 }); put(7, 2, { k: 'flower', v: 0 });
-  put(16, 1, { k: 'bush' }); put(17, 2, { k: 'bush' }); put(23, 2, { k: 'bush' }); put(24, 5, { k: 'bush' }); put(1, 5, { k: 'bush' });
+  put(24, 5, { k: 'bush' }); put(1, 5, { k: 'bush' });
   put(9, 1, { k: 'flower', v: 3 }); put(14, 3, { k: 'flower', v: 1 });
 }
 function newGame(isDemo) {
@@ -59,15 +59,15 @@ function newGame(isDemo) {
     else if (x === 0 || y === 0 || x === 25 || y === MH - 1) k = 'tree';
     else if (y === 4) k = 'path';
     else if (y === 6) k = (x === 12 || x === 13) ? 'path' : 'fence';
-    else if (x >= 18 && x <= 22 && y >= 1 && y <= 3) k = 'water';
+    else if (x >= 20 && x <= 23 && y >= 1 && y <= 3) k = 'water';
     else if (y >= 7 && x <= 17) { const v = r(); k = v < .13 ? 'rock' : v < .33 ? 'weed' : 'grass'; }
     row.push({ k }); } map.push(row); }
   for (const b of BLDS) if (b.x < 18 && !b.scene) for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) map[y][x] = { k: 'bld', b: b.id };
-  decorate(map); farmExtras(map); buildTown(map, r); buildDistrict(map, r); townExtras(map); farmExits(map); sprinkleWood(map, 14, 5, r);
+  decorate(map); farmExtras(map); buildTown(map, r); buildDistrict(map, r); townExtras(map); farmExits(map); layoutFarm(map); sprinkleWood(map, 14, 5, r);
   G = { v: 3, own: ['azada', 'regadera', 'martillo', 'semillas', 'mano'], lvl: { azada: 1, regadera: 1, martillo: 1 }, ores: { cobre: 0, plata: 0, oro: 0 }, animals: [], fodder: 0, trough: 0, fr: {}, talk: {}, gift: {}, house: 0, fest: {}, ach: {}, seasonShip: 0, ended: false, day: 1, season: 0, year: 1, min: 360, money: 500, st: 100, tool: 0, sel: 'nabo', seeds: { nabo: 1 }, bag: {}, feed: 0, water: 20,
     weather: 'sol', tomorrow: 'sol', ship: 0, shipN: 0, map, hens: [], eggs: [], total: 0, scene: 'farm', stats: {}, quest: 0 };
   P = { x: 4 * T + 8, y: 5 * T + 8, dir: 'down', walk: 0, hold: null, ride: false };
-  phase1Defaults(G); G.v = 6;
+  phase1Defaults(G); G.v = 7;
   if (isDemo) {
     const kinds = ['nabo', 'papa', 'pepino', 'nabo', 'papa', 'pepino'];
     for (let y = 8; y <= 11; y++) for (let x = 3; x <= 10; x++) { const id = kinds[(x + y) % 6]; map[y][x] = { k: 'soil', wet: (x + y) % 3 > 0, crop: { type: id, age: x < 7 ? CROPS[id].days : 2 + (x % 3) } }; }
@@ -86,7 +86,8 @@ function migrate() {
   }
   if (G.v < 4) { townExtras(G.map); sprinkleWood(G.map, 12, 4); phase1Defaults(G); }
   if (G.v < 5) { for (const row of G.map) while (row.length < MW) row.push({ k: 'grass' }); buildDistrict(G.map, rng(55)); farmExits(G.map); G.v = 5; }
-  if (G.v < 6) { B.placeCoop(G.map); B.migrate(G); G.v = 6; }
+  if (G.v < 6) { B.migrate(G); G.v = 6; }
+  if (G.v < 7) { layoutFarm(G.map); G.v = 7; }
   G.coopCap = G.coopCap || 6; G.barnCap = G.barnCap || 6; G.books = G.books || {};
 }
 function save() { if (demo) return; PLATFORM.store.set(SAVE, JSON.stringify({ G, P: { x: P.x, y: P.y, dir: P.dir, hold: P.hold || null, ride: !!P.ride } })); }
@@ -384,7 +385,7 @@ function fillTrough() {
   if (!n) return toast('El comedero del potrero. Compra animales en la tienda de Julián.');
   if (G.trough === dayId()) return toast('El comedero ya tiene forraje para hoy.');
   if (G.fodder < n) { AUD.sfx('error'); return toast(`Necesitas ${n} de forraje y tienes ${G.fodder}. Cómpralo con Julián.`); }
-  G.fodder -= n; G.trough = dayId(); AUD.sfx('sembrar'); emit('seed', 19 * T + 8, 10 * T + 8, 8); float(19 * T + 8, 10 * T - 4, `Forraje para ${n}`);
+  G.fodder -= n; G.trough = dayId(); AUD.sfx('sembrar'); emit('seed', P.x, P.y - 6, 8); float(P.x, P.y - 22, `Forraje para ${n}`);
 }
 
 /* ---------- pesca ---------- */
@@ -551,6 +552,28 @@ function phase1Defaults(g) {
 function sprinkleWood(map, n, stumps, rnd = Math.random) {
   let placed = 0, tries = 0;
   while (placed < n + stumps && tries++ < 500) { const x = 1 + Math.floor(rnd() * 17), y = 7 + Math.floor(rnd() * 12); if (map[y][x].k !== 'grass') continue; map[y][x] = placed < stumps ? { k: 'stump' } : { k: 'branch' }; placed++; }
+}
+/* Distribución de la granja: fila de edificios arriba frente al camino, campo libre a la izquierda,
+   zona de animales a la derecha con su propia entrada. Es idempotente: sirve para partidas nuevas y viejas. */
+function layoutFarm(map) {
+  const set = (x, y, o) => { map[y][x] = o; };
+  const free = (x, y) => { const k = map[y][x].k; return k === 'grass' || k === 'flower' || k === 'weed' || k === 'rock' || k === 'branch' || k === 'bush' || k === 'lamp' || k === 'water' || k === 'incub' || (k === 'bld' && map[y][x].b === 'gallinero'); };
+  // el campo recupera la esquina donde estaba el gallinero
+  for (let y = 7; y <= 9; y++) for (let x = 14; x <= 17; x++) if (map[y][x].k === 'bld' && map[y][x].b === 'gallinero') set(x, y, { k: 'grass' });
+  // fila de edificios: casa · caja · puesto de Rosa · gallinero · estanque
+  for (let y = 1; y <= 3; y++) for (let x = 14; x <= 24; x++) if (free(x, y)) set(x, y, { k: 'grass' });
+  for (let y = 1; y <= 3; y++) for (let x = 15; x <= 18; x++) set(x, y, { k: 'bld', b: 'gallinero' });
+  for (let y = 1; y <= 3; y++) for (let x = 20; x <= 23; x++) set(x, y, { k: 'water' });
+  set(19, 3, { k: 'lamp' }); set(24, 1, { k: 'bush' }); set(14, 3, { k: 'flower', v: 1 }); set(19, 1, { k: 'flower', v: 2 });
+  if (map[5][16].k === 'incub') set(16, 5, { k: 'grass' });
+  // jardín frente a la casa y senderos al campo y al potrero
+  [[2, 5, 0], [3, 5, 3], [5, 5, 1], [6, 5, 2]].forEach(([x, y, v]) => { if (free(x, y)) set(x, y, { k: 'flower', v }); });
+  for (const x of [12, 13, 19]) set(x, 5, { k: 'path' });
+  set(19, 6, { k: 'path' }); for (let y = 7; y <= 9; y++) set(19, y, { k: 'path' });
+  for (let x = 19; x <= 22; x++) if (map[10][x].k !== 'trough') set(x, 10, { k: 'path' });
+  // comedero del potrero a un costado, para no tapar la entrada del establo
+  if (map[10][19].k === 'trough') set(19, 10, { k: 'grass' });
+  set(23, 11, { k: 'trough' });
 }
 function townExtras(map) {
   for (let y = 1; y <= 3; y++) { map[y][50] = { k: 'stone' }; map[y][54] = { k: 'stone' }; for (let x = 51; x <= 53; x++) map[y][x] = { k: 'water', hot: 1 }; }
@@ -1082,7 +1105,7 @@ function updateWorld(dt) {
     a.t -= dt; if (a.t <= 0) { a.t = 2 + Math.random() * 4; a.tx = (Math.random() * 2 - 1) * 24; a.ty = (Math.random() * 2 - 1) * 14; }
     const sx = Math.sign(a.tx) * Math.min(Math.abs(a.tx), 8 * dt), sy = Math.sign(a.ty) * Math.min(Math.abs(a.ty), 8 * dt);
     a.tx -= sx; a.ty -= sy; if (sx) a.face = sx < 0 ? 'left' : 'right'; a.walk = (a.walk || 0) + (sx || sy ? dt * 4 : 0);
-    const nx = a.x + sx, ny = a.y + sy; if (nx > 19.6 * T && nx < 24.5 * T && ny > 10.8 * T && ny < 18.4 * T && !(nx < 20.6 * T && ny < 11.6 * T)) { a.x = nx; a.y = ny; }
+    const nx = a.x + sx, ny = a.y + sy; if (nx > 19.6 * T && nx < 24.5 * T && ny > 10.8 * T && ny < 18.4 * T && !(nx > 22.2 * T && nx < 24.2 * T && ny > 10.4 * T && ny < 12.2 * T)) { a.x = nx; a.y = ny; }
   }
   updateFireworks(dt); updatePets(dt);
   for (const p of parts) { p.life += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.g > 50 && p.y > p.floor) { p.y = p.floor; p.vy *= -.3; p.vx *= .5; } }
