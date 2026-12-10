@@ -1,7 +1,7 @@
 {
   "name": "valle-sereno",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "Valle Sereno: juego de granja en pixel art, inspirado en los clásicos del género.",
   "scripts": {

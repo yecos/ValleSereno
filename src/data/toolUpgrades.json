@@ -3,21 +3,21 @@
     null,
     null,
     {
-      "g": 1500,
+      "g": 2000,
       "ore": "cobre",
-      "n": 3,
+      "n": 5,
       "name": "de cobre"
     },
     {
-      "g": 4000,
+      "g": 5000,
       "ore": "plata",
-      "n": 3,
+      "n": 6,
       "name": "de plata"
     },
     {
-      "g": 8000,
+      "g": 10000,
       "ore": "oro",
-      "n": 3,
+      "n": 8,
       "name": "de oro"
     }
   ],

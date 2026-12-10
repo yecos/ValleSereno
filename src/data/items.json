@@ -21,12 +21,12 @@
   },
   "lana": {
     "n": "Lana",
-    "sell": 150,
+    "sell": 180,
     "eat": 0
   },
   "lanaF": {
     "n": "Lana fina",
-    "sell": 260,
+    "sell": 300,
     "eat": 0
   },
   "pezS": {

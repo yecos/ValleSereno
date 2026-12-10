@@ -234,7 +234,7 @@ function newDay(why) {
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const t = G.map[y][x]; if (t.k !== 'soil') continue; const c = t.crop; if (c && !c.dead && t.wet && c.age < CROPS[c.type].days) c.age++; t.wet = false; }
   const fedToday = G.trough === dayId();
   phase1Day(fedToday);
-  for (const a of G.animals) { if (a.sick) continue; if (fedToday) { a.aff = Math.min(100, a.aff + 1); if (a.type === 'vaca') a.milk = true; else a.wool = Math.min(4, a.wool + 1); } else { a.aff = Math.max(0, a.aff - 4); a.milk = false; } a.petted = false; }
+  for (const a of G.animals) { if (a.sick) continue; if (fedToday) { a.aff = Math.min(100, a.aff + 1); if (a.type === 'vaca') a.milk = true; else a.wool = Math.min(3, a.wool + 1); } else { a.aff = Math.max(0, a.aff - 4); a.milk = false; } a.petted = false; }
   for (const h of G.hens) { if (h.fed) { for (let i = 0; i < 30; i++) { const x = 1 + Math.floor(Math.random() * 24); if (G.map[5][x].k === 'grass' && !G.eggs.some(e => e.x === x && e.y === 5)) { G.eggs.push({ x, y: 5 }); break; } } } h.fed = false; }
   const paid = G.ship; G.money += paid; G.total += paid; G.ship = 0; G.shipN = 0;
   G.day++; let ns = false;
@@ -371,7 +371,7 @@ function animalAct(a, tool) {
     if (!P.hold) lift(id); else G.bag[id] = (G.bag[id] || 0) + 1; stat('milk'); AUD.sfx('cosecha'); emit('spark', a.x, a.y - 6, 8); return float(a.x, a.y - 14, `+1 ${ITEMS[id].n}`);
   }
   if (tool === 'tijeras' && a.type === 'oveja') {
-    if (a.wool < 4) { AUD.sfx('error'); return toast(`A ${a.name} le falta lana. Crece si come cada día.`); }
+    if (a.wool < 3) { AUD.sfx('error'); return toast(`A ${a.name} le falta lana. Crece si come cada día.`); }
     const id = a.aff >= 60 ? 'lanaF' : 'lana'; a.wool = 0; if (!P.hold) lift(id); else G.bag[id] = (G.bag[id] || 0) + 1; stat('wool'); AUD.sfx('arrancar'); emit('feather', a.x, a.y - 4, 10); return float(a.x, a.y - 14, `+1 ${ITEMS[id].n}`);
   }
   if (a.petted) { AUD.sfx('blip'); return toast(`${a.name} está contenta. Afecto: ${'♥'.repeat(Math.round(a.aff / 20))}`); }
@@ -411,7 +411,7 @@ function area(x, y, lvl) {
 }
 function rollOre() {
   const k = G.lvl.martillo >= 3 ? 1.5 : 1, r = Math.random();
-  if (r < .015 * k) return 'oro'; if (r < .075 * k) return 'plata'; if (r < .28 * k) return 'cobre'; return null;
+  if (r < .008 * k) return 'oro'; if (r < .075 * k) return 'plata'; if (r < .28 * k) return 'cobre'; return null;
 }
 
 /* ---------- tiendas del pueblo ---------- */
@@ -438,7 +438,7 @@ function herreria() {
 function ganaderia() {
   const full = G.animals.length >= (G.barnCap || 6);
   const rows = row(ICON.vaca, 'Vaca', '4000 G', `Da leche cada día si comió. Tienes ${G.animals.filter(a => a.type === 'vaca').length}.`, 'vaca', G.money >= 4000 && !full)
-    + row(ICON.oveja, 'Oveja', '3000 G', `Da lana cada 4 días si come. Tienes ${G.animals.filter(a => a.type === 'oveja').length}.`, 'oveja', G.money >= 3000 && !full)
+    + row(ICON.oveja, 'Oveja', '3000 G', `Da lana cada 3 días si come. Tienes ${G.animals.filter(a => a.type === 'oveja').length}.`, 'oveja', G.money >= 3000 && !full)
     + row(ICON.forraje, 'Forraje ×5', '100 G', `Una ración por animal al día. Tienes ${G.fodder}.`, 'f5', G.money >= 100)
     + row(ICON.forraje, 'Forraje ×20', '380 G', 'Precio de mayorista.', 'f20', G.money >= 380)
     + (G.own.includes('ordenadora') ? '' : row(ICON.ordenadora, 'Ordeñadora', '1500 G', 'Para ordeñar las vacas.', 'ordenadora', G.money >= 1500))
@@ -525,8 +525,8 @@ function achievements() {
 }
 function evaluation() {
   const ach = ACH.filter(a => G.ach[a[0]]).length, fr = NPCS.reduce((s, n) => s + hearts(n.id), 0);
-  const score = Math.min(40, Math.floor(G.total / 5000)) + ach * 3 + G.animals.length * 2 + G.hens.length + Math.floor(fr / 2) + (G.house || 0) * 3 + (G.rom && G.rom.spouse ? 8 : 0) + (G.rom && G.rom.child ? 6 : 0);
-  const rank = score >= 85 ? 'Leyenda del valle' : score >= 55 ? 'Gran granjero' : score >= 30 ? 'Buen granjero' : 'Aprendiz con corazón';
+  const score = Math.min(40, Math.floor(G.total / 20000)) + ach * 3 + G.animals.length * 2 + G.hens.length + Math.floor(fr / 2) + (G.house || 0) * 3 + (G.rom && G.rom.spouse ? 8 : 0) + (G.rom && G.rom.child ? 6 : 0);
+  const rank = score >= 170 ? 'Leyenda del valle' : score >= 120 ? 'Gran granjero' : score >= 70 ? 'Buen granjero' : 'Aprendiz con corazón';
   G.ended = true;
   return `<h2>Carta del abuelo</h2><p>Querido nieto: han pasado tres años desde que te dejé la granja. Los vecinos me escriben y me cuentan todo.</p>
     <ul class="cal"><li>Ganancias totales: <b>${G.total.toLocaleString('es-CO')} G</b></li><li>Logros: <b>${ach} de ${ACH.length}</b></li><li>Animales: <b>${G.animals.length + G.hens.length}</b></li><li>Corazones con los vecinos: <b>${fr}</b></li></ul>
@@ -734,9 +734,9 @@ function genMine(floor) {
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (r() < .06) m[y][x] = { k: 'cwall' };
   m[1][2] = { k: 'up' }; m[2][2] = { k: 'cave' }; m[1][3] = { k: 'cave' }; m[2][3] = { k: 'cave' };
   const rocks = [];
-  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { if (m[y][x].k !== 'cave' || (x < 5 && y < 4)) continue; if (r() < .32) { const gem = r() < .06 + floor * .004; m[y][x] = { k: 'rock', g: 'cave', gem }; rocks.push([x, y]); } }
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { if (m[y][x].k !== 'cave' || (x < 5 && y < 4)) continue; if (r() < .26) { const gem = r() < .06 + floor * .004; m[y][x] = { k: 'rock', g: 'cave', gem }; rocks.push([x, y]); } }
   if (rocks.length) { const [lx, ly] = rocks[Math.floor(r() * rocks.length)]; M_ladder(m, lx, ly); }
-  SC.mine.map = m; SC.mine.floor = floor; SC.mine.gen++;
+  SC.mine.map = m; SC.mine.floor = floor; SC.mine.gen++; SC.mine.found = false;
   G.stats.mineFloor = Math.max(G.stats.mineFloor || 0, floor);
 }
 function M_ladder(m, x, y) { m[y][x].ladder = 1; }
@@ -747,10 +747,18 @@ function refreshForage(sc) {
   if (!list.length) return;
   for (let n = 0, tries = 0; n < FORAGE[sc].n && tries < 300; tries++) { const x = 1 + Math.floor(Math.random() * (m[0].length - 2)), y = 2 + Math.floor(Math.random() * (m.length - 3)); if (m[y][x].k !== base || (sc === 'beach' && y > 9)) continue; m[y][x] = { k: 'forage', id: list[Math.floor(Math.random() * list.length)], g: sc === 'beach' ? 'sand' : undefined }; n++; }
 }
+function mineEnter() {
+  const deep = G.stats.mineFloor || 0, opts = [1]; for (let f = 5; f <= deep; f += 5) opts.push(f);
+  const goF = f => { SC.mine.map = null; SC.mine.floor = f; go('mine', 2, 2, `Piso ${f}`); };
+  if (opts.length === 1) return goF(1);
+  dialog('<h2>Elevador de la mina</h2><p>Cada 5 pisos que alcanzas queda una estación. ¿A qué piso bajas?</p>', opts.slice(-4).reverse().map(f => ({ t: `Piso ${f}`, f: () => goF(f) })).concat([{ t: 'Cancelar' }]));
+}
 function nextFloor() { if (P._going) return; P._going = true; const f = SC.mine.floor + 1; AUD.sfx('puerta'); fade(`Piso ${f}`, () => { genMine(f); useScene(); P.x = 2 * T + 8; P.y = 2 * T + 8; P._going = false; paused = false; checkAch(); }, 600); }
 function rollTable(tables, floor) { let t = tables[0]; for (const x of tables) if (floor >= x.from) t = x; const r = Math.random(); let acc = 0; for (const [id, p] of t.t) { acc += p; if (r < acc) return id; } return null; }
 function mineRock(x, y, t) {
   const cx = x * T + 8, cy = y * T + 10, f = SC.mine.floor;
+  if (!t.ladder && !SC.mine.found && Math.random() < .12) t.ladder = 1;
+  if (t.ladder) SC.mine.found = true;
   M[y][x] = t.ladder ? { k: 'ladder' } : { k: 'cave' };
   if (t.ladder) { AUD.sfx('mision'); float(cx, cy - 10, '¡Una escalera!', '#ffe27a'); }
   P4.mineFind(f, cx, cy);
@@ -940,7 +948,7 @@ function act() {
     if (t.b === 'ayunt') return shopOpen('El ayuntamiento') && enterInterior('ayunt');
     if (t.b === 'establo') return toast(G.animals.length ? `Tus ${G.animals.length} animales duermen aquí. Están en el potrero de día.` : 'El establo del abuelo. Compra vacas y ovejas con Julián, en el pueblo.');
     if (t.b === 'duendes') { if (P.hold) { const id = P.hold; P.hold = null; return P4.giveSprite(id); } AUD.sfx('menu'); return P4.hutMenu(); }
-    if (t.b === 'mina') return go('mine', 2, 2, 'Piso 1'), (SC.mine.map = null, SC.mine.floor = 1);
+    if (t.b === 'mina') return mineEnter();
     if (t.b === 'super') return open2('super') && enterInterior('super');
     if (t.b === 'clinica') return open2('clinica') && enterInterior('clinica');
     if (t.b === 'taberna') return open2('taberna') && enterInterior('taberna');
@@ -981,9 +989,9 @@ function useTool(x, y, tool, lvl = 1) {
     for (const [ax, ay] of areaFor(x, y, lvl)) { const s2 = tile(ax, ay); if (s2.k === 'soil' && G.water > 0) { G.water--; if (!s2.wet) stat('watered'); s2.wet = true; n++; emit('water', ax * T + 8, ay * T + 10, 4); } }
     if (n) { cost = lvl; AUD.sfx('agua'); } else { AUD.sfx('agua'); emit('water', cx, cy, 4); }
   } else if (tool === 'martillo') {
-    if (t.k === 'rock' && G.scene === 'mine') { mineRock(x, y, t); cost = [0, 4, 2, 1, 1][G.lvl.martillo]; AUD.sfx('roca'); emit('rock', cx, cy, 14); shake = .18; }
+    if (t.k === 'rock' && G.scene === 'mine') { mineRock(x, y, t); cost = [0, 4, 3, 2, 1][G.lvl.martillo]; AUD.sfx('roca'); emit('rock', cx, cy, 14); shake = .18; }
     else if (t.k === 'rock') {
-      M[y][x] = { k: floorKind(), g: t.g }; cost = [0, 4, 2, 1, 1][G.lvl.martillo]; if (Math.random() < .015 && powerBerry('roca', 'Dentro de la roca había una baya de poder.')) { } stat('rocks'); AUD.sfx('roca'); emit('rock', cx, cy, 14); shake = .18;
+      M[y][x] = { k: floorKind(), g: t.g }; cost = [0, 4, 3, 2, 1][G.lvl.martillo]; if (Math.random() < .015 && powerBerry('roca', 'Dentro de la roca había una baya de poder.')) { } stat('rocks'); AUD.sfx('roca'); emit('rock', cx, cy, 14); shake = .18;
       const ore = rollOre(); if (ore) { G.ores[ore]++; stat(ore); AUD.sfx('mision'); emit('spark', cx, cy - 6, 10); float(cx, cy - 12, `¡${ORES[ore].n}!`, ore === 'oro' ? '#ffe27a' : '#ffffff'); }
     }
     else if (t.k === 'soil' && !t.crop) { M[y][x] = { k: floorKind() }; cost = 1; AUD.sfx('martillo'); emit('dirt', cx, cy); }
@@ -1057,7 +1065,7 @@ function update(dt) {
   }
   checkFestival();
   clock += dt;
-  while (clock >= 1) { clock -= 1; G.min += 5; if (G.min % 60 === 0 && G.min >= 20 * 60) G.fat = Math.min(100, G.fat + 3); if (G.min === 22 * 60) toast('Ya es tarde. Ve a dormir pronto.'); if (G.min >= 26 * 60) { sleep('tarde'); return; } }
+  while (clock >= 1.2) { clock -= 1.2; G.min += 5; if (G.min % 60 === 0 && G.min >= 20 * 60) G.fat = Math.min(100, G.fat + 3); if (G.min === 22 * 60) toast('Ya es tarde. Ve a dormir pronto.'); if (G.min >= 26 * 60) { sleep('tarde'); return; } }
 }
 function updateWorld(dt) {
   for (const h of G.hens) {
@@ -1436,7 +1444,7 @@ function render(dt) {
     if (G.horse && !P.ride && !demo) { const h = G.horse, img = SPR.horse[h.face || 'right'][0]; list.push({ y: h.y + 5, sh: [img, h.x - 13, h.y - 17, h.y + 6], f: () => { shadow(h.x, h.y + 6, 20); dImg(img, h.x - 13, h.y - 17); } }); }
     if (cam.x + vw > 40 * T && cam.x < 48 * T) list.push({ y: 10 * T, sh: [SPR.statue, 44 * T - 8, 9 * T - 14, 10 * T], f: () => dImg(SPR.statue, 44 * T - 8, 9 * T - 14) });
     if (false) for (const n of npcs) { if (n.x < cam.x - 20 || n.x > cam.x + vw + 20) continue; const img = SPR.npcs[n.d.id][n.dir][n.walk ? Math.floor(n.walk) % 4 : 0]; list.push({ y: n.y + 5, sh: [img, n.x - 9, n.y + 8 - img.height, n.y + 7], f: () => { shadow(n.x, n.y + 6, 10); dImg(img, n.x - 9, n.y + 8 - img.height); } }); }
-    for (const a of G.animals) { const set = SPR.animals[a.type === 'oveja' && a.wool < 2 ? 'ovejaP' : a.type][a.face || 'right'], img = set[Math.floor(a.walk || 0) % 2]; list.push({ y: a.y + 5, sh: [img, a.x - (img.width >> 1), a.y - img.height + 6, a.y + 6], f: () => { shadow(a.x, a.y + 6, img.width - 4); dImg(img, a.x - (img.width >> 1), a.y - img.height + 6); if ((a.type === 'vaca' && a.milk) || (a.type === 'oveja' && a.wool >= 4)) { if (Math.floor(now / 500) % 2) { ctx.fillStyle = '#fff6a8'; ctx.fillRect(Math.round(a.x) + 4, Math.round(a.y) - img.height + 2, 1, 3); ctx.fillRect(Math.round(a.x) + 3, Math.round(a.y) - img.height + 3, 3, 1); } } } }); }
+    for (const a of G.animals) { const set = SPR.animals[a.type === 'oveja' && a.wool < 2 ? 'ovejaP' : a.type][a.face || 'right'], img = set[Math.floor(a.walk || 0) % 2]; list.push({ y: a.y + 5, sh: [img, a.x - (img.width >> 1), a.y - img.height + 6, a.y + 6], f: () => { shadow(a.x, a.y + 6, img.width - 4); dImg(img, a.x - (img.width >> 1), a.y - img.height + 6); if ((a.type === 'vaca' && a.milk) || (a.type === 'oveja' && a.wool >= 3)) { if (Math.floor(now / 500) % 2) { ctx.fillStyle = '#fff6a8'; ctx.fillRect(Math.round(a.x) + 4, Math.round(a.y) - img.height + 2, 1, 3); ctx.fillRect(Math.round(a.x) + 3, Math.round(a.y) - img.height + 3, 3, 1); } } } }); }
     for (const h of G.hens) {
       const moving = Math.abs(h.tx) > .2 || Math.abs(h.ty) > .2, peck = !moving && Math.sin(now / 260 + h.x * 3) > .55;
       const f = SPR.hen[h.face || 'right'][moving ? Math.floor(h.walk || 0) % 2 : peck ? 1 : 0];

@@ -136,11 +136,11 @@ export function makePhase4(api) {
   function workDay(lines) {
     const s = S(), G = api.G, today = api.dayId(), names = [];
     if (hired('chispa')) {
-      let n = 0, v = 0;
-      for (const row of G.map) for (const t of row) if (t.k === 'soil' && t.crop && !t.crop.dead) { const d = api.CROPS[t.crop.type]; if (d.kind !== 'grass' && t.crop.age >= d.days) { v += d.sell; n++; if (d.regrow) t.crop.age = d.days - d.regrow; else t.crop = null; } }
+      let n = 0, v = 0; const cap = Math.min(45, 20 + Math.floor((s.spr.chispa || 0) * .25));
+      for (const row of G.map) for (const t of row) if (t.k === 'soil' && t.crop && !t.crop.dead) { const d = api.CROPS[t.crop.type]; if (n < cap && d.kind !== 'grass' && t.crop.age >= d.days) { v += d.sell; n++; if (d.regrow) t.crop.age = d.days - d.regrow; else t.crop = null; } }
       if (n) { G.ship += v; G.shipN += n; api.stat('crops', n); api.stat('harvested', n); names.push(`Chispa cosechó ${n} y los dejó en la caja (${v} G)`); }
     }
-    if (hired('gota')) { let n = 0; for (const row of G.map) for (const t of row) if (t.k === 'soil' && t.crop && !t.crop.dead) { t.wet = true; n++; } if (n) names.push(`Gota regó ${n} cultivos`); }
+    if (hired('gota')) { const cap = Math.min(80, 40 + Math.floor((s.spr.gota || 0) * .4)); let n = 0; for (const row of G.map) for (const t of row) if (n < cap && t.k === 'soil' && t.crop && !t.crop.dead && !t.wet) { t.wet = true; n++; } if (n) names.push(`Gota regó ${n} cultivos${n >= cap ? ' (no le alcanzó para todos)' : ''}`); }
     if (hired('trebol')) { const need = G.animals.length; if (need && G.fodder >= need) { G.fodder -= need; G.trough = today; names.push('Trébol puso forraje en el comedero'); } for (const h of G.hens) if (!h.fed && G.feed > 0) { G.feed--; h.fed = true; } }
     if (names.length) lines.push('🍄 ' + names.join('. ') + '.');
   }

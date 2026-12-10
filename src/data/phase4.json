@@ -1,21 +1,198 @@
 {
-  "alias": { "leche": ["leche", "lecheB", "lecheO"], "pezM": ["pezM", "pezL"], "pezS": ["pezS", "pezM", "pezL"] },
+  "alias": {
+    "leche": [
+      "leche",
+      "lecheB",
+      "lecheO"
+    ],
+    "pezM": [
+      "pezM",
+      "pezL"
+    ],
+    "pezS": [
+      "pezS",
+      "pezM",
+      "pezL"
+    ]
+  },
   "recipes": [
-    { "id": "ensalada", "n": "Ensalada fresca", "in": ["pepino", "tomate"], "eat": 30, "sell": 120, "col": "#5ab84a", "known": true },
-    { "id": "tortilla", "n": "Tortilla de cebolla", "in": ["huevo", "cebolla"], "eat": 35, "sell": 140, "col": "#f3cc3a", "known": true },
-    { "id": "jugoT", "n": "Jugo de tomate", "in": ["tomate"], "eat": 20, "sell": 80, "col": "#e8414a", "known": true, "cup": true },
-    { "id": "palomitas", "n": "Palomitas", "in": ["maiz"], "eat": 15, "sell": 70, "col": "#fff4c8", "known": true },
-    { "id": "pureP", "n": "Puré de papa", "in": ["papa", "leche"], "eat": 35, "sell": 150, "col": "#f2e2b0" },
-    { "id": "batataA", "n": "Batata asada", "in": ["batata"], "eat": 30, "sell": 120, "col": "#c8602a" },
-    { "id": "sopaV", "n": "Sopa de verduras", "in": ["nabo", "zanahoria", "papa"], "eat": 45, "sell": 200, "col": "#ef8a2a", "bowl": true },
-    { "id": "mermelada", "n": "Mermelada de uva", "in": ["uva"], "eat": 25, "sell": 160, "col": "#7a3a9a", "cup": true },
-    { "id": "te", "n": "Té de hierbas", "in": ["hierba", "hierbaRoja"], "eat": 30, "sell": 100, "col": "#8ab84a", "cup": true, "fat": 25 },
-    { "id": "pezAsado", "n": "Pescado asado", "in": ["pezM", "hierba"], "eat": 50, "sell": 260, "col": "#9ab0c8" },
-    { "id": "pinaD", "n": "Batido de piña", "in": ["pina", "leche"], "eat": 40, "sell": 300, "col": "#ffd25a", "cup": true },
-    { "id": "curry", "n": "Curry de verduras", "in": ["berenjena", "pimiento", "cebolla"], "eat": 60, "sell": 380, "col": "#c8902a", "bowl": true },
-    { "id": "pastelF", "n": "Pastel de fresa", "in": ["fresa", "huevo", "leche"], "eat": 60, "sell": 400, "col": "#ff8ab8" },
-    { "id": "hongoS", "n": "Salteado de hongos", "in": ["hongo", "trufa"], "eat": 55, "sell": 450, "col": "#8a6a4a" },
-    { "id": "estofado", "n": "Estofado de mar", "in": ["pezM", "papa", "zanahoria"], "eat": 80, "sell": 600, "col": "#d86a3a", "bowl": true }
+    {
+      "id": "ensalada",
+      "n": "Ensalada fresca",
+      "in": [
+        "pepino",
+        "tomate"
+      ],
+      "eat": 30,
+      "sell": 120,
+      "col": "#5ab84a",
+      "known": true
+    },
+    {
+      "id": "tortilla",
+      "n": "Tortilla de cebolla",
+      "in": [
+        "huevo",
+        "cebolla"
+      ],
+      "eat": 35,
+      "sell": 140,
+      "col": "#f3cc3a",
+      "known": true
+    },
+    {
+      "id": "jugoT",
+      "n": "Jugo de tomate",
+      "in": [
+        "tomate"
+      ],
+      "eat": 20,
+      "sell": 80,
+      "col": "#e8414a",
+      "known": true,
+      "cup": true
+    },
+    {
+      "id": "palomitas",
+      "n": "Palomitas",
+      "in": [
+        "maiz"
+      ],
+      "eat": 15,
+      "sell": 70,
+      "col": "#fff4c8",
+      "known": true
+    },
+    {
+      "id": "pureP",
+      "n": "Puré de papa",
+      "in": [
+        "papa",
+        "leche"
+      ],
+      "eat": 35,
+      "sell": 150,
+      "col": "#f2e2b0"
+    },
+    {
+      "id": "batataA",
+      "n": "Batata asada",
+      "in": [
+        "batata"
+      ],
+      "eat": 30,
+      "sell": 120,
+      "col": "#c8602a"
+    },
+    {
+      "id": "sopaV",
+      "n": "Sopa de verduras",
+      "in": [
+        "nabo",
+        "zanahoria",
+        "papa"
+      ],
+      "eat": 45,
+      "sell": 200,
+      "col": "#ef8a2a",
+      "bowl": true
+    },
+    {
+      "id": "mermelada",
+      "n": "Mermelada de uva",
+      "in": [
+        "uva"
+      ],
+      "eat": 25,
+      "sell": 160,
+      "col": "#7a3a9a",
+      "cup": true
+    },
+    {
+      "id": "te",
+      "n": "Té de hierbas",
+      "in": [
+        "hierba",
+        "hierbaRoja"
+      ],
+      "eat": 30,
+      "sell": 100,
+      "col": "#8ab84a",
+      "cup": true,
+      "fat": 25
+    },
+    {
+      "id": "pezAsado",
+      "n": "Pescado asado",
+      "in": [
+        "pezM",
+        "hierba"
+      ],
+      "eat": 50,
+      "sell": 260,
+      "col": "#9ab0c8"
+    },
+    {
+      "id": "pinaD",
+      "n": "Batido de piña",
+      "in": [
+        "pina",
+        "leche"
+      ],
+      "eat": 40,
+      "sell": 300,
+      "col": "#ffd25a",
+      "cup": true
+    },
+    {
+      "id": "curry",
+      "n": "Curry de verduras",
+      "in": [
+        "berenjena",
+        "pimiento",
+        "cebolla"
+      ],
+      "eat": 60,
+      "sell": 380,
+      "col": "#c8902a",
+      "bowl": true
+    },
+    {
+      "id": "pastelF",
+      "n": "Pastel de fresa",
+      "in": [
+        "fresa",
+        "huevo",
+        "leche"
+      ],
+      "eat": 60,
+      "sell": 400,
+      "col": "#ff8ab8"
+    },
+    {
+      "id": "hongoS",
+      "n": "Salteado de hongos",
+      "in": [
+        "hongo",
+        "trufa"
+      ],
+      "eat": 55,
+      "sell": 450,
+      "col": "#8a6a4a"
+    },
+    {
+      "id": "estofado",
+      "n": "Estofado de mar",
+      "in": [
+        "pezM",
+        "papa",
+        "zanahoria"
+      ],
+      "eat": 80,
+      "sell": 600,
+      "col": "#d86a3a",
+      "bowl": true
+    }
   ],
   "news": [
     "El alcalde Ernesto anunció que este año habrá más flores en la plaza.",
@@ -44,9 +221,42 @@
     "Capítulo 12: Gran final: boda en la hacienda y el gemelo malvado se vuelve bueno. Fin… ¿o no?"
   ],
   "sprites": [
-    { "id": "chispa", "n": "Chispa", "job": "cosecha", "jobN": "Cosecha y envía lo que esté listo", "hat": "#e8414a", "likes": ["fresa", "pastel", "pastelF"] },
-    { "id": "gota", "n": "Gota", "job": "riego", "jobN": "Riega todo tu campo", "hat": "#4f93d6", "likes": ["jugo", "uva", "jugoT"] },
-    { "id": "trebol", "n": "Trébol", "job": "animales", "jobN": "Pone el forraje y alimenta a las gallinas", "hat": "#4caf3c", "likes": ["hierba", "hongo", "te"] }
+    {
+      "id": "chispa",
+      "n": "Chispa",
+      "job": "cosecha",
+      "jobN": "Cosecha hasta 45 frutos y los envía",
+      "hat": "#e8414a",
+      "likes": [
+        "fresa",
+        "pastel",
+        "pastelF"
+      ]
+    },
+    {
+      "id": "gota",
+      "n": "Gota",
+      "job": "riego",
+      "jobN": "Riega hasta 80 cultivos (más mientras más te quiera)",
+      "hat": "#4f93d6",
+      "likes": [
+        "jugo",
+        "uva",
+        "jugoT"
+      ]
+    },
+    {
+      "id": "trebol",
+      "n": "Trébol",
+      "job": "animales",
+      "jobN": "Pone el forraje y alimenta a las gallinas",
+      "hat": "#4caf3c",
+      "likes": [
+        "hierba",
+        "hongo",
+        "te"
+      ]
+    }
   ],
   "goddess": {
     "hi": "Soy la Diosa de la Cosecha. Gracias por tu ofrenda, granjero de corazón noble.",
