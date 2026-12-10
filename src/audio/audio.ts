@@ -102,6 +102,7 @@ export const AUD: any = (() => {
     cosecha: t => { ['C6', 'E6', 'G6', 'C7'].forEach((n, i) => tone('square', N(n), t + i * .055, .05, .07, sfxBus, { r: .08 })); },
     moneda: t => { tone('square', N('B5'), t, .07, .09, sfxBus); tone('square', N('E6'), t + .07, .25, .09, sfxBus, { r: .2 }); },
     blip: t => { tone('square', 880, t, .035, .06, sfxBus, { r: .03 }); },
+    tick: t => { tone('square', 1320 + Math.random() * 160, t, .018, .018, sfxBus, { r: .01 }); },
     menu: t => { tone('square', 660, t, .04, .06, sfxBus); tone('square', 990, t + .05, .05, .06, sfxBus); },
     paso: t => { noise(t, .04, .05, sfxBus, 'lowpass', 500 + Math.random() * 300); },
     gallina: t => { tone('square', 760, t, .05, .06, sfxBus, { to: 520 }); tone('square', 900, t + .09, .07, .06, sfxBus, { to: 600 }); },
