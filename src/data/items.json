@@ -48,5 +48,25 @@
     "n": "Pastel",
     "sell": 300,
     "eat": 60
+  },
+  "medicina": {
+    "n": "Medicina",
+    "sell": 0,
+    "eat": 0
+  },
+  "bebida": {
+    "n": "Bebida energética",
+    "sell": 0,
+    "eat": 20
+  },
+  "baya": {
+    "n": "Baya de poder",
+    "sell": 0,
+    "eat": 0
+  },
+  "madera": {
+    "n": "Madera",
+    "sell": 10,
+    "eat": 0
   }
 }

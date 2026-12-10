@@ -125,6 +125,11 @@ export const SPR: any = (() => {
       if (dead) { R(7, 5 + o, 2, 9, '#7a5a3a'); R(4, 7 + o, 3, 1, '#7a5a3a'); R(9, 9 + o, 3, 1, '#7a5a3a'); return; }
       if (st === 1) { R(7, 9 + o, 2, 4, G1); R(4, 7 + o, 3, 2, G2); R(3, 8 + o, 1, 1, G2); R(9, 7 + o, 3, 2, G2); R(12, 8 + o, 1, 1, G2); R(5, 7 + o, 1, 1, G3); R(10, 7 + o, 1, 1, G3); return; }
       if (st === 2) { R(7, 9 + o, 2, 5, G1); disc(R, 5, 9 + o, 2, G2); disc(R, 11, 9 + o, 2, G2); disc(R, 8, 6 + o, 2, G2); R(4, 8 + o, 1, 1, G3); R(10, 8 + o, 1, 1, G3); R(7, 5 + o, 1, 1, G3); return; }
+      if (def.kind === 'grass') {
+        const hh = st === 4 ? 13 : 9;
+        for (const [x, d] of [[2, 2], [4, 0], [6, 3], [8, 1], [10, 2], [12, 0], [5, 4], [9, 4]]) { const h = hh - d; R(x, 15 - h, 1, h, G1); R(x + 1, 15 - h + 1, 1, h - 1, G2); R(x, 15 - h, 1, 2, st === 4 ? '#b8d860' : G3); }
+        return;
+      }
       if (def.kind === 'root') {
         R(4, 3, 2, 9, G2); R(7, 1, 2, 11, G1); R(10, 3, 2, 9, G2); R(5, 2, 1, 4, G3); R(8, 0, 1, 4, G3); R(11, 2, 1, 4, G3);
         if (st === 4) { disc(R, 8, 12, 3, def.col); R(5, 13, 7, 2, def.col2); R(6, 10, 2, 2, '#ffffffaa'); }

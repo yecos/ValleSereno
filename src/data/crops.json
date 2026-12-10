@@ -99,5 +99,16 @@
     "col": "#c05a78",
     "col2": "#82344a",
     "kind": "root"
+  },
+  "pasto": {
+    "n": "Pasto",
+    "s": -1,
+    "days": 8,
+    "regrow": 5,
+    "seed": 500,
+    "sell": 0,
+    "col": "#86d65e",
+    "col2": "#4caf3c",
+    "kind": "grass"
   }
 }

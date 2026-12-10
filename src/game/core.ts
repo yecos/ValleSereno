@@ -3,6 +3,7 @@
 import { SPR } from '../art/sprites';
 import '../art/art2';
 import '../art/art3';
+import '../art/art4';
 import { AUD } from '../audio/audio';
 import { D } from '../data';
 import { PLATFORM } from '../platform/platform';
@@ -16,7 +17,7 @@ const SONG = ['primavera', 'verano', 'otono', 'invierno'];
 const CROPS = D.crops;
 const TOOLS = D.tools;
 const EGG = 50, FEED = 10, HEN = 1500;
-const SOLID = { tree: 1, fence: 1, rock: 1, weed: 1, water: 1, bld: 1, bush: 1, lamp: 1, trough: 1, bench: 1, W: 1, w: 1, c: 1, B: 1, T: 1, S: 1, t: 1, X: 1 };
+const SOLID = { tree: 1, fence: 1, rock: 1, weed: 1, water: 1, bld: 1, bush: 1, lamp: 1, trough: 1, bench: 1, branch: 1, stump: 1, incub: 1, W: 1, w: 1, c: 1, B: 1, T: 1, S: 1, t: 1, X: 1 };
 const BLDS = [{ id: 'casa', x: 2, y: 1, w: 5, h: 3 }, { id: 'caja', x: 8, y: 3, w: 1, h: 1 }, { id: 'tienda', x: 11, y: 1, w: 3, h: 2 }, { id: 'establo', x: 20, y: 7, w: 4, h: 3, spr: 'establo' }, { id: 'herreria', x: 28, y: 1, w: 4, h: 3, spr: 'herreria' }, { id: 'ganaderia', x: 33, y: 1, w: 5, h: 3, spr: 'ganaderia' }, { id: 'ayunt', x: 44, y: 1, w: 6, h: 3, spr: 'ayunt' }, { id: 'casaL', x: 30, y: 7, w: 4, h: 3, spr: 'casaL' }, { id: 'casaT', x: 50, y: 7, w: 4, h: 3, spr: 'casaT' }];
 const HOUSE = ['WWWWWWWWWW', 'WwWWcWwWWW', 'WBBffffTSW', 'WBBffffffW', 'WfffttfffW', 'WfffrrfffW', 'WfffrrfffW', 'XXXXDXXXXX'];
 const HW = 10, HH = 8;
@@ -53,10 +54,11 @@ function newGame(isDemo) {
     else if (y >= 7 && x <= 17) { const v = r(); k = v < .13 ? 'rock' : v < .33 ? 'weed' : 'grass'; }
     row.push({ k }); } map.push(row); }
   for (const b of BLDS) if (b.x < 18) for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) map[y][x] = { k: 'bld', b: b.id };
-  decorate(map); farmExtras(map); buildTown(map, r);
+  decorate(map); farmExtras(map); buildTown(map, r); townExtras(map); sprinkleWood(map, 14, 5, r);
   G = { v: 3, own: ['azada', 'regadera', 'martillo', 'semillas', 'mano'], lvl: { azada: 1, regadera: 1, martillo: 1 }, ores: { cobre: 0, plata: 0, oro: 0 }, animals: [], fodder: 0, trough: 0, fr: {}, talk: {}, gift: {}, house: 0, fest: {}, ach: {}, seasonShip: 0, ended: false, day: 1, season: 0, year: 1, min: 360, money: 500, st: 100, tool: 0, sel: 'nabo', seeds: { nabo: 1 }, bag: {}, feed: 0, water: 20,
     weather: 'sol', tomorrow: 'sol', ship: 0, shipN: 0, map, hens: [], eggs: [], total: 0, scene: 'farm', stats: {}, quest: 0 };
-  P = { x: 4 * T + 8, y: 5 * T + 8, dir: 'down', walk: 0 };
+  P = { x: 4 * T + 8, y: 5 * T + 8, dir: 'down', walk: 0, hold: null, ride: false };
+  phase1Defaults(G);
   if (isDemo) {
     const kinds = ['nabo', 'papa', 'pepino', 'nabo', 'papa', 'pepino'];
     for (let y = 8; y <= 11; y++) for (let x = 3; x <= 10; x++) { const id = kinds[(x + y) % 6]; map[y][x] = { k: 'soil', wet: (x + y) % 3 > 0, crop: { type: id, age: x < 7 ? CROPS[id].days : 2 + (x % 3) } }; }
@@ -73,8 +75,9 @@ function migrate() {
     Object.assign(G, { v: 3, own: ['azada', 'regadera', 'martillo', 'semillas', 'mano'], lvl: { azada: 1, regadera: 1, martillo: 1 }, ores: { cobre: 0, plata: 0, oro: 0 }, animals: [], fodder: 0, trough: 0, fr: {}, talk: {}, gift: {}, house: 0, fest: {}, ach: {}, seasonShip: 0, ended: false });
     if (G.tool > 4) G.tool = 0;
   }
+  if (G.v < 4) { townExtras(G.map); sprinkleWood(G.map, 12, 4); phase1Defaults(G); }
 }
-function save() { if (demo) return; PLATFORM.store.set(SAVE, JSON.stringify({ G, P: { x: P.x, y: P.y, dir: P.dir } })); }
+function save() { if (demo) return; PLATFORM.store.set(SAVE, JSON.stringify({ G, P: { x: P.x, y: P.y, dir: P.dir, hold: P.hold || null, ride: !!P.ride } })); }
 function load() { try { const d = JSON.parse(PLATFORM.store.get(SAVE)); if (d && d.G) { G = d.G; P = { ...d.P, walk: 0 }; migrate(); groundSeason = -1; return true; } } catch (e) { } return false; }
 function hasSave() { return !!PLATFORM.store.get(SAVE); }
 
@@ -126,21 +129,29 @@ function icons() {
   ICON.hen = SPR.url(SPR.hen.right[0], 3); ICON.rosa = SPR.url(ROSA.down[0], 4);
   for (const k in SPR.ICON3) ICON[k] = SPR.url(SPR.ICON3[k], 3);
   for (const k in SPR.npcs) ICON['npc_' + k] = SPR.url(SPR.npcs[k].down[0], 4);
+  for (const k in SPR.ICON4) ICON[k] = SPR.url(SPR.ICON4[k], 3);
   ICON.lecheB = ICON.lecheO = ICON.leche; ICON.lanaF = ICON.lana; ICON.casa = SPR.url(SPR.house(0), 1);
 }
 const ROSA_LINES = D.dialogue.rosa;
 const ROSA_SEASON = D.dialogue.rosaSeason;
 function shop() {
-  const list = Object.entries(CROPS).filter(([, c]) => c.s === G.season);
+  const list = Object.entries(CROPS).filter(([, c]) => inSeason(c, G.season));
   const rows = list.map(([id, c]) => `<div class="row"><img src="${ICON[id]}" alt=""><div><b>${c.n}</b> <span class="pr">${c.seed} G</span><small>${c.days} días${c.regrow ? ' · rebrota cada ' + c.regrow : ''} · vende a ${c.sell} G c/u</small></div><button class="b" data-buy="${id}" ${G.money < c.seed ? 'disabled' : ''}>Comprar</button></div>`).join('');
   const extra = `<div class="row"><img src="${ICON.feed}" alt=""><div><b>Alimento</b> <span class="pr">${FEED} G</span><small>Una ración por gallina al día. Tienes ${G.feed}.</small></div><button class="b" data-buy="feed" ${G.money < FEED ? 'disabled' : ''}>Comprar</button></div>
   <div class="row"><img src="${ICON.hen}" alt=""><div><b>Gallina</b> <span class="pr">${HEN} G</span><small>Pone un huevo si comió el día anterior. Tienes ${G.hens.length}/4.</small></div><button class="b" data-buy="hen" ${G.money < HEN || G.hens.length >= 4 ? 'disabled' : ''}>Comprar</button></div>`;
+  const nb = BAG_CAPS[(G.bagLv || 0) + 1], bagPrice = [0, 3000, 8000][(G.bagLv || 0) + 1];
+  const extra2 = `<div class="row"><img src="${ICON.bebida}" alt=""><div><b>Bebida energética</b> <span class="pr">150 G</span><small>+20 energía y quita cansancio.</small></div><button class="b" data-buy="bebida" ${G.money < 150 ? 'disabled' : ''}>Comprar</button></div>`
+    + (nb ? `<div class="row"><img src="${ICON.mochila}" alt=""><div><b>Mochila de ${nb}</b> <span class="pr">${bagPrice} G</span><small>Ahora llevas hasta ${bagCap()} objetos.</small></div><button class="b" data-buy="mochila" ${G.money < bagPrice ? 'disabled' : ''}>Comprar</button></div>` : '')
+    + (G.berry.rosa ? '' : `<div class="row"><img src="${ICON.baya}" alt=""><div><b>Baya de poder</b> <span class="pr">5000 G</span><small>Solo tengo una. Sube tu energía máxima.</small></div><button class="b" data-buy="baya" ${G.money < 5000 ? 'disabled' : ''}>Comprar</button></div>`);
   dialog(`<div class="say"><img class="por" src="${ICON.rosa}" alt=""><div><div class="tag">Doña Rosa</div><p class="tw"></p></div></div>
-    <div class="wallet">Tienes <b>${G.money} G</b> · cada bolsa siembra 3×3</div>${rows || '<p>No hay semillas esta estación.</p>'}${extra}`, [{ t: 'Salir' }]);
+    <div class="wallet">Tienes <b>${G.money} G</b> · cada bolsa siembra 3×3</div>${rows || '<p>No hay semillas esta estación.</p>'}${extra}${extra2}`, [{ t: 'Salir' }]);
   typeInto($('dlgp').querySelector('.tw'), Math.random() < .5 ? ROSA_SEASON[G.season] : ROSA_LINES[Math.floor(Math.random() * ROSA_LINES.length)]);
   $('dlgp').querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
     const id = b.dataset.buy;
-    if (id === 'feed') { G.money -= FEED; G.feed++; }
+    if (id === 'bebida') { G.money -= 150; G.bag.bebida = (G.bag.bebida || 0) + 1; }
+    else if (id === 'mochila') { G.money -= [0, 3000, 8000][(G.bagLv || 0) + 1]; G.bagLv = (G.bagLv || 0) + 1; toast(`Ahora llevas hasta ${bagCap()} objetos.`); }
+    else if (id === 'baya') { G.money -= 5000; powerBerry('rosa', 'Doña Rosa te vendió su baya de poder.'); }
+    else if (id === 'feed') { G.money -= FEED; G.feed++; }
     else if (id === 'hen') { G.money -= HEN; G.hens.push({ x: (6 + G.hens.length * 4) * T + 8, y: 5 * T + 8, tx: 0, ty: 0, t: 0, fed: false }); stat('hens'); }
     else { G.money -= CROPS[id].seed; G.seeds[id] = (G.seeds[id] || 0) + 1; G.sel = id; }
     AUD.sfx('moneda'); checkQuest(); const sc = $('dlgp').scrollTop; shop(); $('dlgp').scrollTop = sc;
@@ -149,17 +160,18 @@ function shop() {
 function bag() {
   AUD.sfx('menu');
   const tools = TOOLS.map((t, i) => G.own.includes(t.id) ? `<button class="slot${G.tool === i ? ' sel' : ''}" data-tool="${i}"><img src="${ICON[t.id]}" alt=""><b>${t.n}</b>${G.lvl[t.id] > 1 ? `<i>${'★'.repeat(G.lvl[t.id] - 1)}</i>` : t.id === 'regadera' ? `<i>${G.water}</i>` : ''}</button>` : '').join('');
-  const seeds = Object.entries(G.seeds).filter(([, n]) => n > 0).map(([id, n]) => `<button class="slot${G.sel === id ? ' sel' : ''}${CROPS[id].s !== G.season ? ' off' : ''}" data-seed="${id}"><img src="${ICON[id]}" alt=""><b>${CROPS[id].n}</b><i>×${n}</i></button>`).join('') || '<p>No tienes semillas. Cómpralas con Doña Rosa.</p>';
+  const seeds = Object.entries(G.seeds).filter(([, n]) => n > 0).map(([id, n]) => `<button class="slot${G.sel === id ? ' sel' : ''}${!inSeason(CROPS[id], G.season) ? ' off' : ''}" data-seed="${id}"><img src="${ICON[id]}" alt=""><b>${CROPS[id].n}</b><i>×${n}</i></button>`).join('') || '<p>No tienes semillas. Cómpralas con Doña Rosa.</p>';
   const items = Object.entries(G.bag).filter(([, n]) => n > 0).map(([id, n]) => `<button class="slot" data-eat="${id}"><img src="${iconOf(id)}" alt=""><b>${itemName(id)}</b><i>×${n}</i></button>`).join('');
-  const misc = [['feed', 'Alimento', G.feed], ['forraje', 'Forraje', G.fodder], ['cobre', 'Cobre', G.ores.cobre], ['plata', 'Plata', G.ores.plata], ['oro', 'Oro', G.ores.oro]].filter(m => m[2]).map(([k, n, v]) => `<div class="slot"><img src="${ICON[k]}" alt=""><b>${n}</b><i>×${v}</i></div>`).join('');
-  dialog(`<h2>Bolsa</h2><h3>Herramientas</h3><div class="grid">${tools}</div><h3>Semillas</h3><div class="grid">${seeds}</div><h3>Cosecha y productos <small>(toca para comer)</small></h3><div class="grid">${items || '<p>Vacía. Cosecha con la Mano y deja todo en la caja roja.</p>'}</div>${misc ? `<h3>Materiales</h3><div class="grid">${misc}</div>` : ''}
+  const misc = [['madera', 'Madera', G.wood], ['feed', 'Alimento', G.feed], ['forraje', 'Forraje (silo)', G.fodder], ['cobre', 'Cobre', G.ores.cobre], ['plata', 'Plata', G.ores.plata], ['oro', 'Oro', G.ores.oro]].filter(m => m[2]).map(([k, n, v]) => `<div class="slot"><img src="${ICON[k]}" alt=""><b>${n}</b><i>×${v}</i></div>`).join('');
+  dialog(`<h2>Bolsa</h2><h3>Herramientas</h3><div class="grid">${tools}</div><h3>Semillas</h3><div class="grid">${seeds}</div><h3>Mochila ${bagCount()}/${bagCap()} <small>(toca un objeto para comerlo o sacarlo)</small></h3><div class="grid">${items || '<p>Vacía. Cosecha con la Mano y deja todo en la caja roja.</p>'}</div>${misc ? `<h3>Materiales</h3><div class="grid">${misc}</div>` : ''}
     <p class="foot">Envíos de hoy: ${G.shipN} (${G.ship} G) · Ganado en total: ${G.total.toLocaleString('es-CO')} G · Animales: ${G.animals.length}</p>`, [{ t: 'Cerrar' }, { t: 'Logros', f: achievements }, { t: 'Opciones', f: options }, { t: 'Ayuda', f: help }]);
   $('dlgp').querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { G.tool = +b.dataset.tool; AUD.sfx('blip'); bag(); });
   $('dlgp').querySelectorAll('[data-seed]').forEach(b => b.onclick = () => { G.sel = b.dataset.seed; G.tool = 3; AUD.sfx('blip'); bag(); });
   $('dlgp').querySelectorAll('[data-eat]').forEach(b => b.onclick = () => {
     const id = b.dataset.eat, e = itemEat(id);
-    if (!e) { AUD.sfx('error'); return toast(`${itemName(id)} no se come. Véndela en la caja de envíos.`); }
-    dialog(`<h2>¿Comer ${itemName(id).toLowerCase()}?</h2><p>Recupera ${e} de energía. Tienes ${Math.round(G.st)} de ${maxSt()}.</p>`, [{ t: 'Comer', f: () => { G.bag[id]--; G.st = Math.min(maxSt(), G.st + e); AUD.sfx('huevo'); float(P.x, P.y - 22, `+${e} energía`, '#a8ff8a'); } }, { t: 'Volver', f: bag }]);
+    const take = { t: 'Sacar a la mano', f: () => { if (P.hold) return toast('Ya tienes algo en las manos.'); G.bag[id]--; lift(id); } };
+    if (!e) return dialog(`<h2>${itemName(id)}</h2><p>No se come. Puedes sacarlo para enviarlo, regalarlo o usarlo.</p>`, [take, { t: 'Volver', f: bag }]);
+    dialog(`<h2>${itemName(id)}</h2><p>Comerlo recupera ${e} de energía${id === 'bebida' ? ' y quita cansancio' : ''}. Tienes ${Math.round(G.st)} de ${maxSt()}.</p>`, [{ t: 'Comer', f: () => { G.bag[id]--; G.st = Math.min(maxSt(), G.st + e); G.fat = Math.max(0, G.fat - (id === 'bebida' ? 30 : Math.round(e / 3))); AUD.sfx('huevo'); float(P.x, P.y - 22, `+${e} energía`, '#a8ff8a'); } }, take, { t: 'Volver', f: bag }]);
   });
 }
 function options(fromTitle) {
@@ -172,7 +184,7 @@ function options(fromTitle) {
 function help(fromTitle) {
   dialog(`<h2>Cómo jugar</h2>
   <p><b>Usar</b> aplica la herramienta en la casilla marcada frente a ti, o habla con quien tengas enfrente. <b>Herr.</b> cambia de herramienta.</p>
-  <ol><li>Limpia el campo: maleza con la <b>Mano</b>, rocas con el <b>Martillo</b>. Ara con la <b>Azada</b>, siembra y riega cada día.</li><li>Cosecha y deja todo en la caja roja. Te pagan al día siguiente.</li><li>Sal por el camino del este hacia el <b>pueblo</b>: herrería, ganadería, ayuntamiento, la plaza y el río.</li><li>En el <b>potrero</b> (a la derecha del campo) viven tus vacas y ovejas. Pon forraje en el comedero cada día.</li><li>Habla con los vecinos y hazles regalos para ganar corazones.</li><li>Rompe rocas para encontrar mineral y mejora tus herramientas con Marta.</li></ol>
+  <ol><li>Limpia el campo: maleza con la <b>Mano</b>, rocas con el <b>Martillo</b>. Ara con la <b>Azada</b>, siembra y riega cada día.</li><li>Cosecha y deja todo en la caja roja. Te pagan al día siguiente.</li><li>Sal por el camino del este hacia el <b>pueblo</b>: herrería, ganadería, ayuntamiento, la plaza y el río.</li><li>En el <b>potrero</b> (a la derecha del campo) viven tus vacas y ovejas. Pon forraje en el comedero cada día.</li><li>Habla con los vecinos y hazles regalos para ganar corazones.</li><li>Rompe rocas para encontrar mineral y mejora tus herramientas con Marta. Con herramientas mejoradas, <b>mantén presionado Usar</b> para trabajar un área más grande.</li><li>Lo que cosechas queda <b>en tus manos</b>: llévalo a la caja, regálalo, suéltalo o guárdalo en la mochila con Herr.</li><li>Corta ramas y tocones con el <b>hacha</b> para juntar madera, y pasto con la <b>hoz</b> para llenar el silo.</li><li>Si trabajas cansado, sube el cansancio. Báñate en las aguas termales del pueblo.</li></ol>
   <p>Duerme antes de medianoche. Al final del tercer año, tu abuelo evaluará tu granja.</p>
   <p class="foot">Teclado: flechas o WASD mover, Z o Espacio usar, X/Q/E herramienta, C bolsa, F pantalla completa.<br>Mando: stick o cruceta mover, A usar, X o gatillos herramienta, Y o Start bolsa, B volver.</p>`, [{ t: 'Entendido', f: fromTitle === true ? title : null }]);
 }
@@ -201,18 +213,19 @@ function newDay(why) {
   const late = G.min >= 24 * 60;
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const t = G.map[y][x]; if (t.k !== 'soil') continue; const c = t.crop; if (c && !c.dead && t.wet && c.age < CROPS[c.type].days) c.age++; t.wet = false; }
   const fedToday = G.trough === dayId();
-  for (const a of G.animals) { if (fedToday) { a.aff = Math.min(100, a.aff + 1); if (a.type === 'vaca') a.milk = true; else a.wool = Math.min(4, a.wool + 1); } else { a.aff = Math.max(0, a.aff - 4); a.milk = false; } a.petted = false; }
+  phase1Day(fedToday);
+  for (const a of G.animals) { if (a.sick) continue; if (fedToday) { a.aff = Math.min(100, a.aff + 1); if (a.type === 'vaca') a.milk = true; else a.wool = Math.min(4, a.wool + 1); } else { a.aff = Math.max(0, a.aff - 4); a.milk = false; } a.petted = false; }
   for (const h of G.hens) { if (h.fed) { for (let i = 0; i < 30; i++) { const x = 1 + Math.floor(Math.random() * 24); if (G.map[5][x].k === 'grass' && !G.eggs.some(e => e.x === x && e.y === 5)) { G.eggs.push({ x, y: 5 }); break; } } } h.fed = false; }
   const paid = G.ship; G.money += paid; G.total += paid; G.ship = 0; G.shipN = 0;
   G.day++; let ns = false;
   if (G.day > 30) { G.day = 1; G.season++; ns = true; if (G.season > 3) { G.season = 0; G.year++; } }
-  if (ns) { G.seasonShip = 0; for (const row of G.map) for (const t of row) if (t.crop && CROPS[t.crop.type].s !== G.season) t.crop.dead = true; }
+  if (ns) { G.seasonShip = 0; for (const row of G.map) for (const t of row) if (t.crop && !inSeason(CROPS[t.crop.type], G.season)) t.crop.dead = true; }
   respawnQuarry();
   const ending = G.year === 4 && G.season === 0 && G.day === 1 && !G.ended;
   for (let i = 0; i < 5; i++) { const x = 1 + Math.floor(Math.random() * 17), y = 7 + Math.floor(Math.random() * (MH - 8)); if (G.map[y][x].k === 'grass' && G.season !== 3) G.map[y][x] = { k: 'weed' }; }
   G.weather = G.tomorrow; G.tomorrow = rollWeather(G.season);
   if (G.weather === 'lluvia') for (const row of G.map) for (const t of row) if (t.k === 'soil') t.wet = true;
-  G.min = 360; G.st = Math.round(maxSt() * (why === 'cama' ? (late ? .75 : 1) : .5));
+  G.min = 360; G.st = Math.round(maxSt() * (why === 'cama' ? (late ? .75 : 1) : .5)); G.fat = why === 'cama' ? (late ? 25 : 0) : 40; if (P.ride) dismount(); if (G.dog) { G.dog.x = 4 * T + 8; G.dog.y = 5 * T + 8; }
   G.scene = 'house'; P.x = 3 * T + 8; P.y = 3 * T + 8; P.dir = 'down';
   stat('slept'); if (ns) groundSeason = -1; else repaintFarm = true; npcKey = ''; save();
   const lines = [];
@@ -221,6 +234,7 @@ function newDay(why) {
   if (ns) lines.push(`¡Comienza ${SEASONS[G.season]}! Los cultivos de la estación anterior se marchitaron.`);
   if (paid) lines.push(`El comprador pasó por la caja de envíos: ganaste <b>${paid} G</b>.`);
   lines.push(`Clima: ${WNAME[G.weather]}${G.weather === 'lluvia' ? '. La lluvia regó tus cultivos.' : '.'}`);
+  if (G.animals.some(a => a.sick)) lines.push('Algún animal está enfermo. Dale medicina (la vende Julián) y aliméntalo cada día.');
   if (G.animals.length && !fedToday) lines.push('Tus animales no comieron ayer y están tristes. Pon forraje en el comedero.');
   const f = festToday(); if (f) lines.push(`¡Hoy es el <b>${f.n}</b>! En la plaza del pueblo de ${f.h[0]}:00 a ${f.h[1]}:00.`);
   return { lines, paid, ending };
@@ -240,7 +254,7 @@ function sleepMorning(r) {
       dialog(`<div class="morning"><img src="${ICON['s' + G.season]}" alt=""><div><h2>${SEASONS[G.season]} ${G.day}</h2><span>${WEEK[(G.day - 1) % 7]} · Año ${G.year} · Partida guardada</span></div><img src="${ICON[G.weather]}" alt=""></div>` + r.lines.map(l => `<p>${l}</p>`).join(''), [{ t: '¡A trabajar!', f: checkQuest }]);
       if (r.paid) AUD.sfx('moneda');
 }
-function enterHouse() { AUD.sfx('puerta'); fade('', () => { G.scene = 'house'; P.x = 4 * T + 8; P.y = 6 * T + 8; P.dir = 'up'; paused = false; }); }
+function enterHouse() { if (P.ride) return toast('Bájate del caballo para entrar.'); AUD.sfx('puerta'); fade('', () => { G.scene = 'house'; P.x = 4 * T + 8; P.y = 6 * T + 8; P.dir = 'up'; paused = false; }); }
 function exitHouse() { AUD.sfx('puerta'); fade('', () => { G.scene = 'farm'; P.x = 4 * T + 8; P.y = 4 * T + 10; P.dir = 'down'; paused = false; }); }
 
 /* ---------- contenido: pueblo, vecinos, animales, pesca, tiendas, festivales, logros ---------- */
@@ -251,7 +265,7 @@ function itemSell(id) { return CROPS[id] ? CROPS[id].sell : ITEMS[id] ? ITEMS[id
 function itemEat(id) { return CROPS[id] ? Math.round(CROPS[id].sell / 6) + 5 : ITEMS[id] ? ITEMS[id].eat : 0; }
 function iconOf(id) { return ICON[id] || ICON[id.replace(/[BOF]$/, '')] || ''; }
 const dayId = () => ((G.year - 1) * 4 + G.season) * 30 + G.day;
-const maxSt = () => 100 + [0, 30, 60][G.house || 0];
+const maxSt = () => 100 + [0, 30, 60][G.house || 0] + Object.keys(G.berry || {}).length * 10;
 const isField = (x, y) => x >= 1 && x <= 17 && y >= 7 && y <= 18;
 const inPlaza = (x, y) => x >= 38 && x <= 49 && y >= 5 && y <= 12;
 const FOUNTAIN = { x0: 42, y0: 8, x1: 45, y1: 10 };
@@ -304,6 +318,9 @@ function talk(n) {
   const tier = hearts(d.id) >= 7 ? 2 : hearts(d.id) >= 3 ? 1 : 0, lines = d.l[tier];
   let text = lines[(today + d.id.length) % lines.length];
   if (d.id === 'tomas' && !G.own.includes('cana')) { G.own.push('cana'); text = 'Oye, ¿no tienes caña? Toma la mía vieja, yo tengo otra. Úsala en el estanque o en el río y tira cuando la boya se hunda.'; setTimeout(() => toast('¡Recibiste la Caña de pescar!'), 400); AUD.sfx('mision'); }
+  if (d.id === 'julian' && !G.horse && dayId() >= 3) { G.horse = { name: 'Trueno', aff: 0, x: 9 * T + 8, y: 5 * T + 10, brushed: false }; text = 'Tengo un regalo para ti: un caballo joven que se llama Trueno. Ya lo llevé a tu granja. Móntalo con Usar y cepíllalo para que te quiera.'; AUD.sfx('mision'); }
+  if (d.id === 'lucia' && hearts('lucia') >= 5 && !G.berry.lucia) { text = 'Encontré esto entre mis flores y pensé en ti. Dicen que da fuerzas.'; setTimeout(() => powerBerry('lucia', 'Lucía te regaló una baya de poder.'), 900); }
+  if (d.id === 'tomas' && hearts('tomas') >= 7 && !G.berry.tomas) { text = 'Te llevé a mi lugar secreto del río… y mira lo que encontramos.'; setTimeout(() => powerBerry('tomas', 'Tomás compartió contigo una baya de poder.'), 900); }
   const f = festToday(); if (f && !first) text = `¡Hoy es el ${f.n}! Ven a la plaza.`;
   AUD.sfx('blip');
   dialog(`<div class="say"><img class="por" src="${ICON['npc_' + d.id]}" alt=""><div><div class="tag">${d.n}</div>${heartRow(d.id)}<p class="tw"></p></div></div>`,
@@ -327,14 +344,16 @@ function giftPick(n) {
 const ANIMAL_NAMES = D.dialogue.animalNames;
 function newAnimal(type) { const i = G.animals.length; return { type, name: ANIMAL_NAMES[(i + (type === 'oveja' ? 3 : 0)) % ANIMAL_NAMES.length], aff: 20, x: (20 + (i % 4)) * T + 8, y: (12 + (i % 3) * 2) * T + 8, tx: 0, ty: 0, t: 0, face: 'right', walk: 0, milk: false, wool: 4, petted: false }; }
 function animalAct(a, tool) {
+  if (a.sick) { if (G.bag.medicina > 0) { G.bag.medicina--; a.sick = false; a.hungry = 0; AUD.sfx('mision'); return float(a.x, a.y - 14, `${a.name} se curó`, '#a8ff8a'); } AUD.sfx('error'); return toast(`${a.name} está enferma. Compra medicina con Julián.`); }
+  if (tool === 'cepillo') { if (a.brushed) return toast(`${a.name} ya está brillante hoy.`); a.brushed = true; a.aff = Math.min(100, a.aff + 2); AUD.sfx('arrancar'); emit('spark', a.x, a.y - 8, 8); return float(a.x, a.y - 14, '♥', '#ff8aa0'); }
   if (tool === 'ordenadora' && a.type === 'vaca') {
     if (!a.milk) { AUD.sfx('error'); return toast(`${a.name} no tiene leche hoy. Aliméntala para que produzca mañana.`); }
     const id = a.aff >= 70 ? 'lecheO' : a.aff >= 35 ? 'lecheB' : 'leche'; a.milk = false; a.aff = Math.min(100, a.aff + 1);
-    G.bag[id] = (G.bag[id] || 0) + 1; stat('milk'); AUD.sfx('cosecha'); emit('spark', a.x, a.y - 6, 8); return float(a.x, a.y - 14, `+1 ${ITEMS[id].n}`);
+    if (!P.hold) lift(id); else G.bag[id] = (G.bag[id] || 0) + 1; stat('milk'); AUD.sfx('cosecha'); emit('spark', a.x, a.y - 6, 8); return float(a.x, a.y - 14, `+1 ${ITEMS[id].n}`);
   }
   if (tool === 'tijeras' && a.type === 'oveja') {
     if (a.wool < 4) { AUD.sfx('error'); return toast(`A ${a.name} le falta lana. Crece si come cada día.`); }
-    const id = a.aff >= 60 ? 'lanaF' : 'lana'; a.wool = 0; G.bag[id] = (G.bag[id] || 0) + 1; stat('wool'); AUD.sfx('arrancar'); emit('feather', a.x, a.y - 4, 10); return float(a.x, a.y - 14, `+1 ${ITEMS[id].n}`);
+    const id = a.aff >= 60 ? 'lanaF' : 'lana'; a.wool = 0; if (!P.hold) lift(id); else G.bag[id] = (G.bag[id] || 0) + 1; stat('wool'); AUD.sfx('arrancar'); emit('feather', a.x, a.y - 4, 10); return float(a.x, a.y - 14, `+1 ${ITEMS[id].n}`);
   }
   if (a.petted) { AUD.sfx('blip'); return toast(`${a.name} está contenta. Afecto: ${'♥'.repeat(Math.round(a.aff / 20))}`); }
   a.petted = true; a.aff = Math.min(100, a.aff + 3); AUD.sfx(a.type === 'vaca' ? 'cansado' : 'gallina'); float(a.x, a.y - 14, '♥', '#ff8aa0');
@@ -351,6 +370,7 @@ function fillTrough() {
 let fishing = null;
 function startFishing(x, y) {
   if (x >= FOUNTAIN.x0 && x <= FOUNTAIN.x1 && y >= FOUNTAIN.y0 && y <= FOUNTAIN.y1) return toast('No se pesca en la fuente de la plaza.');
+  if (G.map[y][x].hot) return toast('En las aguas termales no hay peces.');
   if (G.st <= 0) return;
   G.st = Math.max(0, G.st - 2); fishing = { x, y, t: 0, bite: 1.2 + Math.random() * 3.2, state: 'wait' }; AUD.sfx('agua'); emit('water', x * T + 8, y * T + 8, 6);
 }
@@ -358,11 +378,12 @@ function reel() {
   const f = fishing; fishing = null;
   if (f.state !== 'bite') { AUD.sfx('blip'); return toast('Recogiste la línea. Espera a que la boya se hunda.'); }
   const r = Math.random() + (G.weather === 'lluvia' ? .12 : 0), id = r > .9 ? 'pezL' : r > .58 ? 'pezM' : 'pezS';
+  if (Math.random() < .03 && powerBerry('pesca', 'Algo brillaba en el anzuelo: ¡una baya de poder!')) return;
   G.bag[id] = (G.bag[id] || 0) + 1; stat('fish'); stat(id); AUD.sfx('cosecha'); emit('water', f.x * T + 8, f.y * T + 8, 12); float(P.x, P.y - 22, `¡${ITEMS[id].n}!`, '#bfe6ff');
 }
 
 /* ---------- herramientas mejoradas ---------- */
-const CAP = [0, 20, 40, 60];
+const CAP = [0, 20, 40, 60, 90];
 function area(x, y, lvl) {
   const [dx, dy] = DIRS[P.dir];
   if (lvl <= 1) return [[x, y]];
@@ -381,9 +402,9 @@ function bindShop(handler, again) { $('dlgp').querySelectorAll('[data-k]').forEa
 const UPG = D.toolUpgrades.costs;
 const UPG_TXT = D.toolUpgrades.text;
 function herreria() {
-  const rows = ['azada', 'regadera', 'martillo'].map(id => {
+  const rows = ['azada', 'regadera', 'martillo', 'hoz', 'hacha'].map(id => {
     const lv = G.lvl[id], u = UPG[lv + 1];
-    if (!u) return row(ICON[id], `${TOOLS.find(t => t.id === id).n} de plata`, '', 'Nivel máximo. ¡Una joya!', 'x', false, 'Listo');
+    if (!u) return row(ICON[id], `${TOOLS.find(t => t.id === id).n} de oro`, '', 'Nivel máximo. ¡Una joya!', 'x', false, 'Listo');
     return row(ICON[id], `${TOOLS.find(t => t.id === id).n} ${u.name}`, `${u.g} G + ${u.n} ${ORES[u.ore].n.toLowerCase()}`, `Ahora ${UPG_TXT[id][lv - 1]}. Tienes ${G.ores[u.ore]} ${ORES[u.ore].n.toLowerCase()}.`, 'u_' + id, G.money >= u.g && G.ores[u.ore] >= u.n, 'Mejorar');
   }).join('');
   const sell = Object.keys(ORES).map(o => row(ICON[o], `Vender ${ORES[o].n.toLowerCase()}`, `${ORES[o].sell} G`, `Tienes ${G.ores[o]}.`, 's_' + o, G.ores[o] > 0, 'Vender')).join('');
@@ -402,22 +423,27 @@ function ganaderia() {
     + row(ICON.forraje, 'Forraje ×5', '100 G', `Una ración por animal al día. Tienes ${G.fodder}.`, 'f5', G.money >= 100)
     + row(ICON.forraje, 'Forraje ×20', '380 G', 'Precio de mayorista.', 'f20', G.money >= 380)
     + (G.own.includes('ordenadora') ? '' : row(ICON.ordenadora, 'Ordeñadora', '1500 G', 'Para ordeñar las vacas.', 'ordenadora', G.money >= 1500))
-    + (G.own.includes('tijeras') ? '' : row(ICON.tijeras, 'Tijeras', '1500 G', 'Para esquilar las ovejas.', 'tijeras', G.money >= 1500));
+    + (G.own.includes('tijeras') ? '' : row(ICON.tijeras, 'Tijeras', '1500 G', 'Para esquilar las ovejas.', 'tijeras', G.money >= 1500))
+    + (G.own.includes('cepillo') ? '' : row(ICON.cepillo, 'Cepillo', '800 G', 'Cepilla vacas, ovejas y tu caballo cada día.', 'cepillo', G.money >= 800))
+    + row(ICON.medicina, 'Medicina', '1000 G', `Cura animales enfermos. Tienes ${G.bag.medicina || 0}.`, 'medicina', G.money >= 1000)
+    + row(ICON.pasto, 'Semillas de pasto', '500 G', 'Siembra pasto en el campo y córtalo con la hoz: llena el silo.', 'pasto', G.money >= 500 && G.season < 3);
   dialog(`<div class="say"><img class="por" src="${ICON.npc_julian}" alt=""><div><div class="tag">Ganadería de Julián</div><p>${full ? 'Tu potrero está lleno: máximo 6 animales.' : 'Los animales viven en tu potrero, junto al establo.'}</p></div></div><div class="wallet">Tienes <b>${G.money} G</b></div>${rows}`, [{ t: 'Salir' }]);
   bindShop(k => {
     if (k === 'vaca' || k === 'oveja') { G.money -= k === 'vaca' ? 4000 : 3000; G.animals.push(newAnimal(k)); toast(`¡Llegó ${G.animals[G.animals.length - 1].name} a tu potrero!`); }
     else if (k === 'f5') { G.money -= 100; G.fodder += 5; }
     else if (k === 'f20') { G.money -= 380; G.fodder += 20; }
-    else { G.money -= 1500; G.own.push(k); toast(`Compraste ${TOOLS.find(t => t.id === k).n}. Selecciónala con Herr.`); }
+    else if (k === 'medicina') { G.money -= 1000; G.bag.medicina = (G.bag.medicina || 0) + 1; }
+    else if (k === 'pasto') { G.money -= 500; G.seeds.pasto = (G.seeds.pasto || 0) + 1; }
+    else { G.money -= k === 'cepillo' ? 800 : 1500; G.own.push(k); toast(`Compraste ${TOOLS.find(t => t.id === k).n}. Selecciónala con Herr.`); }
   }, ganaderia);
 }
 const HOUSE_UP = D.houseUpgrades;
 function ayuntamiento() {
   const nx = HOUSE_UP[(G.house || 0) + 1];
-  const up = nx ? row(ICON.casa, nx.t, `${nx.g} G`, nx.d, 'casa', G.money >= nx.g, 'Encargar') : '<p>Tu casa ya está completa. ¡Es la más linda del valle!</p>';
+  const up = nx ? row(ICON.casa, nx.t, `${nx.g} G + ${nx.wood} madera`, `${nx.d} Tienes ${G.wood} de madera: córtala con el hacha.`, 'casa', G.money >= nx.g && G.wood >= nx.wood, 'Encargar') : '<p>Tu casa ya está completa. ¡Es la más linda del valle!</p>';
   const cal = FEST.map(f => `<li><b>${f.n}</b>: ${SEASONS[f.s]} ${f.d}, ${f.h[0]}:00 a ${f.h[1]}:00 en la plaza.</li>`).join('');
   dialog(`<div class="say"><img class="por" src="${ICON.npc_ernesto}" alt=""><div><div class="tag">Ayuntamiento</div><p>¿En qué te puedo ayudar, vecino?</p></div></div><div class="wallet">Tienes <b>${G.money} G</b></div><h3>Proyectos para tu casa</h3>${up}<h3>Festivales del año</h3><ul class="cal">${cal}</ul>`, [{ t: 'Salir' }, { t: 'Logros', f: achievements }]);
-  bindShop(k => { G.money -= nx.g; G.house = (G.house || 0) + 1; G.st = maxSt(); toast('¡Obra terminada! Tu casa quedó más amplia.'); }, ayuntamiento);
+  bindShop(k => { G.money -= nx.g; G.wood -= nx.wood; G.house = (G.house || 0) + 1; G.st = maxSt(); toast('¡Obra terminada! Tu casa quedó más amplia.'); }, ayuntamiento);
 }
 
 /* ---------- festivales ---------- */
@@ -431,7 +457,7 @@ function checkFestival() {
   if (h < f.h[0] || h >= f.h[1] || G.fest[key] || !inPlaza(tx, ty)) return;
   G.fest[key] = 1; stat('fests');
   const done = () => { checkAch(); };
-  if (f.id === 'flores') { NPCS.forEach(n => addFr(n.id, 5)); const s = ['pepino', 'papa'][G.year % 2]; G.seeds[s] = (G.seeds[s] || 0) + 2; say('Lucía', `¡Bienvenido al Festival de las Flores! La plaza entera huele a primavera. Toma, dos bolsas de ${CROPS[s].n.toLowerCase()} para tu campo. ¡Y gracias por venir!`, [{ t: '¡Qué lindo!', f: done }], ICON.npc_lucia); }
+  if (f.id === 'flores') { NPCS.forEach(n => addFr(n.id, 5)); setTimeout(() => powerBerry('flores', 'En la corona de flores había una baya de poder.'), 4000); const s = ['pepino', 'papa'][G.year % 2]; G.seeds[s] = (G.seeds[s] || 0) + 2; say('Lucía', `¡Bienvenido al Festival de las Flores! La plaza entera huele a primavera. Toma, dos bolsas de ${CROPS[s].n.toLowerCase()} para tu campo. ¡Y gracias por venir!`, [{ t: '¡Qué lindo!', f: done }], ICON.npc_lucia); }
   else if (f.id === 'fuegos') { NPCS.forEach(n => addFr(n.id, 5)); fwLeft = 30; say('Don Ernesto', '¡Atención, vecinos! Como cada verano… ¡miren el cielo! Que empiecen los fuegos artificiales.', [{ t: '¡Ooooh!', f: done }], ICON.npc_ernesto); }
   else if (f.id === 'cosecha') { const n = G.seasonShip || 0, prize = n >= 60 ? 3000 : n >= 25 ? 1500 : 500, place = n >= 60 ? 'el primer lugar' : n >= 25 ? 'el segundo lugar' : 'el premio de participación'; G.money += prize; say('Don Ernesto', `En esta temporada enviaste ${n} productos. ¡El jurado te da ${place}! Aquí tienes ${prize} G.`, [{ t: '¡Gracias!', f: () => { AUD.sfx('moneda'); done(); } }], ICON.npc_ernesto); }
   else { const best = NPCS.slice().sort((a, b) => (G.fr[b.id] || 0) - (G.fr[a.id] || 0))[0]; addFr(best.id, 10); G.bag.pastel = (G.bag.pastel || 0) + 1; say(best.n, 'La Noche de Estrellas es para pasarla con quien uno quiere. Te traje un pastel que hice para ti. Mira esas estrellas…', [{ t: 'Gracias, de verdad', f: done }], ICON['npc_' + best.id]); }
@@ -483,6 +509,135 @@ function evaluation() {
     <p>Para mí eres: <b class="rank">${rank}</b></p><p>Gracias por cuidar esta tierra. Ahora es tuya para siempre. Sigue sembrando.</p>`;
 }
 
+/* ---------- fase 1: cargar objetos, hoz, hacha, herramientas cargadas, perro, caballo, cuidado animal, cansancio ---------- */
+const inSeason = (c, s) => c.s === -1 ? s < 3 : c.s === s;
+const seasonName = c => c.s === -1 ? 'primavera a otoño' : SEASONS[c.s];
+const CHARGEABLE = { azada: 1, regadera: 1, hoz: 1 };
+const BAG_CAPS = [8, 16, 32];
+const bagCap = () => BAG_CAPS[G.bagLv || 0];
+let charge = null;
+function phase1Defaults(g) {
+  g.v = 4; g.wood = g.wood || 0; g.bagLv = g.bagLv || 0; g.fat = g.fat || 0; g.berry = g.berry || {}; g.chicks = g.chicks || []; g.incub = g.incub || null; g.ground = g.ground || [];
+  g.lvl = Object.assign({ hoz: 1, hacha: 1 }, g.lvl); for (const t of ['hoz', 'hacha']) if (!g.own.includes(t)) g.own.push(t);
+  g.dog = g.dog || { name: 'Canelo', aff: 10, x: 6 * T + 8, y: 5 * T + 8, petted: false };
+  g.horse = g.horse || null;
+}
+function sprinkleWood(map, n, stumps, rnd = Math.random) {
+  let placed = 0, tries = 0;
+  while (placed < n + stumps && tries++ < 500) { const x = 1 + Math.floor(rnd() * 17), y = 7 + Math.floor(rnd() * 12); if (map[y][x].k !== 'grass') continue; map[y][x] = placed < stumps ? { k: 'stump' } : { k: 'branch' }; placed++; }
+}
+function townExtras(map) {
+  for (let y = 1; y <= 3; y++) { map[y][50] = { k: 'stone' }; map[y][54] = { k: 'stone' }; for (let x = 51; x <= 53; x++) map[y][x] = { k: 'water', hot: 1 }; }
+  for (const [x, y] of [[28, 14], [34, 13], [53, 14], [27, 10]]) if (map[y][x].k === 'grass') map[y][x] = { k: 'stump' };
+  map[5][16] = { k: 'incub' }; if (map[7][24].k !== 'bld') for (let y = 7; y <= 9; y++) map[y][24] = { k: 'bld', b: 'silo' };
+}
+function itemCanvas(id) {
+  return CROPS[id] ? (ITEM_CV[id] || (ITEM_CV[id] = SPR.cropIcon(CROPS[id]))) : SPR.ICON3[id.replace(/[BOF]$/, '')] || SPR.ICON4[id] || SPR.ICONS[id] || SPR.ICON3.leche;
+}
+const ITEM_CV = {};
+function lift(id) { P.hold = id; AUD.sfx('huevo'); }
+function shipValue(id, n = 1) { const v = itemSell(id) * n; G.ship += v; G.shipN += n; stat('shipped', n); if (CROPS[id]) stat('crops', n); G.seasonShip = (G.seasonShip || 0) + n; return v; }
+function storeHeld() {
+  if (!P.hold) return false;
+  if (bagCount() >= bagCap()) { AUD.sfx('error'); toast(`La mochila está llena (${bagCap()}). Envía cosas o compra una mochila más grande con Doña Rosa.`); return true; }
+  G.bag[P.hold] = (G.bag[P.hold] || 0) + 1; float(P.x, P.y - 24, `${itemName(P.hold)} a la mochila`); P.hold = null; AUD.sfx('blip'); return true;
+}
+function actHolding(x, y, t) {
+  const id = P.hold, cx = x * T + 8, cy = y * T + 8;
+  const npc = npcVisible() && npcs.find(n => Math.abs(n.x - cx) < 12 && Math.abs(n.y - cy) < 12);
+  if (npc) { if (G.gift[npc.d.id] === dayId()) return toast(`Ya le diste un regalo a ${npc.d.n} hoy.`); giveGift(npc, id, true); P.hold = null; return; }
+  if (t.k === 'bld' && t.b === 'caja') { const v = shipValue(id); P.hold = null; AUD.sfx('moneda'); emit('spark', cx, cy - 4, 8); float(cx, cy - 10, `+${v} G mañana`, '#ffe27a'); checkQuest(); return; }
+  if (G.horse && !P.ride && Math.abs(G.horse.x - cx) < 16 && Math.abs(G.horse.y - cy) < 14) { const v = shipValue(id); P.hold = null; AUD.sfx('moneda'); float(G.horse.x, G.horse.y - 22, `Alforjas: +${v} G mañana`, '#ffe27a'); return; }
+  if (t.k === 'incub') { if (id !== 'huevo') return toast('La incubadora solo recibe huevos.'); if (G.incub) return toast('Ya hay un huevo incubándose.'); if (G.hens.length + G.chicks.length >= 6) return toast('El corral está lleno (6 gallinas).'); G.incub = { until: dayId() + 3 }; P.hold = null; AUD.sfx('sembrar'); return float(cx, cy - 10, 'Nacerá en 3 días'); }
+  if (t.k === 'water') { P.hold = null; AUD.sfx('agua'); emit('water', cx, cy, 10); return float(cx, cy - 10, 'Lo lanzaste al agua'); }
+  const walk = !SOLID[t.k] && t.k !== 'bld' && !(t.k === 'soil' && t.crop) && !G.ground.some(g => g.x === x && g.y === y);
+  if (walk) { G.ground.push({ x, y, id }); P.hold = null; AUD.sfx('tierra'); return; }
+  AUD.sfx('error'); toast('No puedes soltarlo aquí. Usa Herr. para guardarlo en la mochila.');
+}
+function giveGift(n, id, fromHands) {
+  const d = n.d; G.gift[d.id] = dayId(); const like = d.likes.includes(id), hate = d.hates.includes(id);
+  addFr(d.id, like ? 8 : hate ? -3 : 3); AUD.sfx(like ? 'mision' : hate ? 'error' : 'cosecha');
+  say(d.n, like ? '¡Me encanta! Gracias de corazón.' : hate ? 'Eh… gracias, supongo.' : 'Gracias, qué detalle tan bonito.', [{ t: 'De nada' }], ICON['npc_' + d.id]);
+  if (like) float(n.x, n.y - 22, '♥ ♥', '#ff8aa0');
+}
+function powerBerry(key, why) {
+  if (G.berry[key]) return false;
+  G.berry[key] = 1; G.st = Math.min(maxSt(), G.st + 10); AUD.sfx('mision'); emit('spark', P.x, P.y - 14, 16);
+  setTimeout(() => say('Baya de poder', `${why} Tu energía máxima sube a ${maxSt()}.`, [{ t: '¡Genial!' }], ICON.baya), 300);
+  return true;
+}
+function bathe() {
+  dialog('<h2>Aguas termales</h2><p>¿Darte un baño caliente? Pasa una hora y recuperas toda la energía y el cansancio.</p>', [{ t: 'Bañarme', f: () => { AUD.sfx('agua'); fade('…', () => { G.min += 60; G.st = maxSt(); G.fat = 0; stat('baths'); paused = false; float(P.x, P.y - 22, 'Como nuevo', '#a8ff8a'); }, 700); } }, { t: 'Ahora no' }]);
+}
+function dogAct() {
+  const d = G.dog; AUD.sfx('gallina');
+  if (d.petted) return float(d.x, d.y - 14, '¡Guau!');
+  d.petted = true; d.aff = Math.min(100, d.aff + 3); float(d.x, d.y - 16, '♥', '#ff8aa0');
+}
+function horseAct(tool) {
+  const h = G.horse;
+  if (tool === 'cepillo' && !h.brushed) { h.brushed = true; h.aff = Math.min(100, h.aff + 3); AUD.sfx('arrancar'); emit('spark', h.x, h.y - 10, 8); return float(h.x, h.y - 24, '♥', '#ff8aa0'); }
+  P.ride = true; P.x = h.x; P.y = h.y; AUD.sfx('puerta'); toast(`Montaste a ${h.name}. Pulsa Usar para bajarte.`);
+}
+function dismount() {
+  const h = G.horse; h.x = P.x; h.y = P.y; P.ride = false;
+  for (const [dx, dy] of [[0, 14], [14, 0], [-14, 0], [0, -14]]) if (free(P.x + dx, P.y + dy)) { P.x += dx; P.y += dy; break; }
+  AUD.sfx('puerta');
+}
+function nameDog(after) {
+  dialog(`<h2>Un nuevo amigo</h2><p>Junto a la puerta te espera un cachorro que cuidaba tu abuelo. ¿Cómo se va a llamar?</p><input id="dogname" class="namein" maxlength="12" value="${G.dog.name}">`, [{ t: 'Listo', f: () => { const v = ($('dogname').value || '').trim(); if (v) G.dog.name = v.replace(/[<>&"']/g, ''); save(); after && after(); } }]);
+  setTimeout(() => { const i = $('dogname'); i && i.select(); }, 50);
+}
+function areaFor(x, y, lvl) {
+  const [dx, dy] = DIRS[P.dir];
+  if (lvl <= 1) return [[x, y]];
+  if (lvl === 2) return [[x, y], [x + dx, y + dy], [x + 2 * dx, y + 2 * dy]];
+  const depth = lvl === 3 ? 3 : 6, out = [], px = -dy, py = dx;
+  for (let k = 0; k < depth; k++) for (let s = -1; s <= 1; s++) out.push([x + dx * k + px * s, y + dy * k + py * s]);
+  return out;
+}
+function startCharge(tool, x, y) { charge = { t: 0, tool, lvl: 1 }; }
+function releaseCharge() {
+  if (!charge) return;
+  const c = charge; charge = null;
+  if (paused || G.st <= 0) return;
+  const { x, y } = target(); swing = { t: 0, dur: .3, tool: c.tool, x, y, done: false, lvl: c.lvl };
+}
+function updateCharge(dt) {
+  if (!charge) return;
+  charge.t += dt; const max = G.lvl[charge.tool] || 1, lv = Math.min(max, 1 + Math.floor(charge.t / .45));
+  if (lv > charge.lvl) { charge.lvl = lv; AUD.sfx('blip'); emit('spark', P.x, P.y - 8, 4 + lv * 2); }
+}
+function updatePets(dt) {
+  const d = G.dog; if (!d || demo) return;
+  if (!inHouse()) {
+    const tx = P.x - 14, ty = P.y + 6, dx = tx - d.x, dy = ty - d.y, dist = Math.hypot(dx, dy);
+    if (dist > 160) { d.x = tx; d.y = ty; }
+    else if (dist > 20) { const sp = (dist > 60 ? 95 : 62) * dt, mx = dx / dist * sp, my = dy / dist * sp; if (free(d.x + mx, d.y)) d.x += mx; if (free(d.x, d.y + my)) d.y += my; d.face = dx < 0 ? 'left' : 'right'; d.walk = (d.walk || 0) + dt * 8; d.idle = 0; }
+    else { d.walk = 0; d.idle = (d.idle || 0) + dt; }
+  }
+  for (const c of G.chicks) {
+    c.t = (c.t || 0) - dt; if (c.t <= 0) { c.t = 1 + Math.random() * 2; c.tx = (Math.random() * 2 - 1) * 12; }
+    const sx = Math.sign(c.tx || 0) * Math.min(Math.abs(c.tx || 0), 10 * dt); c.tx = (c.tx || 0) - sx; if (sx) c.face = sx < 0 ? 'left' : 'right';
+    const nx = c.x + sx; if (nx > T * 1.5 && nx < T * 24.5) c.x = nx; c.walk = (c.walk || 0) + (sx ? dt * 8 : 0);
+  }
+  if (P.ride && G.horse) { G.horse.x = P.x; G.horse.y = P.y; }
+}
+function phase1Day(fedToday) {
+  for (const a of G.animals) {
+    a.brushed = false;
+    if (fedToday) a.hungry = 0; else { a.hungry = (a.hungry || 0) + 1; if (a.hungry >= 2 && !a.sick) a.sick = true; }
+    if (a.sick) { a.aff = Math.max(0, a.aff - 2); a.milk = false; }
+  }
+  if (G.dog) G.dog.petted = false; if (G.horse) G.horse.brushed = false;
+  if (G.incub && dayId() >= G.incub.until) { G.chicks.push({ x: 16 * T + 8, y: 5 * T + 10, age: 0 }); G.incub = null; stat('chicks'); }
+  for (const c of G.chicks) c.age++;
+  for (const c of G.chicks.filter(c => c.age >= 5)) { G.hens.push({ x: c.x, y: 5 * T + 8, tx: 0, ty: 0, t: 0, fed: false }); }
+  G.chicks = G.chicks.filter(c => c.age < 5);
+  if (G.season < 3) sprinkleWood(G.map, 2, 0);
+  G.ground = G.ground.filter(g => !CROPS[g.id] || Math.random() < .7);
+}
+
 /* ---------- acción ---------- */
 function target() { const [dx, dy] = DIRS[P.dir]; return { x: Math.floor(P.x / T) + dx, y: Math.floor(P.y / T) + dy }; }
 function act() {
@@ -497,6 +652,15 @@ function act() {
     return;
   }
   if (fishing) return reel();
+  if (P.ride) return dismount();
+  if (P.hold) return actHolding(x, y, t);
+  const gi = G.ground.findIndex(g => g.x === x && g.y === y);
+  if (gi >= 0) { lift(G.ground[gi].id); G.ground.splice(gi, 1); return; }
+  if (G.dog && Math.abs(G.dog.x - (x * T + 8)) < 12 && Math.abs(G.dog.y - (y * T + 8)) < 12) return dogAct();
+  if (G.horse && Math.abs(G.horse.x - (x * T + 8)) < 16 && Math.abs(G.horse.y - (y * T + 8)) < 14) return horseAct(tool);
+  if (t.hot) return bathe();
+  if (t.k === 'incub') return toast(G.incub ? `Un huevo se incuba: nace en ${G.incub.until - dayId()} días.` : 'La incubadora. Trae un huevo en las manos para que nazca un pollito.');
+  if (t.k === 'bld' && t.b === 'silo') return toast(`Silo: ${G.fodder} de forraje. Córtalo con la hoz o cómpralo con Julián.`);
   const npc = npcVisible() && npcs.find(n => Math.abs(n.x - (x * T + 8)) < 12 && Math.abs(n.y - (y * T + 8)) < 12);
   if (npc) { npc.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[P.dir]; return talk(npc); }
   const an = G.animals.find(a => Math.abs(a.x - (x * T + 8)) < 13 && Math.abs(a.y - (y * T + 8)) < 12);
@@ -521,35 +685,36 @@ function act() {
   const hen = G.hens.find(h => Math.floor(h.x / T) === x && Math.floor(h.y / T) === y);
   if (hen) { AUD.sfx('gallina'); if (hen.fed) return toast('Esta gallina ya comió hoy.'); if (G.feed <= 0) return toast('No tienes alimento. Cómpralo con Doña Rosa.'); G.feed--; hen.fed = true; emit('feather', hen.x, hen.y - 4, 6); return float(hen.x, hen.y - 12, '¡Co-co!'); }
   const ei = G.eggs.findIndex(e => e.x === x && e.y === y);
-  if (ei >= 0) { G.eggs.splice(ei, 1); G.bag.huevo = (G.bag.huevo || 0) + 1; AUD.sfx('huevo'); emit('spark', x * T + 8, y * T + 10, 6); return float(x * T + 8, y * T, '+1 Huevo'); }
+  if (ei >= 0) { G.eggs.splice(ei, 1); lift('huevo'); emit('spark', x * T + 8, y * T + 10, 6); return; }
   if (G.st <= 0) return;
-  swing = { t: 0, dur: .3, tool, x, y, done: false };
+  if (CHARGEABLE[tool] && (G.lvl[tool] || 1) > 1) return startCharge(tool, x, y);
+  swing = { t: 0, dur: .3, tool, x, y, done: false, lvl: 1 };
 }
-function useTool(x, y, tool) {
+function useTool(x, y, tool, lvl = 1) {
   const t = tile(x, y), cx = x * T + 8, cy = y * T + 10, cap = CAP[G.lvl.regadera];
   let cost = 0;
   const no = msg => { if (msg) toast(msg); };
   if (tool === 'regadera' && t.k === 'water') { G.water = cap; AUD.sfx('llenar'); emit('water', cx, cy, 10); return float(cx, cy - 8, `Agua ${cap}/${cap}`, '#bfe6ff'); }
   if (tool === 'azada') {
     let n = 0;
-    for (const [ax, ay] of area(x, y, G.lvl.azada)) { const s2 = tile(ax, ay); if (s2.k === 'grass' && isField(ax, ay)) { G.map[ay][ax] = { k: 'soil', wet: G.weather === 'lluvia' }; n++; emit('dirt', ax * T + 8, ay * T + 10, 5); } else if (s2.k === 'soil' && s2.crop && s2.crop.dead) { s2.crop = null; n++; } }
-    if (n) { cost = G.lvl.azada === 1 ? 2 : 1 + Math.ceil(n / 3); stat('tilled', n); AUD.sfx('azada'); }
+    for (const [ax, ay] of areaFor(x, y, lvl)) { const s2 = tile(ax, ay); if (s2.k === 'grass' && isField(ax, ay)) { G.map[ay][ax] = { k: 'soil', wet: G.weather === 'lluvia' }; n++; emit('dirt', ax * T + 8, ay * T + 10, 5); } else if (s2.k === 'soil' && s2.crop && s2.crop.dead) { s2.crop = null; n++; } }
+    if (n) { cost = 1 + lvl; stat('tilled', n); AUD.sfx('azada'); }
     else { AUD.sfx('tierra'); no(t.k === 'grass' ? 'Ara dentro del campo cercado.' : t.k === 'weed' ? 'Primero arranca la maleza con la Mano.' : t.k === 'rock' ? 'Usa el Martillo para la roca.' : ''); }
   } else if (tool === 'regadera') {
     if (G.water <= 0) { AUD.sfx('error'); return no('La regadera está vacía. Rellénala en el estanque o el río.'); }
     let n = 0;
-    for (const [ax, ay] of area(x, y, G.lvl.regadera)) { const s2 = tile(ax, ay); if (s2.k === 'soil' && G.water > 0) { G.water--; if (!s2.wet) stat('watered'); s2.wet = true; n++; emit('water', ax * T + 8, ay * T + 10, 4); } }
-    if (n) { cost = 1 + (G.lvl.regadera > 1 ? 1 : 0); AUD.sfx('agua'); } else { AUD.sfx('agua'); emit('water', cx, cy, 4); }
+    for (const [ax, ay] of areaFor(x, y, lvl)) { const s2 = tile(ax, ay); if (s2.k === 'soil' && G.water > 0) { G.water--; if (!s2.wet) stat('watered'); s2.wet = true; n++; emit('water', ax * T + 8, ay * T + 10, 4); } }
+    if (n) { cost = lvl; AUD.sfx('agua'); } else { AUD.sfx('agua'); emit('water', cx, cy, 4); }
   } else if (tool === 'martillo') {
     if (t.k === 'rock') {
-      G.map[y][x] = { k: 'grass' }; cost = [0, 4, 2, 1][G.lvl.martillo]; stat('rocks'); AUD.sfx('roca'); emit('rock', cx, cy, 14); shake = .18;
+      G.map[y][x] = { k: 'grass' }; cost = [0, 4, 2, 1, 1][G.lvl.martillo]; if (Math.random() < .015 && powerBerry('roca', 'Dentro de la roca había una baya de poder.')) { } stat('rocks'); AUD.sfx('roca'); emit('rock', cx, cy, 14); shake = .18;
       const ore = rollOre(); if (ore) { G.ores[ore]++; stat(ore); AUD.sfx('mision'); emit('spark', cx, cy - 6, 10); float(cx, cy - 12, `¡${ORES[ore].n}!`, ore === 'oro' ? '#ffe27a' : '#ffffff'); }
     }
     else if (t.k === 'soil' && !t.crop) { G.map[y][x] = { k: 'grass' }; cost = 1; AUD.sfx('martillo'); emit('dirt', cx, cy); }
     else AUD.sfx('martillo');
   } else if (tool === 'semillas') {
     const id = G.sel; if (!G.seeds[id]) { AUD.sfx('error'); return no('No tienes esas semillas. Abre la Bolsa o visita a Doña Rosa.'); }
-    if (CROPS[id].s !== G.season) { AUD.sfx('error'); return no(`${CROPS[id].n} solo crece en ${SEASONS[CROPS[id].s]}.`); }
+    if (!inSeason(CROPS[id], G.season)) { AUD.sfx('error'); return no(`${CROPS[id].n} solo crece en ${seasonName(CROPS[id])}.`); }
     let n = 0; for (let yy = y - 1; yy <= y + 1; yy++) for (let xx = x - 1; xx <= x + 1; xx++) { const s2 = tile(xx, yy); if (s2.k === 'soil' && !s2.crop) { s2.crop = { type: id, age: 0 }; n++; emit('seed', xx * T + 8, yy * T + 10, 3); } }
     if (!n) { AUD.sfx('error'); return no('Necesitas tierra arada para sembrar.'); }
     G.seeds[id]--; cost = 1; stat('planted'); AUD.sfx('sembrar'); float(cx, cy - 8, `Sembraste ${n} ${CROPS[id].n.toLowerCase()}`);
@@ -558,17 +723,29 @@ function useTool(x, y, tool) {
     else if (t.k === 'soil' && t.crop) {
       const c = t.crop, d = CROPS[c.type];
       if (c.dead) { t.crop = null; AUD.sfx('arrancar'); emit('weed', cx, cy); }
-      else if (c.age >= d.days) { G.bag[c.type] = (G.bag[c.type] || 0) + 1; if (d.regrow) c.age = d.days - d.regrow; else t.crop = null; stat('harvested'); AUD.sfx('cosecha'); emit('spark', cx, cy - 6, 12); float(cx, cy - 10, `+1 ${d.n}`); }
+      else if (d.kind === 'grass') toast('El pasto se corta con la hoz y va directo al silo.');
+      else if (c.age >= d.days) { lift(c.type); if (d.regrow) c.age = d.days - d.regrow; else t.crop = null; stat('harvested'); AUD.sfx('cosecha'); emit('spark', cx, cy - 6, 12); float(cx, cy - 10, `+1 ${d.n}`); }
       else toast(`${d.n}: faltan ${d.days - c.age} días${t.wet ? '' : '. ¡Riégalo hoy!'}`);
     }
+  } else if (tool === 'hoz') {
+    let n = 0, fod = 0;
+    for (const [ax, ay] of areaFor(x, y, lvl)) { const s2 = tile(ax, ay); if (s2.k === 'weed') { G.map[ay][ax] = { k: 'grass' }; n++; stat('weeds'); emit('weed', ax * T + 8, ay * T + 10, 6); } else if (s2.k === 'soil' && s2.crop && CROPS[s2.crop.type].kind === 'grass' && s2.crop.age >= CROPS[s2.crop.type].days) { s2.crop.age = CROPS[s2.crop.type].days - CROPS[s2.crop.type].regrow; fod++; emit('weed', ax * T + 8, ay * T + 10, 6); } else if (s2.k === 'soil' && s2.crop && s2.crop.dead) { s2.crop = null; n++; } }
+    if (n || fod) { cost = lvl; AUD.sfx('arrancar'); if (fod) { G.fodder += fod; stat('fodderCut', fod); float(cx, cy - 10, `+${fod} forraje al silo`, '#d8f2a8'); } } else AUD.sfx('arrancar');
+  } else if (tool === 'hacha') {
+    if (t.k === 'branch') { G.map[y][x] = { k: 'grass' }; G.wood += 1; cost = 2; AUD.sfx('martillo'); emit('dirt', cx, cy, 8); float(cx, cy - 10, '+1 madera'); }
+    else if (t.k === 'stump') { t.hp = (t.hp ?? [0, 3, 2, 1, 1][G.lvl.hacha]) - 1; cost = [0, 4, 3, 2, 1][G.lvl.hacha]; AUD.sfx('martillo'); emit('dirt', cx, cy, 10); shake = .12; if (t.hp <= 0) { G.map[y][x] = { k: 'grass' }; G.wood += 6; stat('stumps'); float(cx, cy - 10, '+6 madera'); AUD.sfx('roca'); } }
+    else AUD.sfx('martillo');
+  } else if (tool === 'cepillo') { AUD.sfx('blip'); no('Ponte frente a un animal o a tu caballo para cepillarlo.');
   } else if (tool === 'cana') { AUD.sfx('blip'); no('Lanza la caña frente al agua: el estanque o el río.'); }
   else if (tool === 'ordenadora' || tool === 'tijeras') { AUD.sfx('blip'); no(tool === 'ordenadora' ? 'Ponte frente a una vaca para ordeñarla.' : 'Ponte frente a una oveja para esquilarla.'); }
+  if (cost && G.st < 30) G.fat = Math.min(100, G.fat + cost * 1.5);
+  if (G.fat >= 100 && !collapsing) { collapsing = true; setTimeout(() => { collapsing = false; sleep('cansancio'); }, 500); }
   if (cost) { G.st = Math.max(0, G.st - cost); if (G.st <= 0 && !collapsing) { collapsing = true; setTimeout(() => { collapsing = false; sleep('cansancio'); }, 500); } else if (G.st < 20 && G.st + cost >= 20) toast('Estás muy cansado. Come algo o ve a descansar.'); }
   if (!inHouse() && PAL) drawGroundTile(x, y);
   checkQuest(); checkAch();
 }
 function prevTool() { if (paused || demo) return; let i = G.tool; do { i = (i - 1 + TOOLS.length) % TOOLS.length; } while (!G.own.includes(TOOLS[i].id)); G.tool = i; AUD.sfx('blip'); hud(); }
-function cycleTool() { if (paused || demo) return; let i = G.tool; do { i = (i + 1) % TOOLS.length; } while (!G.own.includes(TOOLS[i].id)); G.tool = i; AUD.sfx('blip'); hud(); }
+function cycleTool() { if (paused || demo) return; if (P.hold) { storeHeld(); return; } let i = G.tool; do { i = (i + 1) % TOOLS.length; } while (!G.own.includes(TOOLS[i].id)); G.tool = i; AUD.sfx('blip'); hud(); }
 
 /* ---------- actualización ---------- */
 function solidAt(px, py) { return SOLID[tile(Math.floor(px / T), Math.floor(py / T)).k]; }
@@ -578,16 +755,17 @@ function update(dt) {
     fishing.t += dt;
     if (fishing.state === 'wait' && fishing.t >= fishing.bite) { fishing.state = 'bite'; AUD.sfx('huevo'); emit('water', fishing.x * T + 8, fishing.y * T + 8, 5); }
     else if (fishing.state === 'bite' && fishing.t >= fishing.bite + .8) { fishing = null; AUD.sfx('error'); toast('¡Se escapó! Tira apenas veas el signo de exclamación.'); }
+  } else if (charge) { updateCharge(dt);
   } else if (swing) {
     swing.t += dt;
-    if (!swing.done && swing.t >= swing.dur * .5) { swing.done = true; useTool(swing.x, swing.y, swing.tool); }
+    if (!swing.done && swing.t >= swing.dur * .5) { swing.done = true; useTool(swing.x, swing.y, swing.tool, swing.lvl || 1); }
     if (swing.t >= swing.dur) swing = null;
   } else {
     let dx = 0, dy = 0;
     if (held.left) dx--; if (held.right) dx++; if (held.up) dy--; if (held.down) dy++;
     if (dx || dy) {
       P.dir = dx ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
-      const sp = 60 * dt, l = Math.hypot(dx, dy), mx = dx / l * sp, my = dy / l * sp, ox = P.x, oy = P.y;
+      const sp = 60 * dt * (P.ride ? 1.9 : 1) * (G.fat >= 50 ? .75 : 1), l = Math.hypot(dx, dy), mx = dx / l * sp, my = dy / l * sp, ox = P.x, oy = P.y;
       if (free(P.x + mx, P.y)) P.x += mx;
       if (free(P.x, P.y + my)) P.y += my;
       P.walk += dt * 8;
@@ -600,7 +778,7 @@ function update(dt) {
   }
   checkFestival();
   clock += dt;
-  while (clock >= 1) { clock -= 1; G.min += 5; if (G.min === 22 * 60) toast('Ya es tarde. Ve a dormir pronto.'); if (G.min >= 26 * 60) { sleep('tarde'); return; } }
+  while (clock >= 1) { clock -= 1; G.min += 5; if (G.min % 60 === 0 && G.min >= 20 * 60) G.fat = Math.min(100, G.fat + 3); if (G.min === 22 * 60) toast('Ya es tarde. Ve a dormir pronto.'); if (G.min >= 26 * 60) { sleep('tarde'); return; } }
 }
 function updateWorld(dt) {
   for (const h of G.hens) {
@@ -627,7 +805,7 @@ function updateWorld(dt) {
     a.tx -= sx; a.ty -= sy; if (sx) a.face = sx < 0 ? 'left' : 'right'; a.walk = (a.walk || 0) + (sx || sy ? dt * 4 : 0);
     const nx = a.x + sx, ny = a.y + sy; if (nx > 19.6 * T && nx < 24.5 * T && ny > 10.8 * T && ny < 18.4 * T && !(nx < 20.6 * T && ny < 11.6 * T)) { a.x = nx; a.y = ny; }
   }
-  updateFireworks(dt);
+  updateFireworks(dt); updatePets(dt);
   for (const p of parts) { p.life += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.g > 50 && p.y > p.floor) { p.y = p.floor; p.vy *= -.3; p.vx *= .5; } }
   parts = parts.filter(p => p.life < p.max);
   for (const f of floats) f.t += dt; floats = floats.filter(f => f.t < 1.4);
@@ -736,7 +914,7 @@ function buildWater() {
   for (let j = h - 1; j >= 0; j--) for (let i = w - 1; i >= 0; i--) { const k = j * w + i; if (!dist[k]) continue; let v = dist[k]; if (i < w - 1) v = Math.min(v, dist[k + 1] + 1); if (j < h - 1) v = Math.min(v, dist[k + w] + 1); if (i < w - 1 && j < h - 1) v = Math.min(v, dist[k + w + 1] + 1.4); if (j < h - 1 && i) v = Math.min(v, dist[k + w - 1] + 1.4); dist[k] = v; }
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * w + i; if (dist[k]) px.push(i, j, dist[k]); }
   const c = SPR.cnv(w, h), wctx = c.getContext('2d');
-  const pads = []; for (let i = 0; i < px.length; i += 3) if (px[i + 2] > 4 && h3(px[i] >> 3, px[i + 1] >> 3, 70) > .9 && pads.length < 5 && !pads.some(p => Math.abs(p.x - px[i]) < 12 && Math.abs(p.y - px[i + 1]) < 10)) pads.push({ x: px[i], y: px[i + 1], f: pads.length % 2 === 0 });
+  const pads = []; for (let i = 0; i < px.length; i += 3) if (px[i + 2] > 4 && !(G.map[Math.floor((y0 + px[i + 1]) / T)][Math.floor((x0 + px[i]) / T)] || {}).hot && h3(px[i] >> 3, px[i + 1] >> 3, 70) > .9 && pads.length < 5 && !pads.some(p => Math.abs(p.x - px[i]) < 12 && Math.abs(p.y - px[i + 1]) < 10)) pads.push({ x: px[i], y: px[i + 1], f: pads.length % 2 === 0 });
   water = { x0, y0, x1, y1, w, h, px, c, wctx, img: wctx.createImageData(w, h), pads, rip: [] };
 }
 function buildBlades() {
@@ -798,7 +976,7 @@ function drawPlayer(list) {
   const fr = P.walk ? Math.floor(P.walk) % 4 : 0, img = FARMER[P.dir][fr], x = P.x - 8, y = P.y - 15, now = performance.now();
   const dip = swing && swing.t > swing.dur * .5 ? 1 : 0;
   list.push({ y: P.y + 5, sh: [img, x, y + dip, P.y + 7], f: () => {
-    shadow(P.x, P.y + 6, 10);
+    shadow(P.x, P.y + 6, P.ride ? 20 : 10);
     let toolDraw = null;
     if (swing) {
       const p = swing.t / swing.dur, art = SPR.TOOLART[swing.tool], [dx, dy] = DIRS[P.dir], up = p < .5, ox = P.dir === 'left' ? -1 : 1;
@@ -811,7 +989,10 @@ function drawPlayer(list) {
       toolDraw = () => { ctx.save(); ctx.translate(Math.round(tx), Math.round(ty)); ctx.rotate(rot); if (P.dir === 'left') ctx.scale(-1, 1); ctx.drawImage(art, -Math.round(art.width / 2), -Math.round(art.height / 2)); ctx.restore(); };
       if (P.dir === 'up') toolDraw();
     }
-    dImg(img, x, y + dip);
+    if (P.ride) { const hs = SPR.horse[P.dir === 'left' ? 'left' : P.dir === 'right' ? 'right' : (G.horse.face || 'right')][P.walk ? Math.floor(P.walk) % 2 : 0]; if (P.dir === 'left' || P.dir === 'right') G.horse.face = P.dir; dImg(hs, P.x - 13, P.y - 17); }
+    dImg(img, x, y + dip - (P.ride ? 10 : 0));
+    if (P.hold) { const ic = itemCanvas(P.hold); dImg(ic, P.x - (ic.width >> 1), y - ic.height + 3 - (P.ride ? 10 : 0)); }
+    if (charge && charge.lvl > 1) { const r = 9 + charge.lvl * 2, a = (now / 90) % 6.283; ctx.fillStyle = ['', '', '#bfe6ff', '#ffe27a', '#ff9a4a'][charge.lvl]; for (let i = 0; i < 6; i++) { const aa = a + i * 1.047; ctx.fillRect(Math.round(P.x + Math.cos(aa) * r), Math.round(P.y - 6 + Math.sin(aa) * r * .5), 2, 2); } }
     // parpadeo
     if (P.dir !== 'up' && (now % 3700) < 130) { const bob = fr % 2, X = Math.round(x), Y = Math.round(y + dip) + 7 + bob; ctx.fillStyle = '#f5c79a'; if (P.dir === 'down') { ctx.fillRect(X + 5, Y, 1, 2); ctx.fillRect(X + 10, Y, 1, 2); } else ctx.fillRect(X + (P.dir === 'right' ? 11 : 4), Y, 1, 2); }
     if (toolDraw && P.dir !== 'up') toolDraw();
@@ -835,6 +1016,7 @@ function drawWater(now) {
       if (wv > .78) c = mixC(c, [196, 238, 255], .75); else if (wv < -.82) c = mixC(c, [18, 66, 136], .45);
       if (sunny && h3(wx, wy, Math.floor(t * 3)) > .9965) c = [255, 255, 255];
     }
+    if (G.map[Math.floor(wy / T)] && G.map[Math.floor(wy / T)][Math.floor(wx / T)] && G.map[Math.floor(wy / T)][Math.floor(wx / T)].hot) c = mixC(c, [150, 210, 205], .45);
     c = mixC(c, sky, .14);
     const q = (j * w + i) * 4; d[q] = c[0]; d[q + 1] = c[1]; d[q + 2] = c[2]; d[q + 3] = 255;
   }
@@ -898,6 +1080,10 @@ function render(dt) {
         case 'fence': { const v = (tile(x, y - 1).k === 'fence' || tile(x, y + 1).k === 'fence') && tile(x - 1, y).k !== 'fence' && tile(x + 1, y).k !== 'fence';
           if (v) list.push({ y: by - 2, sh: [SPR.fenceV, px + 3, py - 2, py + 15], f: () => dImg(SPR.fenceV, px + 3, py - 2) }); else list.push({ y: by - 3, sh: [SPR.fence, px - 1, py + 1, py + 13], f: () => dImg(SPR.fence, px - 1, py + 1) }); break; }
         case 'trough': { const img = SPR.trough[G.trough === dayId() ? 1 : 0]; list.push({ y: by - 3, sh: [img, px - 1, py + 4, py + 14], f: () => { shadow(px + 8, py + 14, 14); dImg(img, px - 1, py + 4); } }); break; }
+        case 'branch': list.push({ y: by - 4, f: () => dImg(SPR.branch, px, py + 5) }); break;
+        case 'stump': list.push({ y: by - 2, sh: [SPR.stump, px - 1, py + 2, py + 14], f: () => { shadow(px + 8, py + 14, 14); dImg(SPR.stump, px - 1, py + 2); } }); break;
+        case 'incub': { const img = SPR.incub[G.incub ? 1 : 0]; list.push({ y: by - 2, sh: [img, px, py + 1, py + 15], f: () => { shadow(px + 8, py + 15, 12); dImg(img, px, py + 1); } }); break; }
+        case 'water': if (tl.hot && Math.floor(now / 260 + x * 3) % 3 === 0) list.push({ y: by + 20, f: () => { ctx.globalAlpha = .7; dImg(SPR.steam, px + 4 + (x % 2) * 4, py - 6 - Math.floor(now / 200 % 6)); ctx.globalAlpha = 1; } }); break;
         case 'bench': list.push({ y: by - 3, sh: [SPR.bench, px - 2, py + 4, py + 14], f: () => dImg(SPR.bench, px - 2, py + 4) }); break;
         case 'lamp': list.push({ y: by - 2, sh: [SPR.lamp, px + 3, py - 12, py + 15], f: () => { shadow(px + 8, py + 14, 8); dImg(SPR.lamp, px + 3, py - 12); } }); break;
         case 'soil': if (tl.crop) {
@@ -915,6 +1101,11 @@ function render(dt) {
     list.push({ y: 3 * T - 6, sh: [shopB, 11 * T - 3, T - 12, 3 * T + 1], f: () => { dImg(shopB, 11 * T - 3, T - 12); if (G.min < 17 * 60 || demo) dImg(ROSA.down[(now % 4200) < 140 ? 0 : 0], 12 * T, T + (Math.floor(now / 700) % 2)); } });
     list.push({ y: 3 * T, f: () => dImg(shopF, 11 * T - 3, 2 * T + 1) });
     for (const b of BLDS) if (b.spr && b.x * T < cam.x + vw + 64 && (b.x + b.w) * T > cam.x - 64) { const img = SPR.building(b.spr, G.season), bx = b.x * T + Math.round((b.w * T - img.width) / 2), by2 = (b.y + b.h) * T - img.height + 2; list.push({ y: (b.y + b.h) * T, sh: [img, bx, by2, (b.y + b.h) * T - 1], f: () => dImg(img, bx, by2) }); }
+    { const si = SPR.siloS(G.season); list.push({ y: 10 * T, sh: [si, 24 * T - 3, 10 * T - si.height + 1, 10 * T - 1], f: () => dImg(si, 24 * T - 3, 10 * T - si.height + 1) }); }
+    for (const g of G.ground) { const ic = itemCanvas(g.id); list.push({ y: g.y * T + 12, f: () => { shadow(g.x * T + 8, g.y * T + 13, 8); dImg(ic, g.x * T + 8 - (ic.width >> 1), g.y * T + 12 - ic.height); } }); }
+    for (const c of G.chicks) { const img = SPR.chicks[c.face || 'right'][Math.floor(c.walk || 0) % 2]; list.push({ y: c.y + 3, f: () => { shadow(c.x, c.y + 3, 6); dImg(img, c.x - 4, c.y - 5); } }); }
+    if (G.dog && !demo) { const d = G.dog, img = d.walk ? SPR.dog[d.face || 'right'][Math.floor(d.walk) % 2] : (d.face === 'left' ? SPR.dog.sitL : SPR.dog.sit); list.push({ y: d.y + 4, sh: [img, d.x - 7, d.y - img.height + 5, d.y + 5], f: () => { shadow(d.x, d.y + 5, 10); dImg(img, d.x - 7, d.y - img.height + 5); } }); }
+    if (G.horse && !P.ride && !demo) { const h = G.horse, img = SPR.horse[h.face || 'right'][0]; list.push({ y: h.y + 5, sh: [img, h.x - 13, h.y - 17, h.y + 6], f: () => { shadow(h.x, h.y + 6, 20); dImg(img, h.x - 13, h.y - 17); } }); }
     if (cam.x + vw > 40 * T && cam.x < 48 * T) list.push({ y: 10 * T, sh: [SPR.statue, 44 * T - 8, 9 * T - 14, 10 * T], f: () => dImg(SPR.statue, 44 * T - 8, 9 * T - 14) });
     if (npcVisible()) for (const n of npcs) { if (n.x < cam.x - 20 || n.x > cam.x + vw + 20) continue; const img = SPR.npcs[n.d.id][n.dir][n.walk ? Math.floor(n.walk) % 4 : 0]; list.push({ y: n.y + 5, sh: [img, n.x - 8, n.y - 15, n.y + 7], f: () => { shadow(n.x, n.y + 6, 10); dImg(img, n.x - 8, n.y - 15); } }); }
     for (const a of G.animals) { const set = SPR.animals[a.type === 'oveja' && a.wool < 2 ? 'ovejaP' : a.type][a.face || 'right'], img = set[Math.floor(a.walk || 0) % 2]; list.push({ y: a.y + 5, sh: [img, a.x - (img.width >> 1), a.y - img.height + 6, a.y + 6], f: () => { shadow(a.x, a.y + 6, img.width - 4); dImg(img, a.x - (img.width >> 1), a.y - img.height + 6); if ((a.type === 'vaca' && a.milk) || (a.type === 'oveja' && a.wool >= 4)) { if (Math.floor(now / 500) % 2) { ctx.fillStyle = '#fff6a8'; ctx.fillRect(Math.round(a.x) + 4, Math.round(a.y) - img.height + 2, 1, 3); ctx.fillRect(Math.round(a.x) + 3, Math.round(a.y) - img.height + 3, 3, 1); } } } }); }
@@ -1038,7 +1229,7 @@ function hud() {
   if (!G) return;
   $('date').textContent = `${SEASONS[G.season]} ${G.day} · ${WEEK[(G.day - 1) % 7]}`;
   $('clock').textContent = fmtTime(G.min); $('money').textContent = G.money.toLocaleString('es-CO') + ' G';
-  const bar = $('stbar'); bar.style.width = (G.st / maxSt() * 100) + '%'; bar.classList.toggle('low', G.st < 25); checkAch();
+  const bar = $('stbar'); bar.style.width = (G.st / maxSt() * 100) + '%'; bar.classList.toggle('low', G.st < 25); $('fatbar').style.width = (G.fat || 0) + '%'; const lab = $('stline').querySelector('span'); lab.textContent = G.fat >= 50 ? 'Cansado' : 'Energía'; lab.classList.toggle('tired', G.fat >= 50); checkAch();
   if (lastW !== G.weather) { lastW = G.weather; $('wicon').src = ICON[G.weather]; }
   if (lastS !== G.season) { lastS = G.season; $('sicon').src = ICON['s' + G.season]; }
   const t = TOOLS[G.tool]; $('ticon').src = ICON[t.id === 'semillas' && G.seeds[G.sel] ? G.sel : t.id]; $('tname').textContent = t.n;
@@ -1099,7 +1290,7 @@ function pollPad(dt) {
     if (hit('b') && $('dlg').classList.contains('on')) { const b = $('dlgp').querySelector('.btns .b'); b && b.click(); }
   } else if (!paused && !demo) {
     held = { up: now.up, down: now.down, left: now.left, right: now.right };
-    if (hit('a')) act(); if (hit('x') || hit('rb')) cycleTool(); if (hit('lb')) prevTool(); if (hit('y') || hit('start')) bag();
+    if (hit('a')) act(); if (!now.a && padPrev.a) releaseCharge(); if (hit('x') || hit('rb') || hit('b')) cycleTool(); if (hit('lb')) prevTool(); if (hit('y') || hit('start')) bag();
   }
   padPrev = now;
 }
@@ -1113,8 +1304,8 @@ document.querySelectorAll('.d').forEach(b => {
   b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
 });
 $('dpad').addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons) return; const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest('.d'); if (b && !held[b.dataset.d]) { held = {}; held[b.dataset.d] = 1; clearPad(); b.classList.add('on'); } });
-function press(id, f) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); AUD.init(); b.classList.add('on'); f(); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, () => b.classList.remove('on'))); }
-press('bA', act);
+function press(id, f, up) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); AUD.init(); b.classList.add('on'); f(); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, () => { b.classList.remove('on'); up && up(); })); }
+press('bA', act, releaseCharge);
 $('quest').addEventListener('pointerdown', e => { e.preventDefault(); qShow = qShow > 0 ? 0 : 6; questCard(); }); press('bB', cycleTool);
 $('bag').onclick = () => { AUD.init(); if (!paused && !demo) bag(); };
 const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
@@ -1128,7 +1319,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyF') fullscreen();
   else if (e.code === 'KeyC' || e.code === 'Escape') { if ($('dlg').classList.contains('on')) { const b = $('dlgp').querySelector('.btns .b'); b && b.click(); } else if (!paused && !demo) bag(); }
 });
-addEventListener('keyup', e => { if (KEYS[e.code]) held[KEYS[e.code]] = 0; });
+addEventListener('keyup', e => { if (KEYS[e.code]) held[KEYS[e.code]] = 0; if (e.code === 'KeyZ' || e.code === 'Space' || e.code === 'Enter') releaseCharge(); });
 addEventListener('blur', () => { held = {}; clearPad(); });
 new ResizeObserver(resize).observe(cv);
 
@@ -1142,7 +1333,7 @@ function title() {
   if (saved) $('tC').onclick = () => { AUD.init(); AUD.sfx('menu'); fade('', () => { start(); load(); close(); toast(`${SEASONS[G.season]} ${G.day}. ¡Bienvenido de vuelta!`); }); };
   $('tN').onclick = () => {
     AUD.init(); AUD.sfx('menu');
-    const go = () => fade('', () => { start(); newGame(false); save(); setTimeout(() => say('Doña Rosa', '¡Bienvenido al valle! Tu abuelo te dejó esta granja. Limpia el campo, siembra estos nabos y ven a verme a la tienda cuando quieras.', [{ t: '¡Gracias!' }], ICON.rosa), 500); });
+    const go = () => fade('', () => { start(); newGame(false); save(); setTimeout(() => say('Doña Rosa', '¡Bienvenido al valle! Tu abuelo te dejó esta granja. Limpia el campo, siembra estos nabos y ven a verme a la tienda cuando quieras.', [{ t: '¡Gracias!', f: () => nameDog() }], ICON.rosa), 500); });
     if (saved) { t.classList.remove('on'); dialog('<h2>¿Empezar de nuevo?</h2><p>Se borrará tu partida guardada.</p>', [{ t: 'Sí, empezar', f: go }, { t: 'Volver', f: title }]); } else go();
   };
   $('tH').onclick = () => { AUD.init(); t.classList.remove('on'); help(true); };

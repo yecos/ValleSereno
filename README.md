@@ -29,3 +29,14 @@ npm run build     # compila a dist/
 4. Steamworks: App ID, logros (los ids de `achievements.json`), guardado en la nube, página de tienda.
 
 Controles: pantalla táctil, teclado (flechas/WASD, Z usar, X/Q/E herramienta, C bolsa, F pantalla completa) o mando.
+
+## Hoja de ruta (referencia: los clásicos de granja de 32 bits)
+
+- [x] Granja, cultivos por estación, clima, día y noche
+- [x] Pueblo con 5 vecinos, amistad y regalos; herrería, ganadería, ayuntamiento
+- [x] Vacas, ovejas, gallinas; pesca; minerales y mejoras de herramientas; 4 festivales; logros; final de 3 años
+- [x] **Fase 1:** cargar y lanzar objetos, hoz y silo, hacha y madera, herramientas cargadas (nivel oro), perro, caballo con alforjas, cepillo, enfermedad y medicina, incubadora y pollitos, cansancio, aguas termales, bayas de poder
+- [ ] **Fase 2:** pueblo de 15–20 vecinos con horarios por día y clima; supermercado, clínica, taberna, iglesia, biblioteca, carpintería; colina para recolectar; playa; mina con pisos
+- [ ] **Fase 3:** cinco candidatas, color de corazón, escenas de corazón, pluma azul, boda, hijo, rivales, cumpleaños
+- [ ] **Fase 4:** ~15 festivales, cocina con recetas, duendes ayudantes, canales de TV, herramientas malditas y benditas, tifones
+- [ ] **Steam:** dividir `core.ts` en sistemas, i18n (inglés), arte final en hojas de sprites, Electron + Steamworks

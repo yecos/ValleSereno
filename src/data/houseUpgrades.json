@@ -1,13 +1,15 @@
 [
   null,
   {
-    "g": 6000,
+    "g": 5000,
     "t": "Ampliación de la casa",
-    "d": "Cuarto nuevo y mejor descanso: energía máxima 130."
+    "d": "Cuarto nuevo y mejor descanso: energía máxima 130.",
+    "wood": 100
   },
   {
-    "g": 15000,
+    "g": 12000,
     "t": "Casa de campo completa",
-    "d": "Cocina y chimenea: energía máxima 160."
+    "d": "Cocina y chimenea: energía máxima 160.",
+    "wood": 300
   }
 ]
