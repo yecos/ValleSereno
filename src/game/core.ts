@@ -10,6 +10,7 @@ import { D } from '../data';
 import { character, portrait } from '../art/chars';
 import { interior, farmhouse, stall } from '../art/interiors';
 import { logo, dayDial } from '../art/ui';
+import { makeRomance, FAMILY } from './romance';
 import { PLATFORM } from '../platform/platform';
 // Valle Sereno — lógica, escenas y presentación
 {
@@ -141,6 +142,7 @@ function icons() {
   for (const k in SPR.npcs) ICON['npc_' + k] = LOOKS[k] ? SPR.url(portrait(LOOKS[k]), 3) : SPR.url(SPR.npcs[k].down[0], 4);
   for (const k in SPR.ICON4) ICON[k] = SPR.url(SPR.ICON4[k], 3);
   for (const k in SPR.ICON5) ICON[k] = SPR.url(SPR.ICON5[k], 3);
+  for (const k in FAMILY.icons) ICON[k] = SPR.url(FAMILY.icons[k], 3);
   ICON.lecheB = ICON.lecheO = ICON.leche; ICON.lanaF = ICON.lana; ICON.casa = SPR.url(SPR.house(0), 1);
 }
 const ROSA_LINES = D.dialogue.rosa;
@@ -175,7 +177,7 @@ function bag() {
   const items = Object.entries(G.bag).filter(([, n]) => n > 0).map(([id, n]) => `<button class="slot" data-eat="${id}"><img src="${iconOf(id)}" alt=""><b>${itemName(id)}</b><i>×${n}</i></button>`).join('');
   const misc = [['madera', 'Madera', G.wood], ['feed', 'Alimento', G.feed], ['forraje', 'Forraje (silo)', G.fodder], ['cobre', 'Cobre', G.ores.cobre], ['plata', 'Plata', G.ores.plata], ['oro', 'Oro', G.ores.oro]].filter(m => m[2]).map(([k, n, v]) => `<div class="slot"><img src="${ICON[k]}" alt=""><b>${n}</b><i>×${v}</i></div>`).join('');
   dialog(`<h2>Bolsa</h2><h3>Herramientas</h3><div class="grid">${tools}</div><h3>Semillas</h3><div class="grid">${seeds}</div><h3>Mochila ${bagCount()}/${bagCap()} <small>(toca un objeto para comerlo o sacarlo)</small></h3><div class="grid">${items || '<p>Vacía. Cosecha con la Mano y deja todo en la caja roja.</p>'}</div>${misc ? `<h3>Materiales</h3><div class="grid">${misc}</div>` : ''}
-    <p class="foot">Envíos de hoy: ${G.shipN} (${G.ship} G) · Ganado en total: ${G.total.toLocaleString('es-CO')} G · Animales: ${G.animals.length}</p>`, [{ t: 'Cerrar' }, { t: 'Logros', f: achievements }, { t: 'Opciones', f: options }, { t: 'Ayuda', f: help }]);
+    <p class="foot">Envíos de hoy: ${G.shipN} (${G.ship} G) · Ganado en total: ${G.total.toLocaleString('es-CO')} G · Animales: ${G.animals.length}</p>`, [{ t: 'Cerrar' }, { t: 'Vecinos', f: relations }, { t: 'Logros', f: achievements }, { t: 'Opciones', f: options }, { t: 'Ayuda', f: help }]);
   $('dlgp').querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { G.tool = +b.dataset.tool; AUD.sfx('blip'); bag(); });
   $('dlgp').querySelectorAll('[data-seed]').forEach(b => b.onclick = () => { G.sel = b.dataset.seed; G.tool = 3; AUD.sfx('blip'); bag(); });
   $('dlgp').querySelectorAll('[data-eat]').forEach(b => b.onclick = () => {
@@ -184,6 +186,11 @@ function bag() {
     if (!e) return dialog(`<h2>${itemName(id)}</h2><p>No se come. Puedes sacarlo para enviarlo, regalarlo o usarlo.</p>`, [take, { t: 'Volver', f: bag }]);
     dialog(`<h2>${itemName(id)}</h2><p>Comerlo recupera ${e} de energía${id === 'bebida' ? ' y quita cansancio' : ''}. Tienes ${Math.round(G.st)} de ${maxSt()}.</p>`, [{ t: 'Comer', f: () => { G.bag[id]--; G.st = Math.min(maxSt(), G.st + e); G.fat = Math.max(0, G.fat - (id === 'bebida' ? 30 : Math.round(e / 3))); AUD.sfx('huevo'); float(P.x, P.y - 22, `+${e} energía`, '#a8ff8a'); } }, take, { t: 'Volver', f: bag }]);
   });
+}
+function relations() {
+  const SE = ['Prim.', 'Ver.', 'Oto.', 'Inv.'], bd = D.romance.bdays, cands = NPCS.filter(n => R.isCand(n.id)), rest = NPCS.filter(n => !R.isCand(n.id));
+  const card = n => `<div class="rel"><img class="por" src="${ICON['npc_' + n.id]}" alt=""><div><b>${n.n}</b>${R.hearts(n.id) || heartRow(n.id)}<small>🎂 ${bd[n.id] ? bd[n.id][1] + ' ' + SE[bd[n.id][0]] : '—'}${R.isBday(n.id) ? ' · ¡hoy!' : ''}</small></div></div>`;
+  dialog(`<h2>Vecinos</h2><h3>Corazones de color</h3><p class="foot">Gánate a una de ellas con charlas, regalos y sus 4 eventos. Con corazón rojo y la casa ampliada, busca la pluma azul en el supermercado.</p><div class="rels">${cands.map(card).join('')}</div><h3>Amigos</h3><div class="rels">${rest.map(card).join('')}</div>`, [{ t: 'Volver', f: bag }]);
 }
 function options(fromTitle) {
   dialog(`<h2>Opciones</h2><label class="sl">Música<input type="range" id="vm" min="0" max="1" step=".05" value="${AUD.vol.m}"></label><label class="sl">Efectos y ambiente<input type="range" id="vs" min="0" max="1" step=".05" value="${AUD.vol.s}"></label>`,
@@ -195,7 +202,7 @@ function options(fromTitle) {
 function help(fromTitle) {
   dialog(`<h2>Cómo jugar</h2>
   <p><b>Usar</b> aplica la herramienta en la casilla marcada frente a ti, o habla con quien tengas enfrente. <b>Herr.</b> cambia de herramienta.</p>
-  <ol><li>Limpia el campo: maleza con la <b>Mano</b>, rocas con el <b>Martillo</b>. Ara con la <b>Azada</b>, siembra y riega cada día.</li><li>Cosecha y deja todo en la caja roja. Te pagan al día siguiente.</li><li>Sal por el camino del este hacia el <b>pueblo</b>: herrería, ganadería, ayuntamiento, la plaza y el río.</li><li>En el <b>potrero</b> (a la derecha del campo) viven tus vacas y ovejas. Pon forraje en el comedero cada día.</li><li>Habla con los vecinos y hazles regalos para ganar corazones.</li><li>Rompe rocas para encontrar mineral y mejora tus herramientas con Marta. Con herramientas mejoradas, <b>mantén presionado Usar</b> para trabajar un área más grande.</li><li>Lo que cosechas queda <b>en tus manos</b>: llévalo a la caja, regálalo, suéltalo o guárdalo en la mochila con Herr.</li><li>Corta ramas y tocones con el <b>hacha</b> para juntar madera, y pasto con la <b>hoz</b> para llenar el silo.</li><li>Si trabajas cansado, sube el cansancio. Báñate en las aguas termales del pueblo.</li><li>Al norte de la plaza está la <b>colina</b> (recolección y mina) y al sur, cruzando el puente, la <b>playa</b>. Al este hay un barrio con supermercado, clínica, taberna, iglesia, biblioteca y carpintería. Cada vecino sigue su propio horario.</li></ol>
+  <ol><li>Limpia el campo: maleza con la <b>Mano</b>, rocas con el <b>Martillo</b>. Ara con la <b>Azada</b>, siembra y riega cada día.</li><li>Cosecha y deja todo en la caja roja. Te pagan al día siguiente.</li><li>Sal por el camino del este hacia el <b>pueblo</b>: herrería, ganadería, ayuntamiento, la plaza y el río.</li><li>En el <b>potrero</b> (a la derecha del campo) viven tus vacas y ovejas. Pon forraje en el comedero cada día.</li><li>Habla con los vecinos y hazles regalos para ganar corazones.</li><li>Rompe rocas para encontrar mineral y mejora tus herramientas con Marta. Con herramientas mejoradas, <b>mantén presionado Usar</b> para trabajar un área más grande.</li><li>Lo que cosechas queda <b>en tus manos</b>: llévalo a la caja, regálalo, suéltalo o guárdalo en la mochila con Herr.</li><li>Corta ramas y tocones con el <b>hacha</b> para juntar madera, y pasto con la <b>hoz</b> para llenar el silo.</li><li>Si trabajas cansado, sube el cansancio. Báñate en las aguas termales del pueblo.</li><li>Al norte de la plaza está la <b>colina</b> (recolección y mina) y al sur, cruzando el puente, la <b>playa</b>. Al este hay un barrio con supermercado, clínica, taberna, iglesia, biblioteca y carpintería. Cada vecino sigue su propio horario.</li><li>Lucía, Elena, Valentina, Clara y Marta tienen <b>corazón de color</b>. Al subirlo vivirás sus eventos. Con corazón rojo, sus 4 eventos y la casa ampliada, compra la <b>pluma azul</b> en el supermercado y dásela para pedirle matrimonio. Revisa todo en Bolsa → Vecinos.</li></ol>
   <p>Duerme antes de medianoche. Al final del tercer año, tu abuelo evaluará tu granja.</p>
   <p class="foot">Teclado: flechas o WASD mover, Z o Espacio usar, X/Q/E herramienta, C bolsa, F pantalla completa.<br>Mando: stick o cruceta mover, A usar, X o gatillos herramienta, Y o Start bolsa, B volver.</p>`, [{ t: 'Entendido', f: fromTitle === true ? title : null }]);
 }
@@ -248,6 +255,7 @@ function newDay(why) {
   if (G.animals.some(a => a.sick)) lines.push('Algún animal está enfermo. Dale medicina (la vende Julián) y aliméntalo cada día.');
   if (G.animals.length && !fedToday) lines.push('Tus animales no comieron ayer y están tristes. Pon forraje en el comedero.');
   const f = festToday(); if (f) lines.push(`¡Hoy es el <b>${f.n}</b>! En la plaza del pueblo de ${f.h[0]}:00 a ${f.h[1]}:00.`);
+  R.day(lines); save();
   return { lines, paid, ending };
 }
 function sleep(why) {
@@ -262,7 +270,7 @@ function sleep(why) {
   }, 1300);
 }
 function sleepMorning(r) {
-      dialog(`<div class="morning"><img src="${ICON['s' + G.season]}" alt=""><div><h2>${SEASONS[G.season]} ${G.day}</h2><span>${WEEK[(G.day - 1) % 7]} · Año ${G.year} · Partida guardada</span></div><img src="${ICON[G.weather]}" alt=""></div>` + r.lines.map(l => `<p>${l}</p>`).join(''), [{ t: '¡A trabajar!', f: checkQuest }]);
+      dialog(`<div class="morning"><img src="${ICON['s' + G.season]}" alt=""><div><h2>${SEASONS[G.season]} ${G.day}</h2><span>${WEEK[(G.day - 1) % 7]} · Año ${G.year} · Partida guardada</span></div><img src="${ICON[G.weather]}" alt=""></div>` + r.lines.map(l => `<p>${l}</p>`).join(''), [{ t: '¡A trabajar!', f: () => { checkQuest(); R.morning(); } }]);
       if (r.paid) AUD.sfx('moneda');
 }
 function enterHouse() { if (P.ride) return toast('Bájate del caballo para entrar.'); AUD.sfx('puerta'); fade('', () => { G.scene = 'house'; P.x = 4 * T + 8; P.y = 6 * T + 8; P.dir = 'up'; paused = false; }); }
@@ -314,34 +322,36 @@ function respawnQuarry() { for (let y = 11; y <= 13; y++) for (let x = 27; x <= 
 
 /* ---------- vecinos ---------- */
 const NPCS = D.npcs;
-let npcs = [];
+let npcs = [], R: any = null;
 function hearts(id) { return Math.floor((G.fr[id] || 0) / 10); }
 function heartRow(id) { const h = hearts(id); return `<span class="hearts">${'♥'.repeat(h)}<span>${'♥'.repeat(10 - h)}</span></span>`; }
 function addFr(id, n) { G.fr[id] = Math.max(0, Math.min(100, (G.fr[id] || 0) + n)); }
 function talk(n) {
   const d = n.d, today = dayId(), first = G.talk[d.id] !== today;
   if (first) { G.talk[d.id] = today; addFr(d.id, 2); }
+  if (R.talk(n)) return;
   const tier = hearts(d.id) >= 7 ? 2 : hearts(d.id) >= 3 ? 1 : 0, lines = d.l[tier];
-  let text = lines[(today + d.id.length) % lines.length];
+  let text = lines[(today + d.id.length) % lines.length], berry = null;
   if (d.id === 'tomas' && !G.own.includes('cana')) { G.own.push('cana'); text = 'Oye, ¿no tienes caña? Toma la mía vieja, yo tengo otra. Úsala en el estanque o en el río y tira cuando la boya se hunda.'; setTimeout(() => toast('¡Recibiste la Caña de pescar!'), 400); AUD.sfx('mision'); }
   if (d.id === 'julian' && !G.horse && dayId() >= 3) { G.horse = { name: 'Trueno', aff: 0, x: 9 * T + 8, y: 5 * T + 10, brushed: false }; text = 'Tengo un regalo para ti: un caballo joven que se llama Trueno. Ya lo llevé a tu granja. Móntalo con Usar y cepíllalo para que te quiera.'; AUD.sfx('mision'); }
-  if (d.id === 'lucia' && hearts('lucia') >= 5 && !G.berry.lucia) { text = 'Encontré esto entre mis flores y pensé en ti. Dicen que da fuerzas.'; setTimeout(() => powerBerry('lucia', 'Lucía te regaló una baya de poder.'), 900); }
-  if (d.id === 'tomas' && hearts('tomas') >= 7 && !G.berry.tomas) { text = 'Te llevé a mi lugar secreto del río… y mira lo que encontramos.'; setTimeout(() => powerBerry('tomas', 'Tomás compartió contigo una baya de poder.'), 900); }
+  if (d.id === 'lucia' && hearts('lucia') >= 5 && !G.berry.lucia) { text = 'Encontré esto entre mis flores y pensé en ti. Dicen que da fuerzas.'; berry = () => powerBerry('lucia', 'Lucía te regaló una baya de poder.'); }
+  if (d.id === 'tomas' && hearts('tomas') >= 7 && !G.berry.tomas) { text = 'Te llevé a mi lugar secreto del río… y mira lo que encontramos.'; berry = () => powerBerry('tomas', 'Tomás compartió contigo una baya de poder.'); }
+  if (!berry) text = R.line(d.id, text); if (R.isBday(d.id)) text = '¡Hoy es mi cumpleaños! ' + text;
   const f = festToday(); if (f && !first) text = `¡Hoy es el ${f.n}! Ven a la plaza.`;
   AUD.sfx('blip');
-  dialog(`<div class="say"><img class="por" src="${ICON['npc_' + d.id]}" alt=""><div><div class="tag">${d.n}</div>${heartRow(d.id)}<p class="tw"></p></div></div>`,
-    [{ t: 'Adiós' }, { t: G.gift[d.id] === today ? 'Ya le regalaste hoy' : 'Regalar', f: () => G.gift[d.id] === today ? null : giftPick(n) }]);
+  dialog(`<div class="say"><img class="por" src="${ICON['npc_' + d.id]}" alt=""><div><div class="tag">${d.n}</div>${R.hearts(d.id) || heartRow(d.id)}<p class="tw"></p></div></div>`,
+    berry ? [{ t: '¡Gracias!', f: berry }] : [{ t: 'Adiós' }, { t: G.gift[d.id] === today ? 'Ya le regalaste hoy' : 'Regalar', f: () => G.gift[d.id] === today ? null : giftPick(n) }, ...R.buttons(n)]);
   typeInto($('dlgp').querySelector('.tw'), text);
 }
 function giftPick(n) {
   const d = n.d, all = { ...G.bag }; for (const k in G.ores) if (G.ores[k]) all[k] = G.ores[k];
-  const items = Object.entries(all).filter(([, v]) => v > 0);
+  const items = Object.entries(all).filter(([k, v]) => v > 0 && k !== 'pluma');
   dialog(`<h2>Regalar a ${d.n}</h2><div class="grid">${items.map(([id, v]) => `<button class="slot" data-g="${id}"><img src="${iconOf(id)}" alt=""><b>${itemName(id)}</b><i>×${v}</i></button>`).join('') || '<p>No tienes nada para regalar.</p>'}</div>`, [{ t: 'Cancelar' }]);
   $('dlgp').querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
     const id = b.dataset.g; if (G.ores[id]) G.ores[id]--; else G.bag[id]--;
     G.gift[d.id] = dayId(); const like = d.likes.includes(id), hate = d.hates.includes(id);
-    addFr(d.id, like ? 8 : hate ? -3 : 3); AUD.sfx(like ? 'mision' : hate ? 'error' : 'cosecha');
-    say(d.n, like ? '¡Me encanta! Gracias de corazón.' : hate ? 'Eh… gracias, supongo.' : 'Gracias, qué detalle tan bonito.', [{ t: 'De nada' }], ICON['npc_' + d.id]);
+    const gd = R.giftDelta(d.id, like, hate); addFr(d.id, gd.delta); AUD.sfx(like || gd.bday ? 'mision' : hate ? 'error' : 'cosecha');
+    say(d.n, (gd.bday && !hate ? '¡Te acordaste de mi cumpleaños! ' : '') + (like ? '¡Me encanta! Gracias de corazón.' : hate ? 'Eh… gracias, supongo.' : 'Gracias, qué detalle tan bonito.'), [{ t: 'De nada' }], ICON['npc_' + d.id]);
     if (like) float(n.x, n.y - 22, '♥ ♥', '#ff8aa0');
   });
 }
@@ -494,6 +504,8 @@ primera: () => (G.stats.harvested || 0) >= 1,
   oro: () => (G.stats.oro || 0) >= 1,
   forja: () => G.lvl.azada >= 3 && G.lvl.regadera >= 3 && G.lvl.martillo >= 3,
   amigo: () => NPCS.some(n => (G.fr[n.id] || 0) >= 100),
+  boda: () => !!(G.rom && G.rom.spouse),
+  familia: () => !!(G.rom && G.rom.child),
   todos: () => NPCS.every(n => (G.fr[n.id] || 0) >= 50),
   fiesta: () => (G.stats.fests || 0) >= 4,
   hogar: () => (G.house || 0) >= 2};
@@ -508,12 +520,12 @@ function achievements() {
 }
 function evaluation() {
   const ach = ACH.filter(a => G.ach[a[0]]).length, fr = NPCS.reduce((s, n) => s + hearts(n.id), 0);
-  const score = Math.min(40, Math.floor(G.total / 5000)) + ach * 3 + G.animals.length * 2 + G.hens.length + Math.floor(fr / 2) + (G.house || 0) * 3;
+  const score = Math.min(40, Math.floor(G.total / 5000)) + ach * 3 + G.animals.length * 2 + G.hens.length + Math.floor(fr / 2) + (G.house || 0) * 3 + (G.rom && G.rom.spouse ? 8 : 0) + (G.rom && G.rom.child ? 6 : 0);
   const rank = score >= 85 ? 'Leyenda del valle' : score >= 55 ? 'Gran granjero' : score >= 30 ? 'Buen granjero' : 'Aprendiz con corazón';
   G.ended = true;
   return `<h2>Carta del abuelo</h2><p>Querido nieto: han pasado tres años desde que te dejé la granja. Los vecinos me escriben y me cuentan todo.</p>
     <ul class="cal"><li>Ganancias totales: <b>${G.total.toLocaleString('es-CO')} G</b></li><li>Logros: <b>${ach} de ${ACH.length}</b></li><li>Animales: <b>${G.animals.length + G.hens.length}</b></li><li>Corazones con los vecinos: <b>${fr}</b></li></ul>
-    <p>Para mí eres: <b class="rank">${rank}</b></p><p>Gracias por cuidar esta tierra. Ahora es tuya para siempre. Sigue sembrando.</p>`;
+    ${R.evalLine() ? `<p>${R.evalLine()}</p>` : ''}<p>Para mí eres: <b class="rank">${rank}</b></p><p>Gracias por cuidar esta tierra. Ahora es tuya para siempre. Sigue sembrando.</p>`;
 }
 
 /* ---------- fase 1: cargar objetos, hoz, hacha, herramientas cargadas, perro, caballo, cuidado animal, cansancio ---------- */
@@ -768,6 +780,7 @@ function buildDistrict(map, r) {
 function npcSpot(d) {
   const h = G.min / 60, rain = G.weather !== 'sol', f = festToday();
   if (f && h >= f.h[0] && h < f.h[1]) { const i = NPCS.indexOf(d), slots = [[39, 6], [41, 6], [47, 6], [48, 7], [39, 9], [40, 11], [47, 9], [48, 11], [43, 11], [44, 6], [46, 11], [39, 12], [42, 12], [45, 12], [48, 12], [41, 9]]; const s = slots[i % slots.length]; return { s: 'farm', at: s, crowd: true }; }
+  const rs = R.spot(d); if (rs !== undefined) return rs;
   for (const e of d.sched || []) {
     if (e.d && !e.d.includes(wd())) continue;
     if (e.w && e.w !== G.weather) continue;
@@ -786,7 +799,7 @@ function updateNpcs(dt) {
       const sp = npcSpot(n.d);
       if (!sp) { n.vis = false; continue; }
       const ax = sp.at[0] * T + 8, ay = sp.at[1] * T + 8, moved = n.ax !== ax || n.ay !== ay || n.scene !== sp.s;
-      n.scene = sp.s; n.ax = ax; n.ay = ay; n.crowd = !!sp.crowd; n.r = n.crowd ? 1 : n.d.r || 2;
+      n.scene = sp.s; n.ax = ax; n.ay = ay; n.crowd = !!sp.crowd; n.r = sp.r || (n.crowd ? 1 : n.d.r || 2);
       if (moved || !n.vis) { n.x = ax; n.y = ay; n.gx = ax; n.gy = ay; }
       n.vis = true;
     }
@@ -814,7 +827,7 @@ function buyItem(id, price, toBag = true) { G.money -= price; if (toBag) G.bag[i
 function supermercado() {
   const seeds = Object.entries(CROPS).filter(([, c]) => c.shop === 'super' && inSeason(c, G.season)).map(([id, c]) => row(ICON[id], `Semillas de ${c.n.toLowerCase()}`, `${c.seed} G`, `${c.days} días${c.regrow ? ' · rebrota cada ' + c.regrow : ''} · vende a ${c.sell} G`, 's_' + id, G.money >= c.seed)).join('');
   const food = [['pan', 60], ['jugo', 40]].map(([id, p]) => row(ICON[id], ITEMS[id].n, `${p} G`, `+${ITEMS[id].eat} de energía al comerlo.`, 'f_' + id + '_' + p, G.money >= p)).join('');
-  dialog(head('gloria', SHOPS.super.n, 'Pan fresco y semillas especiales de temporada.') + (seeds ? `<h3>Semillas especiales</h3>${seeds}` : '<p>Esta estación no tengo semillas especiales.</p>') + `<h3>Comida</h3>${food}`, [{ t: 'Salir' }]);
+  dialog(head('gloria', SHOPS.super.n, 'Pan fresco y semillas especiales de temporada.') + (seeds ? `<h3>Semillas especiales</h3>${seeds}` : '<p>Esta estación no tengo semillas especiales.</p>') + `<h3>Comida</h3>${food}` + R.shopRow(row), [{ t: 'Salir' }]);
   bindShop(k => { const [a, id, p] = k.split('_'); if (a === 's') { G.money -= CROPS[id].seed; G.seeds[id] = (G.seeds[id] || 0) + 1; G.sel = id; } else buyItem(id, +p); }, supermercado);
 }
 function clinica() {
@@ -830,7 +843,7 @@ function taberna() {
 }
 function iglesia() {
   const prayed = G.prayed === dayId();
-  dialog(head('ramiro', 'Iglesia de Valle Sereno', prayed ? 'Ya rezaste hoy. Ve en paz, hijo.' : 'La puerta siempre está abierta. ¿Quieres rezar un momento?'), prayed ? [{ t: 'Salir' }] : [{ t: 'Rezar', f: () => { G.prayed = dayId(); G.st = Math.min(maxSt(), G.st + 10); G.fat = Math.max(0, G.fat - 10); AUD.sfx('dormir'); float(P.x, P.y - 22, 'Te sientes en paz', '#fff4d8'); } }, { t: 'Salir' }]);
+  dialog(head('ramiro', 'Iglesia de Valle Sereno', R.churchLine() || (prayed ? 'Ya rezaste hoy. Ve en paz, hijo.' : 'La puerta siempre está abierta. ¿Quieres rezar un momento?')), prayed ? [{ t: 'Salir' }] : [{ t: 'Rezar', f: () => { G.prayed = dayId(); G.st = Math.min(maxSt(), G.st + 10); G.fat = Math.max(0, G.fat - 10); AUD.sfx('dormir'); float(P.x, P.y - 22, 'Te sientes en paz', '#fff4d8'); } }, { t: 'Salir' }]);
 }
 function biblioteca() {
   G.books = G.books || {};
@@ -883,9 +896,11 @@ function act() {
     return;
   }
   if (inHouse()) {
+    const hn = npcAt(x * T + 8, y * T + 8); if (hn) { hn.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[P.dir]; return talk(hn); }
+    if (R.houseAct(x, y)) return;
     if (t.k === 'B') return dialog(`<h2>Tu cama</h2><p>Son las ${fmtTime(G.min)}. ¿Dormir hasta mañana? La partida se guarda.</p>`, [{ t: 'Dormir', f: () => sleep('cama') }, { t: 'Todavía no' }]);
     if (t.k === 'T') { AUD.sfx('blip'); const nf = nextFest(); return say('Televisión', `Pronóstico para mañana: ${WNAME[G.tomorrow]}. ${G.tomorrow === 'lluvia' ? 'No hará falta regar.' : G.tomorrow === 'nieve' ? 'Abríguese bien.' : 'Un buen día para trabajar el campo.'}${nf ? (nf.k === 0 ? ` ¡Hoy es el ${nf.f.n}!` : ` Faltan ${nf.k} días para el ${nf.f.n}.`) : ''}`, [{ t: 'Apagar' }]); }
-    if (t.k === 'c') { const nf = nextFest(); return say('Calendario', `${SEASONS[G.season]} ${G.day}, año ${G.year}. Faltan ${30 - G.day} días para ${SEASONS[(G.season + 1) % 4]}.${nf ? ` Próximo festival: ${nf.f.n} (${SEASONS[nf.f.s]} ${nf.f.d}).` : ''}`, [{ t: 'Cerrar' }]); }
+    if (t.k === 'c') { const nf = nextFest(); return say('Calendario', `${SEASONS[G.season]} ${G.day}, año ${G.year}. Faltan ${30 - G.day} días para ${SEASONS[(G.season + 1) % 4]}.${nf ? ` Próximo festival: ${nf.f.n} (${SEASONS[nf.f.s]} ${nf.f.d}).` : ''}${R.calText()}`, [{ t: 'Cerrar' }]); }
     if (t.k === 'S') return say('Estante', 'Los cuadernos del abuelo: "Riega cada mañana, cosecha con paciencia y nunca trabajes de noche".', [{ t: 'Cerrar' }]);
     if (t.k === 't') return say('Mesa', 'La mesa que hizo el abuelo con madera del valle. Aún huele a pino.', [{ t: 'Cerrar' }]);
     return;
@@ -927,7 +942,7 @@ function act() {
     if (t.b === 'caja') {
       const n = bagCount(); if (!n) return toast('La caja de envíos: deja aquí tu cosecha.');
       let v = 0, crops = 0; for (const [id, c] of Object.entries(G.bag)) { v += c * itemSell(id); if (CROPS[id]) crops += c; }
-      G.ship += v; G.shipN += n; G.bag = {}; stat('shipped', n); stat('crops', crops); G.seasonShip = (G.seasonShip || 0) + n; AUD.sfx('moneda'); emit('spark', x * T + 8, y * T + 4, 10); float(x * T + 8, y * T - 2, `+${v} G mañana`, '#ffe27a'); checkQuest(); return;
+      G.ship += v; G.shipN += n; const keep = {}; for (const k of ['pluma', 'almuerzo']) if (G.bag[k]) keep[k] = G.bag[k]; G.bag = keep; stat('shipped', n); stat('crops', crops); G.seasonShip = (G.seasonShip || 0) + n; AUD.sfx('moneda'); emit('spark', x * T + 8, y * T + 4, 10); float(x * T + 8, y * T - 2, `+${v} G mañana`, '#ffe27a'); checkQuest(); return;
     }
   }
   const hen = G.hens.find(h => Math.floor(h.x / T) === x && Math.floor(h.y / T) === y);
@@ -1344,6 +1359,8 @@ function render(dt) {
     const sky = skyColor(); for (const wx of [1, 6]) { ctx.fillStyle = sky; ctx.fillRect(wx * T + 3, 6, 4, 4); ctx.fillRect(wx * T + 9, 6, 4, 4); ctx.fillRect(wx * T + 3, 12, 4, 4); ctx.fillRect(wx * T + 9, 12, 4, 4); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(wx * T + 3, 6, 2, 1); ctx.fillRect(wx * T + 9, 6, 2, 1); }
     ctx.fillStyle = `hsl(${(now / 20) % 360},40%,${45 + Math.sin(now / 90) * 8}%)`; ctx.fillRect(7 * T + 2, 2 * T + 3, 9, 8); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(7 * T + 2, 2 * T + 3 + (Math.floor(now / 40) % 8), 9, 1);
     if (!demo && !paused && !swing) target2(target());
+    for (const n of npcs) { if (!n.vis || n.scene !== 'house') continue; const img = SPR.npcs[n.d.id][n.dir][n.walk ? Math.floor(n.walk) % 4 : 0]; list.push({ y: n.y + 5, f: () => { shadow(n.x, n.y + 6, 10); dImg(img, n.x - 9, n.y + 8 - img.height); } }); }
+    R.drawHouse(list, dImg, shadow, now, paused ? 0 : dt);
     drawPlayer(list);
     list.sort((a, b) => a.y - b.y); for (const o of list) o.f();
   } else {
@@ -1657,8 +1674,9 @@ function title() {
 
 (() => { const st = document.documentElement.style; for (const k in SPR.frames) { st.setProperty('--f-' + k, `url(${SPR.url(SPR.frames[k], 3)})`); st.setProperty('--f2-' + k, `url(${SPR.url(SPR.frames[k], 2)})`); } for (const k in SPR.orbs) st.setProperty('--o-' + k, `url(${SPR.url(SPR.orbs[k], 4)})`); })();
 
-if (location.search.includes('debug')) (window as any).__vs = { get G() { return G; }, get P() { return P; }, get npcs() { return npcs; }, get fishing() { return fishing; } };
+if (location.search.includes('debug')) (window as any).__vs = { get G() { return G; }, get P() { return P; }, get npcs() { return npcs; }, get fishing() { return fishing; }, sleep: w => sleep(w), get R() { return R; } };
 ($('logoimg') as any).src = SPR.url(logo(), 4);
+R = makeRomance({ get G() { return G; }, NPCS, ICON, AUD, say, dialog, fade, toast, addFr, dayId, float, emit, save, checkAch, giftPick, $ });
 shopB = SPR.shopBack(); shopF = SPR.shopFront(); drawHouseInterior(); icons();
 resize(); title(); requestAnimationFrame(loop);
 }

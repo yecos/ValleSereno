@@ -163,5 +163,15 @@
     "n": "Tónico",
     "sell": 250,
     "eat": 50
+  },
+  "pluma": {
+    "n": "Pluma azul",
+    "sell": 0,
+    "eat": 0
+  },
+  "almuerzo": {
+    "n": "Almuerzo casero",
+    "sell": 0,
+    "eat": 45
   }
 }

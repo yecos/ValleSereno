@@ -88,5 +88,15 @@
     "id": "vecindario",
     "n": "Buen vecino",
     "d": "Habla con todos los vecinos del valle."
+  },
+  {
+    "id": "boda",
+    "n": "Felices para siempre",
+    "d": "Cásate en la iglesia del valle."
+  },
+  {
+    "id": "familia",
+    "n": "La granja crece",
+    "d": "Ten un hijo."
   }
 ]
