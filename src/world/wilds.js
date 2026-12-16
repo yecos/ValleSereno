@@ -29,7 +29,7 @@ export function generateWilds(a, rng, { w, h, core }) {
   const noise = mkNoise(7919);
   const noise2 = mkNoise(104729);
   const rect = (x0, y0, x1, y1, f) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) f(x, y); };
-  const clearTrees = (x0, y0, x1, y1) => rect(x0, y0, x1, y1, (x, y) => { if (kind(x, y) === 'tree') set(x, y, { k: 'grass' }); });
+  const clearTrees = (x0, y0, x1, y1) => rect(x0, y0, x1, y1, (x, y) => { if (['tree', 'bush', 'stump'].includes(kind(x, y))) set(x, y, { k: 'grass' }); });
   const ellipse = (cx, cy, rx, ry, wobble, f) => {
     for (let y = Math.floor(cy - ry - 2); y <= Math.ceil(cy + ry + 2); y++)
       for (let x = Math.floor(cx - rx - 2); x <= Math.ceil(cx + rx + 2); x++) {
@@ -40,6 +40,7 @@ export function generateWilds(a, rng, { w, h, core }) {
   };
   const carve = (x0, y0, x1, y1) => {            // camino en L, 1 casilla, atraviesa lo que haya salvo agua
     let x = x0, y = y0;
+    if (kind(x, y) !== 'water' && kind(x, y) !== 'bridge') set(x, y, { k: 'path' });
     const step = (nx, ny) => { x = nx; y = ny; if (kind(x, y) !== 'water' && kind(x, y) !== 'bridge') set(x, y, { k: 'path' }); };
     while (x !== x1) step(x + Math.sign(x1 - x), y);
     while (y !== y1) step(x, y + Math.sign(y1 - y));
@@ -50,12 +51,28 @@ export function generateWilds(a, rng, { w, h, core }) {
   for (let x = 0; x < w; x++) { x >= core.w && set(x, 0, { k: 'tree' }); set(x, h - 1, { k: 'tree' }); }
   for (let y = 0; y < h; y++) { y >= core.h && set(0, y, { k: 'tree' }); set(w - 1, y, { k: 'tree' }); }
 
-  // 2) Terreno sur: bosque al oeste, bosquetes al este, prado en medio.
+  // 2) Terreno sur: bosque ralo al oeste con espesuras y claros, bosquetes al este, prado en medio.
+  const noise3 = mkNoise(31337);
   for (let y = core.h; y < h - 1; y++)
     for (let x = 1; x < w - 1; x++) {
-      const forest = x < 37 ? 0.46 : x < 66 ? 0.8 : 0.66;
+      const forest = x < 37 ? 0.4 : x < 66 ? 0.8 : 0.62;
       const n = noise(x * 0.16, y * 0.16) * 0.7 + noise2(x * 0.5, y * 0.5) * 0.3;
-      if (n > forest) set(x, y, { k: 'tree' });
+      if (n <= forest || noise3(x * 0.12 + 40, y * 0.12) > 0.68) continue;
+      const thicket = n > forest + 0.28;
+      const crowded = kind(x - 1, y) === 'tree' || kind(x, y - 1) === 'tree' || kind(x - 1, y - 1) === 'tree' || kind(x + 1, y - 1) === 'tree';
+      if (crowded && !thicket) continue;
+      set(x, y, { k: 'tree' });
+    }
+  // Sotobosque: arbustos, setas y flores pegados a los árboles.
+  for (let y = core.h; y < h - 1; y++)
+    for (let x = 1; x < w - 1; x++) {
+      if (kind(x, y) !== 'grass') continue;
+      const near = kind(x - 1, y) === 'tree' || kind(x + 1, y) === 'tree' || kind(x, y - 1) === 'tree' || kind(x, y + 1) === 'tree';
+      if (!near) continue;
+      const r = rng();
+      if (r < 0.16) set(x, y, { k: 'bush', v: (x + y) % 4 });
+      else if (r < 0.3) set(x, y, { k: 'flower', v: (x * 3 + y) % 4 });
+      else if (r < 0.36) set(x, y, { k: 'stump' });
     }
 
   // 3) Agua: lago central, estanques, y el río que sigue hacia el este.
@@ -137,6 +154,16 @@ export function generateWilds(a, rng, { w, h, core }) {
       else if (r < 0.1) set(x, y, { k: 'flower', v: Math.floor(rng() * 4) });
       else if (r < 0.115) set(x, y, { k: 'bush' });
     }
+  // Potrero con cerca al sureste, con una puerta abierta al norte y un banco.
+  clearTrees(83, 43, 97, 51);
+  for (let x = 84; x <= 96; x++) for (const y of [44, 50]) if (kind(x, y) !== 'water' && !(y === 44 && x === 90)) set(x, y, { k: 'fence' });
+  for (let y = 45; y <= 49; y++) for (const x of [84, 96]) if (kind(x, y) !== 'water') set(x, y, { k: 'fence' });
+  for (let y = 45; y <= 49; y++) for (let x = 85; x <= 95; x++) if (kind(x, y) !== 'water') set(x, y, { k: (x + y) % 5 === 0 ? 'flower' : 'grass', v: (x + y) % 4 });
+  set(90, 44, { k: 'path' }); set(90, 43, { k: 'path' });
+  set(94, 47, { k: 'bench' });
+  // Rocas agrupadas (afloramientos) para romper la monotonía del prado.
+  for (const [rx, ry] of [[52, 46], [72, 52], [100, 40], [20, 52]])
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [-1, 1]]) if (kind(rx + dx, ry + dy) === 'grass') set(rx + dx, ry + dy, { k: 'rock' });
   // Parches de flores en el prado este.
   for (const [fx, fy] of [[75, 24], [84, 28], [92, 24], [104, 36], [78, 48], [112, 28]]) {
     ellipse(fx, fy, 3.5, 2.5, 0.4, (x, y) => { if (kind(x, y) === 'grass' || kind(x, y) === 'weed') set(x, y, { k: 'flower', v: (x * 3 + y) % 4 }); });
