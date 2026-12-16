@@ -44,6 +44,6 @@ identificadores; después render y audio; la lógica al final, de a un sistema.
 - [x] Datos → `src/data/` (18 módulos + `index.js` que exporta `Za`). Comprobado en Node:
   el objeto resultante es idéntico al original. Probado en navegador: menú y partida nueva sin errores.
 - [ ] Renombrar identificadores internos de `src/data/`.
-- [ ] Render (líneas 30–2233 del formateado) → `src/render/`.
-- [ ] Audio y opciones → `src/audio/`, `src/core/options.js`.
+- [x] Render → `src/render/sprites.js` (export `V`).
+- [x] Audio y opciones → `src/audio/audio.js` (export `Q`; las opciones aún viven dentro, separarlas a `core/options.js` queda pendiente).
 - [ ] Lógica → sistemas.

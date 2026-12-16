@@ -14,7 +14,9 @@ No existe código fuente legible: `legacy/dist/` es lo único que hay.
 ## Versión modular (en progreso)
     python3 -m http.server 8080      # http://localhost:8080  (usa módulos ES nativos, sin instalar nada)
 
-- `src/main.js` — lógica (aún un solo archivo, nombres minificados).
+- `src/main.js` — lógica (aún un solo archivo, ~8 500 líneas, nombres minificados).
+- `src/render/` — sprites e iconos procedurales.
+- `src/audio/` — audio y opciones.
 - `src/data/` — datos del juego, un archivo por tema (verificado idéntico al original).
 - `src/styles/main.css` — estilos.
 
