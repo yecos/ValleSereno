@@ -13,6 +13,7 @@ import { todaysFestival } from './livestock.js';
 import { typewrite, showToast, bumpStat, floatText, sayDialog, spawnBurst, openDialog } from '../ui/dialogs.js';
 import { addFriendship, friendHearts, heartsHtml, iconFor, itemDisplayName } from '../world/doors-and-sleep.js';
 import { WORLD, spawnPx } from '../data/world.js';
+import { createReel, tapReel } from './fishing-game.js';
 
 export const talkToNpc = function (a) {
       const o = a.d,
@@ -211,11 +212,17 @@ export const startFishing = function (a, o) {
 
 export const reelIn = function () {
       const a = STATE.fishing;
-      if (((STATE.fishing = null), a.state !== "bite"))
-        return (audioEngine.sfx("blip"), showToast("Recogiste la línea. Espera a que la boya se hunda."));
+      if (a.state === "reel") return void tapReel(a.reel);
+      if (a.state !== "bite") return ((STATE.fishing = null), audioEngine.sfx("blip"), showToast("Recogiste la línea. Espera a que la boya se hunda."));
       const o =
-          Math.random() + (STATE.game.weather === "lluvia" ? 0.12 : 0) + (STATE.game.scene === "beach" ? 0.1 : 0),
+          Math.random() + (STATE.game.weather === "lluvia" ? 0.12 : 0) + (STATE.game.scene === "beach" ? 0.1 : 0) +
+          (STATE.game.scene === "farm" && a.y >= WORLD.core.h && Math.hypot(a.x - 64, a.y - 41) < 14 ? 0.12 : 0),
         n = o > 0.9 ? "pezL" : o > 0.58 ? "pezM" : "pezS";
+      ((a.state = "reel"), (a.kind = n), (a.reel = createReel(n)), audioEngine.sfx("blip"), showToast("¡Pica! Toca para subir el anzuelo y mantén al pez dentro."));
+    };
+
+export const finishCatch = function (a, n) {
+      (STATE.fishing = null);
       (Math.random() < 0.03 && eatPowerBerry("pesca", "Algo brillaba en el anzuelo: ¡una baya de poder!")) ||
         ((STATE.game.bag[n] = (STATE.game.bag[n] || 0) + 1),
         bumpStat("fish"),
