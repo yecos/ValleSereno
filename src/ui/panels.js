@@ -14,6 +14,7 @@ import { bagCapacity, growsInSeason, maxStamina } from '../core/helpers.js';
 import { eatPowerBerry, holdItem, openAchievements } from '../systems/farm.js';
 import { typewrite, showToast, bumpStat, floatText, bagCount, openDialog } from './dialogs.js';
 import { heartsHtml, checkQuestProgress, iconFor, itemDisplayName, itemEnergy } from '../world/doors-and-sleep.js';
+import { openMinimap } from './minimap.js';
 
 export const openSeedShop = function () {
       const o = Object.entries(CROP_DEFS)
@@ -116,6 +117,7 @@ export const openBag = function () {
     <p class="foot">Envíos de hoy: ${STATE.game.shipN} (${STATE.game.ship} G) · Ganado en total: ${STATE.game.total.toLocaleString("es-CO")} G · Animales: ${STATE.game.animals.length}</p>`,
         [
           { t: "Cerrar" },
+          { t: "Mapa", f: openMinimap },
           { t: "Vecinos", f: openNeighbors },
           { t: "Logros", f: openAchievements },
           { t: "Opciones", f: openOptions },

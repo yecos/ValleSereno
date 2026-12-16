@@ -30,6 +30,7 @@ import './render/terrain.js';
 import './render/entities.js';
 import './render/scene.js';
 import './render/lighting.js';
+import { openMinimap } from './ui/minimap.js';
 
 for (const a in LOOKS) a !== "farmer" && a !== "rosa" && (spriteLib.npcs[a] = Jt(LOOKS[a]));
 
@@ -76,6 +77,7 @@ addEventListener("resize", updateDeviceLayout);
       o || (performAction(), a.preventDefault());
     else if (a.code === "KeyX" || a.code === "KeyE") cycleToolForward();
     else if (a.code === "KeyQ") cycleToolBack();
+    else if (a.code === "KeyM") !STATE.dialogOpen && !STATE.onTitle && openMinimap();
     else if (a.code === "KeyF") toggleFullscreen();
     else if (a.code === "KeyC" || a.code === "Escape")
       if (byId("dlg").classList.contains("on")) {
