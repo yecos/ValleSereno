@@ -1,7 +1,9 @@
 // Punto de arranque del juego: carga los módulos y ejecuta la inicialización.
 import { audioEngine } from './audio/audio.js';
 import { Jt } from './render/character.js';
-import { spriteLib } from './render/sprites.js';
+import { loadHdArt, spriteLib } from './render/sprites.js';
+import { buildPerson } from './render/hd/person.js';
+import { buildAnimals } from './render/hd/animals.js';
 import { oc } from './render/title.js';
 import { cc } from './systems/phase4.js';
 import { nc } from './systems/romance.js';
@@ -32,7 +34,14 @@ import './render/scene.js';
 import './render/lighting.js';
 import { openMinimap } from './ui/minimap.js';
 
-for (const a in LOOKS) a !== "farmer" && a !== "rosa" && (spriteLib.npcs[a] = Jt(LOOKS[a]));
+loadHdArt();
+{
+  const hdAnimals = buildAnimals();
+  Object.assign(spriteLib.animals, hdAnimals.animals);
+  Object.assign(spriteLib.dog, hdAnimals.dog);
+  Object.assign(spriteLib.horse, hdAnimals.horse);
+}
+for (const a in LOOKS) a !== "farmer" && a !== "rosa" && (spriteLib.npcs[a] = buildPerson(LOOKS[a]));
 
 addEventListener("resize", updateDeviceLayout);
 

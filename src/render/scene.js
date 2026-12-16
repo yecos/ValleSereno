@@ -59,7 +59,7 @@ export const renderScene = function (a) {
               y: ja + 5,
               f: () => {
                 (drawShadow(za, ja + 6, 10),
-                  drawSprite(qa, za - 9, ja + 8 - qa.height + (Math.floor(j / 800) % 2)));
+                  drawSprite(qa, za - 9, ja + 8 - qa.height / (qa.hd || 1) + (Math.floor(j / 800) % 2)));
               },
             }),
           drawPlayer(ba),
@@ -88,7 +88,7 @@ export const renderScene = function (a) {
           ba.push({
             y: za.y + 5,
             f: () => {
-              (drawShadow(za.x, za.y + 6, 10), drawSprite(ja, za.x - 9, za.y + 8 - ja.height));
+              (drawShadow(za.x, za.y + 6, 10), drawSprite(ja, za.x - 9, za.y + 8 - ja.height / (ja.hd || 1)));
             },
           });
         }
@@ -449,9 +449,11 @@ export const renderScene = function (a) {
           for (const J of FARM_BUILDINGS)
             if (J.spr && !J.d && J.x * TILE < camera.x + t + 64 && (J.x + J.w) * TILE > camera.x - 64) {
               const ma =
-                  J.spr === "gallinero" ? STATE.farmBuildings.coopSprite(STATE.game.season) : spriteLib.building(J.spr, STATE.game.season),
-                da = J.x * TILE + Math.round((J.w * TILE - ma.width) / 2),
-                _a = (J.y + J.h) * TILE - ma.height + 2;
+                  J.spr === "gallinero" && !spriteLib.hd("gallinero") ? STATE.farmBuildings.coopSprite(STATE.game.season) : spriteLib.building(J.spr, STATE.game.season),
+                mw = ma.width / (ma.hd || 1),
+                mh = ma.height / (ma.hd || 1),
+                da = J.x * TILE + Math.round((J.w * TILE - mw) / 2),
+                _a = (J.y + J.h) * TILE - mh + 2;
               ba.push({
                 y: (J.y + J.h) * TILE,
                 sh: [ma, da, _a, (J.y + J.h) * TILE - 1],
@@ -487,9 +489,9 @@ export const renderScene = function (a) {
                     : spriteLib.dog.sit;
             ba.push({
               y: J.y + 4,
-              sh: [ma, J.x - 7, J.y - ma.height + 5, J.y + 5],
+              sh: [ma, J.x - 7, J.y - ma.height / (ma.hd || 1) + 5, J.y + 5],
               f: () => {
-                (drawShadow(J.x, J.y + 5, 10), drawSprite(ma, J.x - 7, J.y - ma.height + 5));
+                (drawShadow(J.x, J.y + 5, 10), drawSprite(ma, J.x - 7, J.y - ma.height / (ma.hd || 1) + 5));
               },
             });
           }
@@ -520,19 +522,21 @@ export const renderScene = function (a) {
                     J.face || "right"
                   ],
                 da = ma[Math.floor(J.walk || 0) % 2],
+                dw = Math.round(da.width / (da.hd || 1)),
+                dh = Math.round(da.height / (da.hd || 1)),
                 mv = (J.walk || 0) > 0 && (J.tx || J.ty),
                 ab = mv ? (Math.floor((J.walk || 0) * 2) % 2 ? -1 : 0) : Math.floor(j / 900 + J.x * 0.05) % 4 === 0 ? 1 : 0;
               ba.push({
                 y: J.y + 5,
-                sh: [da, J.x - (da.width >> 1), J.y - da.height + 6 + ab, J.y + 6],
+                sh: [da, J.x - (dw >> 1), J.y - dh + 6 + ab, J.y + 6],
                 f: () => {
-                  (drawShadow(J.x, J.y + 6, da.width - 4),
-                    drawSprite(da, J.x - (da.width >> 1), J.y - da.height + 6 + ab),
+                  (drawShadow(J.x, J.y + 6, dw - 4),
+                    drawSprite(da, J.x - (dw >> 1), J.y - dh + 6 + ab),
                     ((J.type === "vaca" && J.milk) || (J.type === "oveja" && J.wool >= 3)) &&
                       Math.floor(j / 500) % 2 &&
                       ((gameCtx.fillStyle = "#fff6a8"),
-                      gameCtx.fillRect(Math.round(J.x) + 4, Math.round(J.y) - da.height + 2, 1, 3),
-                      gameCtx.fillRect(Math.round(J.x) + 3, Math.round(J.y) - da.height + 3, 3, 1)));
+                      gameCtx.fillRect(Math.round(J.x) + 4, Math.round(J.y) - dh + 2, 1, 3),
+                      gameCtx.fillRect(Math.round(J.x) + 3, Math.round(J.y) - dh + 3, 3, 1)));
                 },
               });
             }
@@ -545,8 +549,10 @@ export const renderScene = function (a) {
             (Y.x + Y.w) * TILE > camera.x - 64
           ) {
             const ga = spriteLib.district(Y.spr, STATE.game.season),
-              J = Y.x * TILE + Math.round((Y.w * TILE - ga.width) / 2),
-              ma = (Y.y + Y.h) * TILE - ga.height + 2;
+              gw = ga.width / (ga.hd || 1),
+              gh = ga.height / (ga.hd || 1),
+              J = Y.x * TILE + Math.round((Y.w * TILE - gw) / 2),
+              ma = (Y.y + Y.h) * TILE - gh + 2;
             ba.push({
               y: (Y.y + Y.h) * TILE,
               sh: [ga, J, ma, (Y.y + Y.h) * TILE - 1],
@@ -560,12 +566,12 @@ export const renderScene = function (a) {
             thinks = !Y.walk && Math.floor(j / 4000 + Y.d.id.length * 3.1) % 7 === 0 && Math.floor(j / 400) % 4 !== 3;
           ba.push({
             y: Y.y + 5,
-            sh: [ga, Y.x - 9, Y.y + 8 - ga.height + bob, Y.y + 7],
+            sh: [ga, Y.x - 9, Y.y + 8 - ga.height / (ga.hd || 1) + bob, Y.y + 7],
             f: () => {
-              (drawShadow(Y.x, Y.y + 6, bob ? 8 : 10), drawSprite(ga, Y.x - 9, Y.y + 8 - ga.height + bob));
+              (drawShadow(Y.x, Y.y + 6, bob ? 8 : 10), drawSprite(ga, Y.x - 9, Y.y + 8 - ga.height / (ga.hd || 1) + bob));
               if (thinks) {
                 const bx = Math.round(Y.x) + 6,
-                  by = Math.round(Y.y) - ga.height - 2;
+                  by = Math.round(Y.y) - ga.height / (ga.hd || 1) - 2;
                 ((gameCtx.fillStyle = "#3a2412"), gameCtx.fillRect(bx - 1, by - 1, 9, 6));
                 ((gameCtx.fillStyle = "#fff4d8"), gameCtx.fillRect(bx, by, 7, 4));
                 ((gameCtx.fillStyle = "#3a2412"), gameCtx.fillRect(bx + 1, by + 2, 1, 1), gameCtx.fillRect(bx + 3, by + 2, 1, 1), gameCtx.fillRect(bx + 5, by + 2, 1, 1));
@@ -595,7 +601,9 @@ export const renderScene = function (a) {
                 Math.round(J) * STATE.zoom - wa,
                 Math.round(da) * STATE.zoom - Ta,
               ),
-                shadowCtx.drawImage(spriteLib.sil(ga), 0, Math.round(ma) - Math.round(da)));
+                ga.hd
+                  ? shadowCtx.drawImage(spriteLib.sil(ga), 0, Math.round(ma) - Math.round(da), ga.width / ga.hd, ga.height / ga.hd)
+                  : shadowCtx.drawImage(spriteLib.sil(ga), 0, Math.round(ma) - Math.round(da)));
             }
           (gameCtx.setTransform(1, 0, 0, 1, 0, 0),
             (gameCtx.globalAlpha = ie.a),

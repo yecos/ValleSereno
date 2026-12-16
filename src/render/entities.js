@@ -17,7 +17,7 @@ export const drawPlayer = function (a) {
       const o = STATE.player.walk ? Math.floor(STATE.player.walk) % 4 : 0,
         n = FARMER_SPRITES[STATE.player.dir][o],
         t = STATE.player.x - 9,
-        s = STATE.player.y + 8 - n.height,
+        s = STATE.player.y + 8 - n.height / (n.hd || 1),
         r = performance.now(),
         m = STATE.toolSwing && STATE.toolSwing.t > STATE.toolSwing.dur * 0.5 ? 1 : 0;
       a.push({

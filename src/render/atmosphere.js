@@ -109,7 +109,7 @@ export const isCharacterBehind = function (a, o, n, t, s) {
     };
 
 export const drawSprite = function (a, o, n) {
-      gameCtx.drawImage(a, Math.round(o), Math.round(n));
+      a.hd ? gameCtx.drawImage(a, Math.round(o), Math.round(n), a.width / a.hd, a.height / a.hd) : gameCtx.drawImage(a, Math.round(o), Math.round(n));
     };
 
 export const drawSkewed = function (a, o, n, t, s) {

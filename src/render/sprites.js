@@ -55,6 +55,11 @@ const FACADE_PROPS = {
   },
 };
 
+// Arte en alta resolución dibujado en código (src/render/hd): lienzos a 3x que se pintan a tamaño lógico.
+import { buildHdArt } from "./hd/index.js";
+const HD_ART = {};
+export const loadHdArt = () => Object.assign(HD_ART, buildHdArt());
+
 export const spriteLib = (() => {
   const l = "#2b1a10";
   function c(E, O) {
@@ -75,7 +80,41 @@ export const spriteLib = (() => {
       ra
     );
   }
+  // Contorno selectivo: cada píxel de borde toma una versión oscura y fría del color vecino.
+  function selectiveOutline(E) {
+    const w = E.width,
+      h = E.height,
+      src = E.getContext("2d").getImageData(0, 0, w, h).data,
+      out = c(w + 2, h + 2),
+      octx = out.getContext("2d"),
+      img = octx.createImageData(w + 2, h + 2),
+      dst = img.data,
+      at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? -1 : (y * w + x) * 4);
+    for (let y = -1; y <= h; y++)
+      for (let x = -1; x <= w; x++) {
+        const o = ((y + 1) * (w + 2) + (x + 1)) * 4,
+          i = at(x, y);
+        if (i >= 0 && src[i + 3] > 0) {
+          dst[o] = src[i]; dst[o + 1] = src[i + 1]; dst[o + 2] = src[i + 2]; dst[o + 3] = 255;
+          continue;
+        }
+        let r = 0, g = 0, b = 0, n = 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const j = at(x + dx, y + dy);
+          if (j >= 0 && src[j + 3] > 0) { r += src[j]; g += src[j + 1]; b += src[j + 2]; n++; }
+        }
+        if (!n) continue;
+        r /= n; g /= n; b /= n;
+        dst[o] = Math.round(r * 0.3 * 0.7 + 34 * 0.3);
+        dst[o + 1] = Math.round(g * 0.3 * 0.7 + 20 * 0.3);
+        dst[o + 2] = Math.round(b * 0.34 * 0.7 + 44 * 0.3);
+        dst[o + 3] = 255;
+      }
+    octx.putImageData(img, 0, 0);
+    return out;
+  }
   function M(E, O = l) {
+    if (O === l && E.getContext) return selectiveOutline(E);
     const D = c(E.width + 2, E.height + 2),
       ra = D.getContext("2d"),
       xa = c(E.width, E.height),
@@ -1642,7 +1681,8 @@ export const spriteLib = (() => {
     (f(1, 0, 2, 2, "#e8414a"), f(0, 2, 4, 2, "#ffffff"), f(1, 4, 2, 1, "#2b1a10"));
   });
   (Object.assign(spriteLib, {
-    building: F,
+    building: (id, season) => HD_ART[id] || F(id, season),
+    hd: (id) => HD_ART[id],
     statue: h,
     trough: b,
     fenceV: v,
@@ -2096,6 +2136,7 @@ export const spriteLib = (() => {
     U = {};
   function ta(g, i) {
     const y = g + i;
+    if (HD_ART[g]) return HD_ART[g];
     if (U[y]) return U[y];
     const base = I[g](i),
       props = FACADE_PROPS[g];
