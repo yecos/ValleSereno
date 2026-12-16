@@ -15,6 +15,8 @@ import { showToast, tileAt, spawnBurst } from '../ui/dialogs.js';
 import { goToSleep, leaveHouse, enterHouse } from '../world/doors-and-sleep.js';
 import { updateNpcSchedule, changeScene, nextMineFloor, updateCompanions } from '../world/scenes.js';
 import { WORLD, districtAt } from '../data/world.js';
+import { stepReel } from './fishing-game.js';
+import { finishCatch } from './interactions.js';
 
 export const cycleToolBack = function () {
       if (STATE.dialogOpen || STATE.onTitle) return;
@@ -45,7 +47,11 @@ export const canStandAt = function (a, o) {
     };
 
 export const updateFishing = function (a) {
-      if (STATE.fishing)
+      if (STATE.fishing && STATE.fishing.state === "reel") {
+        const r = stepReel(STATE.fishing.reel, a);
+        if (r === "win") finishCatch(STATE.fishing, STATE.fishing.kind);
+        else if (r === "lose") ((STATE.fishing = null), audioEngine.sfx("error"), showToast("¡Se escapó! Toca más rápido para subir el anzuelo."));
+      } else if (STATE.fishing)
         ((STATE.fishing.t += a),
           STATE.fishing.state === "wait" && STATE.fishing.t >= STATE.fishing.bite
             ? ((STATE.fishing.state = "bite"), audioEngine.sfx("huevo"), spawnBurst("water", STATE.fishing.x * TILE + 8, STATE.fishing.y * TILE + 8, 5))
