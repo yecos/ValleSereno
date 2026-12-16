@@ -4,6 +4,7 @@ import { spriteLib } from './sprites.js';
 import { STATE } from '../core/store.js';
 import { TILE } from '../core/constants.js';
 import { hash3 } from '../core/helpers.js';
+import { GRASS_COLORS } from '../core/palette.js';
 import { buildPalette, valueNoise, shoreDistance, terrainTypeAt, smoothTerrainTypeAt } from '../systems/mine-and-fishing.js';
 
 export const terrainTileColor = function (a, o) {
@@ -204,6 +205,24 @@ export const renderTerrainTile = function (a, o) {
         const $ = 2 + ((hash3(a, o, 63) * 11) | 0),
           j = 2 + ((hash3(a, o, 64) * 10) | 0);
         (m($, j, 3, 2, "#b4aca0"), m($, j, 2, 1, "#e0dad0"), m($, j + 2, 3, 1, "#7e5e3a"));
+      }
+      if (n.k === "path") {
+        const g = GRASS_COLORS[r],
+          nb = (dx, dy) => (STATE.map[o + dy] && STATE.map[o + dy][a + dx] ? STATE.map[o + dy][a + dx].k : "path"),
+          soft = (k) => k === "grass" || k === "flower" || k === "weed" || k === "bush" || k === "rock" || k === "stump" || k === "branch",
+          rag = (i, sd) => 1 + (hash3(a * 16 + i, o * 16 + sd, 70) > 0.55 ? 1 : 0);
+        for (let i = 0; i < TILE; i++) {
+          if (soft(nb(0, -1))) m(i, 0, 1, rag(i, 1), g[1]);
+          if (soft(nb(0, 1))) m(i, TILE - rag(i, 2), 1, rag(i, 2), g[1]);
+          if (soft(nb(-1, 0))) m(0, i, rag(i, 3), 1, g[1]);
+          if (soft(nb(1, 0))) m(TILE - rag(i, 4), i, rag(i, 4), 1, g[1]);
+        }
+        if (hash3(a, o, 71) > 0.7) m(2 + ((hash3(a, o, 72) * 11) | 0), 2 + ((hash3(a, o, 73) * 11) | 0), 1, 1, g[3]);
+      }
+      if (n.k === "grass" && r < 3 && hash3(a, o, 74) > 0.5) {
+        const $ = (hash3(a, o, 75) * 8) | 0,
+          j = (hash3(a, o, 76) * 8) | 0;
+        for (let i = 0; i < 6; i++) m($ + ((hash3(a, i, 77) * 7) | 0), j + ((hash3(i, o, 78) * 7) | 0), 2, 1, GRASS_COLORS[r][hash3(a + i, o, 79) > 0.5 ? 1 : 3]);
       }
       if (n.k === "tree")
         for (let $ = 0; $ < 3; $++)
