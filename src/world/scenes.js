@@ -4,7 +4,7 @@ import { audioEngine } from '../audio/audio.js';
 import { spriteLib } from '../render/sprites.js';
 import { STATE } from '../core/store.js';
 import { EXTRA_SCENES, ICON_URLS, sceneCache } from '../core/caches.js';
-import { CORE_H, CORE_W, FARM_BUILDINGS, MAP_H, MAP_W, TILE, WEEKDAY_NAMES } from '../core/constants.js';
+import { CORE_H, CORE_W, FARM_BUILDINGS, MAP_H, MAP_W, SOLID_TILES, TILE, WEEKDAY_NAMES } from '../core/constants.js';
 import { CROP_DEFS, FORAGE, MINE, NPC_LIST, ORES, SHOPS } from '../core/content.js';
 import { dayNumber, weekday } from '../core/helpers.js';
 import { renderTerrainRegion } from '../render/terrain.js';
@@ -14,6 +14,7 @@ import { canStandAt } from '../systems/mine-and-fishing.js';
 import { showToast, bumpStat, floatText, fadeTo, spawnBurst, openDialog } from '../ui/dialogs.js';
 import { itemDisplayName } from './doors-and-sleep.js';
 import { makeRng } from './generation.js';
+import { findPath, facing } from './behavior.js';
 
 export const updateCompanions = function (a) {
       const o = STATE.game.dog;
@@ -497,19 +498,37 @@ export const updateNpcSchedule = function (a) {
           }
           const s = t.at[0] * TILE + 8,
             r = t.at[1] * TILE + 8,
-            m = n.ax !== s || n.ay !== r || n.scene !== t.s;
+            m = n.ax !== s || n.ay !== r || n.scene !== t.s,
+            was = { vis: n.vis, scene: n.scene, x: n.x, y: n.y };
           ((n.scene = t.s),
             (n.ax = s),
             (n.ay = r),
             (n.crowd = !!t.crowd),
             (n.r = t.r || (n.crowd ? 1 : n.d.r || 2)),
-            (m || !n.vis) && ((n.x = s), (n.y = r), (n.gx = s), (n.gy = r)),
+            (n.path = null),
+            (m || !n.vis) && npcArrive(n, was, t, s, r),
             (n.vis = !0));
         }
       }
       if (!STATE.dialogOpen)
         for (const n of STATE.npcs) {
           if (!n.vis || n.scene !== STATE.game.scene) continue;
+          if (n.path && n.path.length) {
+            const wp = n.path[0],
+              wx = wp.x * TILE + 8,
+              wy = wp.y * TILE + 8,
+              dx = wx - n.x,
+              dy = wy - n.y,
+              d = Math.hypot(dx, dy);
+            if (d < 2) {
+              n.path.shift();
+              if (!n.path.length) ((n.path = null), (n.t = 1 + Math.random() * 2), (n.gx = n.x), (n.gy = n.y));
+            } else {
+              const step = Math.min(d, 34 * a);
+              ((n.x += (dx / d) * step), (n.y += (dy / d) * step), (n.dir = facing(dx, dy)), (n.walk += a * 7));
+            }
+            continue;
+          }
           ((n.t -= a),
             n.t <= 0 &&
               ((n.t = 1.5 + Math.random() * 3),
@@ -530,9 +549,27 @@ export const updateNpcSchedule = function (a) {
               (n.dir =
                 Math.abs(t) > Math.abs(s) ? (t < 0 ? "left" : "right") : s < 0 ? "up" : "down"),
               (n.walk += a * 6));
-          } else n.walk = 0;
+          } else {
+            n.walk = 0;
+            const pdx = STATE.player.x - n.x,
+              pdy = STATE.player.y - n.y;
+            Math.hypot(pdx, pdy) < 34 && STATE.game.scene === n.scene && (n.dir = facing(pdx, pdy));
+          }
         }
     };
+
+const npcWalkable = (x, y) => {
+  const q = STATE.map[y] && STATE.map[y][x];
+  return !!q && !SOLID_TILES[q.k] && q.k !== "exit";
+};
+
+function npcArrive(n, was, t, s, r) {
+  const canWalk = was.vis && was.scene === t.s && t.s === "farm" && STATE.game.scene === "farm" && Math.hypot(was.x - s, was.y - r) > 24;
+  const path = canWalk ? findPath(npcWalkable, { x: Math.floor(was.x / TILE), y: Math.floor(was.y / TILE) }, { x: t.at[0], y: t.at[1] }) : null;
+  if (path && path.length) {
+    ((n.x = was.x), (n.y = was.y), (n.gx = was.x), (n.gy = was.y), (n.path = path));
+  } else ((n.x = s), (n.y = r), (n.gx = s), (n.gy = r));
+}
 
 export const openShop = function (a) {
       const o = SHOPS[a],

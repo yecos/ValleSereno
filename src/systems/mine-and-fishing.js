@@ -17,6 +17,7 @@ import { updateNpcSchedule, changeScene, nextMineFloor, updateCompanions } from 
 import { WORLD, districtAt } from '../data/world.js';
 import { stepReel } from './fishing-game.js';
 import { finishCatch } from './interactions.js';
+import { herdCenter } from '../world/behavior.js';
 
 export const cycleToolBack = function () {
       if (STATE.dialogOpen || STATE.onTitle) return;
@@ -150,13 +151,19 @@ export const updateFishing = function (a) {
     };
 
 export const updateLivestock = function (a) {
+      const herd = herdCenter(STATE.game.animals);
       if ((STATE.farmBuildings.update(a), updateNpcSchedule(a), STATE.farmBuildings.out()))
         for (const t of STATE.game.animals) {
           ((t.t -= a),
             t.t <= 0 &&
               ((t.t = 2 + Math.random() * 4),
               (t.tx = (Math.random() * 2 - 1) * 24),
-              (t.ty = (Math.random() * 2 - 1) * 14)));
+              (t.ty = (Math.random() * 2 - 1) * 14),
+              Math.random() < 0.4 && ((t.tx = 0), (t.ty = 0), (t.t += 2)),
+              Math.random() < 0.3 && herd && ((t.tx = Math.max(-24, Math.min(24, (herd.x - t.x) * 0.5))), (t.ty = Math.max(-14, Math.min(14, (herd.y - t.y) * 0.5))))));
+          if (Math.hypot(STATE.player.x - t.x, STATE.player.y - t.y) < 36) {
+            ((t.tx = 0), (t.ty = 0), (t.face = STATE.player.x < t.x ? "left" : "right"));
+          }
           const s = Math.sign(t.tx) * Math.min(Math.abs(t.tx), 8 * a),
             r = Math.sign(t.ty) * Math.min(Math.abs(t.ty), 8 * a);
           ((t.tx -= s),
