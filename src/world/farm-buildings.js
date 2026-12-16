@@ -1,10 +1,10 @@
 // Establo, gallinero, animales y su dibujo.
 // Extraído de main.js sin cambios de lógica; nombres aún minificados.
-import { V } from '../render/sprites.js';
+import { spriteLib } from '../render/sprites.js';
 
 const la = 16,
   Ee = 12,
-  { cnv: fc, paint: ls, outline: dc } = V;
+  { cnv: fc, paint: ls, outline: dc } = spriteLib;
 function uc(l, c, T, M, k, d, x, Z) {
   c(T, M, k, d, x);
   for (let G = M + 3; G < M + d; G += 5) c(T, G, k, 1, Z);
@@ -294,7 +294,7 @@ function bc(l) {
   function Sa(F, h, b, v) {
     const w = d(),
       P = w.inside,
-      aa = V.animals,
+      aa = spriteLib.animals,
       na = w.trough === l.dayId();
     if (P === "gallinero") {
       const ha = w.hens.filter((g) => g.fed).length;
@@ -305,12 +305,12 @@ function bc(l) {
         },
       });
       for (const g of w.eggs)
-        F.push({ y: g.y * la + 13, f: () => h(V.egg, g.x * la + 5, g.y * la + 7) });
-      F.push({ y: 6 * la + 15, f: () => h(V.incub[w.incub ? 1 : 0], 9 * la, 6 * la + 1) });
+        F.push({ y: g.y * la + 13, f: () => h(spriteLib.egg, g.x * la + 5, g.y * la + 7) });
+      F.push({ y: 6 * la + 15, f: () => h(spriteLib.incub[w.incub ? 1 : 0], 9 * la, 6 * la + 1) });
       for (const g of w.hens) {
         const i = Math.abs(g.itx || 0) > 0.2 || Math.abs(g.ity || 0) > 0.2,
           y = !i && Math.sin(v / 260 + g.ix * 3) > 0.55,
-          f = V.hen[g.face || "right"][i ? Math.floor(g.walk || 0) % 2 : y ? 1 : 0];
+          f = spriteLib.hen[g.face || "right"][i ? Math.floor(g.walk || 0) % 2 : y ? 1 : 0];
         F.push({
           y: g.iy + 4,
           f: () => {
@@ -319,7 +319,7 @@ function bc(l) {
         });
       }
       for (const g of w.chicks) {
-        const i = V.chicks[g.face || "right"][Math.floor(g.walk || 0) % 2];
+        const i = spriteLib.chicks[g.face || "right"][Math.floor(g.walk || 0) % 2];
         F.push({
           y: g.iy + 3,
           f: () => {

@@ -1,5 +1,5 @@
 // Audio y opciones (volumen, música, efectos). Extraído sin cambios.
-export const Q = (() => {
+export const audioEngine = (() => {
     let l = null,
       c,
       T,

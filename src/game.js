@@ -1,24 +1,24 @@
 // Punto de arranque del juego: carga los módulos y ejecuta la inicialización.
-import { Q } from './audio/audio.js';
+import { audioEngine } from './audio/audio.js';
 import { Jt } from './render/character.js';
-import { V } from './render/sprites.js';
+import { spriteLib } from './render/sprites.js';
 import { oc } from './render/title.js';
 import { cc } from './systems/phase4.js';
 import { nc } from './systems/romance.js';
 import { bc } from './world/farm-buildings.js';
 import { STATE } from './core/store.js';
-import { $n, Cn, Sn, jn, jt, lo, ro } from './core/loop-and-input.js';
-import { k } from './core/save.js';
-import { An, Ft, He, Ia, La, Ma, ee, le, ot, pa, pe, q, ve } from './core/state.js';
+import { resizeCanvas, Cn, gameLoop, bindHoldButton, toggleFullscreen, showTitle, clearButtonHighlight } from './core/loop-and-input.js';
+import { saveGame } from './core/save.js';
+import { WEATHER_NAMES, weekday, LOOKS, gameCanvas, CROP_DEFS, byId, dayNumber, ITEM_DEFS, KEY_DIRECTIONS, ICON_URLS, TOOLS, gameCtx, NPC_LIST } from './core/state.js';
 import { _s } from './render/atmosphere.js';
-import { Ke, Le, Pe, bt, ht, rn } from './systems/farm.js';
-import { Da, fa, xa } from './systems/interactions.js';
-import { on } from './systems/livestock.js';
-import { vn, xt } from './systems/mine-and-fishing.js';
+import { Ke, checkAchievements, holdItem, releaseCharge, shipItem, rn } from './systems/farm.js';
+import { feedTrough, fa, xa } from './systems/interactions.js';
+import { nextFestival } from './systems/livestock.js';
+import { cycleTool, xt } from './systems/mine-and-fishing.js';
 import { kt } from './systems/tools.js';
-import { G, R, U, b, h, ta, v, ya } from './ui/dialogs.js';
-import { P } from './ui/panels.js';
-import { A, D, i, oa, y } from './world/doors-and-sleep.js';
+import { showToast, bumpStat, floatText, fadeTo, sayDialog, spawnBurst, buildIcons, openDialog } from './ui/dialogs.js';
+import { openBag } from './ui/panels.js';
+import { A, addFriendship, checkQuestProgress, itemDisplayName, renderQuestHud } from './world/doors-and-sleep.js';
 import './world/generation.js';
 import './world/scenes.js';
 import './ui/building-menus.js';
@@ -27,175 +27,175 @@ import './render/entities.js';
 import './render/scene.js';
 import './render/lighting.js';
 
-for (const a in He) a !== "farmer" && a !== "rosa" && (V.npcs[a] = Jt(He[a]));
+for (const a in LOOKS) a !== "farmer" && a !== "rosa" && (spriteLib.npcs[a] = Jt(LOOKS[a]));
 
 addEventListener("resize", Cn);
 
 (addEventListener("gamepadconnected", (a) => {
-    G("Mando conectado: A usar · X herramienta · Y bolsa · B volver");
+    showToast("Mando conectado: A usar · X herramienta · Y bolsa · B volver");
   }),
     document.querySelectorAll(".d").forEach((a) => {
       const o = a.dataset.d;
       a.addEventListener("pointerdown", (t) => {
-        (t.preventDefault(), Q.init(), (STATE.ne = {}), (STATE.ne[o] = 1), ro(), a.classList.add("on"));
+        (t.preventDefault(), audioEngine.init(), (STATE.inputDirs = {}), (STATE.inputDirs[o] = 1), clearButtonHighlight(), a.classList.add("on"));
         try {
           a.releasePointerCapture(t.pointerId);
         } catch {}
       });
       const n = (t) => {
-        (t.preventDefault(), (STATE.ne[o] = 0), a.classList.remove("on"));
+        (t.preventDefault(), (STATE.inputDirs[o] = 0), a.classList.remove("on"));
       };
       (a.addEventListener("pointerup", n),
         a.addEventListener("pointercancel", n),
         a.addEventListener("pointerleave", n));
     }),
-    Ma("dpad").addEventListener("pointermove", (a) => {
+    byId("dpad").addEventListener("pointermove", (a) => {
       if (a.pointerType === "mouse" && !a.buttons) return;
       const o = document.elementFromPoint(a.clientX, a.clientY),
         n = o && o.closest(".d");
-      n && !STATE.ne[n.dataset.d] && ((STATE.ne = {}), (STATE.ne[n.dataset.d] = 1), ro(), n.classList.add("on"));
+      n && !STATE.inputDirs[n.dataset.d] && ((STATE.inputDirs = {}), (STATE.inputDirs[n.dataset.d] = 1), clearButtonHighlight(), n.classList.add("on"));
     }),
-    jn("bA", kt, bt),
-    Ma("quest").addEventListener("pointerdown", (a) => {
-      (a.preventDefault(), (STATE.Lo = STATE.Lo > 0 ? 0 : 6), y());
+    bindHoldButton("bA", kt, releaseCharge),
+    byId("quest").addEventListener("pointerdown", (a) => {
+      (a.preventDefault(), (STATE.questTimer = STATE.questTimer > 0 ? 0 : 6), renderQuestHud());
     }),
-    jn("bB", xt),
-    (Ma("bag").onclick = () => {
-      (Q.init(), !STATE.Wa && !STATE.Oa && P());
+    bindHoldButton("bB", xt),
+    (byId("bag").onclick = () => {
+      (audioEngine.init(), !STATE.dialogOpen && !STATE.onTitle && openBag());
     }));
 
 (addEventListener("keydown", (a) => {
-    Q.init();
-    const o = Ma("dlg").classList.contains("on") || Ma("title").classList.contains("on");
-    if (ot[a.code]) o || ((STATE.ne[ot[a.code]] = 1), a.preventDefault());
+    audioEngine.init();
+    const o = byId("dlg").classList.contains("on") || byId("title").classList.contains("on");
+    if (KEY_DIRECTIONS[a.code]) o || ((STATE.inputDirs[KEY_DIRECTIONS[a.code]] = 1), a.preventDefault());
     else if (!a.repeat && (a.code === "KeyZ" || a.code === "Space" || a.code === "Enter"))
       o || (kt(), a.preventDefault());
     else if (a.code === "KeyX" || a.code === "KeyE") xt();
-    else if (a.code === "KeyQ") vn();
-    else if (a.code === "KeyF") jt();
+    else if (a.code === "KeyQ") cycleTool();
+    else if (a.code === "KeyF") toggleFullscreen();
     else if (a.code === "KeyC" || a.code === "Escape")
-      if (Ma("dlg").classList.contains("on")) {
-        const n = Ma("dlgp").querySelector(".btns .b");
+      if (byId("dlg").classList.contains("on")) {
+        const n = byId("dlgp").querySelector(".btns .b");
         n && n.click();
-      } else !STATE.Wa && !STATE.Oa && P();
+      } else !STATE.dialogOpen && !STATE.onTitle && openBag();
   }),
     addEventListener("keyup", (a) => {
-      (ot[a.code] && (STATE.ne[ot[a.code]] = 0),
-        (a.code === "KeyZ" || a.code === "Space" || a.code === "Enter") && bt());
+      (KEY_DIRECTIONS[a.code] && (STATE.inputDirs[KEY_DIRECTIONS[a.code]] = 0),
+        (a.code === "KeyZ" || a.code === "Space" || a.code === "Enter") && releaseCharge());
     }),
     addEventListener("blur", () => {
-      ((STATE.ne = {}), ro());
+      ((STATE.inputDirs = {}), clearButtonHighlight());
     }),
-    new ResizeObserver($n).observe(Ia),
+    new ResizeObserver(resizeCanvas).observe(gameCanvas),
     (() => {
       const a = document.documentElement.style;
-      for (const o in V.frames)
-        (a.setProperty("--f-" + o, `url(${V.url(V.frames[o], 3)})`),
-          a.setProperty("--f2-" + o, `url(${V.url(V.frames[o], 2)})`));
-      for (const o in V.orbs) a.setProperty("--o-" + o, `url(${V.url(V.orbs[o], 4)})`);
+      for (const o in spriteLib.frames)
+        (a.setProperty("--f-" + o, `url(${spriteLib.url(spriteLib.frames[o], 3)})`),
+          a.setProperty("--f2-" + o, `url(${spriteLib.url(spriteLib.frames[o], 2)})`));
+      for (const o in spriteLib.orbs) a.setProperty("--o-" + o, `url(${spriteLib.url(spriteLib.orbs[o], 4)})`);
     })(),
     location.search.includes("debug") &&
       (window.__vs = {
         get G() {
-          return STATE.e;
+          return STATE.game;
         },
         get P() {
-          return STATE.C;
+          return STATE.player;
         },
         get npcs() {
-          return STATE.Be;
+          return STATE.npcs;
         },
         get fishing() {
-          return STATE.Xa;
+          return STATE.fishing;
         },
         sleep: (a) => A(a),
         get R() {
-          return STATE.Qa;
+          return STATE.romance;
         },
         get P4() {
-          return STATE.Ba;
+          return STATE.phase4;
         },
       }),
-    (Ma("logoimg").src = V.url(oc(), 4)),
-    (STATE.se = bc({
+    (byId("logoimg").src = spriteLib.url(oc(), 4)),
+    (STATE.farmBuildings = bc({
       get G() {
-        return STATE.e;
+        return STATE.game;
       },
       get P() {
-        return STATE.C;
+        return STATE.player;
       },
-      ctx: q,
-      AUD: Q,
-      toast: G,
-      float: U,
-      emit: ta,
-      lift: Pe,
-      shipValue: ht,
-      checkQuest: i,
-      dayId: ee,
-      fillTrough: Da,
+      ctx: gameCtx,
+      AUD: audioEngine,
+      toast: showToast,
+      float: floatText,
+      emit: spawnBurst,
+      lift: holdItem,
+      shipValue: shipItem,
+      checkQuest: checkQuestProgress,
+      dayId: dayNumber,
+      fillTrough: feedTrough,
       animalAct: fa,
       incubate: rn,
-      tool: () => pe[STATE.e.tool].id,
-      demo: () => STATE.Oa,
+      tool: () => TOOLS[STATE.game.tool].id,
+      demo: () => STATE.onTitle,
     })),
-    (STATE.Ba = cc({
+    (STATE.phase4 = cc({
       get G() {
-        return STATE.e;
+        return STATE.game;
       },
       get P() {
-        return STATE.C;
+        return STATE.player;
       },
-      ctx: q,
-      NPCS: ve,
-      ICON: pa,
-      AUD: Q,
-      CROPS: La,
-      ITEMS: le,
-      WNAME: An,
-      say: h,
-      dialog: ya,
-      toast: G,
-      addFr: D,
-      dayId: ee,
-      wd: Ft,
-      float: U,
-      emit: ta,
-      save: k,
-      stat: R,
-      checkAch: Le,
+      ctx: gameCtx,
+      NPCS: NPC_LIST,
+      ICON: ICON_URLS,
+      AUD: audioEngine,
+      CROPS: CROP_DEFS,
+      ITEMS: ITEM_DEFS,
+      WNAME: WEATHER_NAMES,
+      say: sayDialog,
+      dialog: openDialog,
+      toast: showToast,
+      addFr: addFriendship,
+      dayId: dayNumber,
+      wd: weekday,
+      float: floatText,
+      emit: spawnBurst,
+      save: saveGame,
+      stat: bumpStat,
+      checkAch: checkAchievements,
       powerBerry: Ke,
-      itemName: oa,
-      nextFest: on,
-      $: Ma,
+      itemName: itemDisplayName,
+      nextFest: nextFestival,
+      $: byId,
       fireworks: (a) => {
-        STATE.at = a;
+        STATE.fireworkTime = a;
       },
     })),
-    (STATE.Qa = nc({
+    (STATE.romance = nc({
       get G() {
-        return STATE.e;
+        return STATE.game;
       },
-      NPCS: ve,
-      ICON: pa,
-      AUD: Q,
-      say: h,
-      dialog: ya,
-      fade: b,
-      toast: G,
-      addFr: D,
-      dayId: ee,
-      float: U,
-      emit: ta,
-      save: k,
-      checkAch: Le,
+      NPCS: NPC_LIST,
+      ICON: ICON_URLS,
+      AUD: audioEngine,
+      say: sayDialog,
+      dialog: openDialog,
+      fade: fadeTo,
+      toast: showToast,
+      addFr: addFriendship,
+      dayId: dayNumber,
+      float: floatText,
+      emit: spawnBurst,
+      save: saveGame,
+      checkAch: checkAchievements,
       giftPick: xa,
-      $: Ma,
+      $: byId,
     })),
-    V.shopBack(),
-    V.shopFront(),
+    spriteLib.shopBack(),
+    spriteLib.shopFront(),
     _s(),
-    v(),
-    $n(),
-    lo(),
-    requestAnimationFrame(Sn));
+    buildIcons(),
+    resizeCanvas(),
+    showTitle(),
+    requestAnimationFrame(gameLoop));

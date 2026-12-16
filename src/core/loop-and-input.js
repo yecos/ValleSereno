@@ -1,71 +1,71 @@
 // Arranque de interfaz, bucle principal, tamaño y punteros.
 // Extraído de game.js; los nombres internos siguen minificados.
-import { Q } from '../audio/audio.js';
-import { Fo } from '../platform/platform.js';
+import { audioEngine } from '../audio/audio.js';
+import { desktopAdapter } from '../platform/platform.js';
 import { S } from '../render/character.js';
 import { st } from '../render/color.js';
-import { V } from '../render/sprites.js';
+import { spriteLib } from '../render/sprites.js';
 import { tc } from '../render/title.js';
 import { STATE } from './store.js';
-import { d, k, x } from './save.js';
-import { $e, Dt, Et, Ia, La, Ma, Oe, pa, pe, q, u } from './state.js';
-import { tr } from '../render/lighting.js';
-import { Zs } from '../render/scene.js';
-import { Le, bt, vs } from '../systems/farm.js';
-import { Hs, Os, vn, xt } from '../systems/mine-and-fishing.js';
+import { loadGame, saveGame, hasSave } from './save.js';
+import { maxStamina, WATER_CAPACITY, WEEKDAY_NAMES, gameCanvas, CROP_DEFS, byId, SEASON_NAMES, ICON_URLS, TOOLS, gameCtx, TILE } from './state.js';
+import { drawWeather } from '../render/lighting.js';
+import { renderScene } from '../render/scene.js';
+import { checkAchievements, releaseCharge, nameDogDialog } from '../systems/farm.js';
+import { Hs, updateFishing, cycleTool, xt } from '../systems/mine-and-fishing.js';
 import { kt } from '../systems/tools.js';
-import { G, Sa, b, h, ya, z } from '../ui/dialogs.js';
-import { P, ha, na } from '../ui/panels.js';
-import { y } from '../world/doors-and-sleep.js';
-import { T } from '../world/generation.js';
-import { _o, pt } from '../world/scenes.js';
+import { showToast, closeDialog, fadeTo, sayDialog, openDialog, formatTime } from '../ui/dialogs.js';
+import { openBag, openHelp, openOptions } from '../ui/panels.js';
+import { renderQuestHud } from '../world/doors-and-sleep.js';
+import { generateFarm } from '../world/generation.js';
+import { invalidateTerrain, syncSceneMap } from '../world/scenes.js';
 
-export const $t = function () {
-      if (!STATE.e) return;
-      ((Ma("date").textContent = `${Oe[STATE.e.season]} ${STATE.e.day} · ${Et[(STATE.e.day - 1) % 7]}`),
-        (Ma("clock").textContent = z(STATE.e.min)),
-        (Ma("money").textContent = STATE.e.money.toLocaleString("es-CO") + " G"));
-      const a = Ma("stbar");
-      ((a.style.width = (STATE.e.st / $e()) * 100 + "%"),
-        a.classList.toggle("low", STATE.e.st < 25),
-        (Ma("fatbar").style.width = (STATE.e.fat || 0) + "%"));
-      const o = Ma("stline").querySelector("span");
-      ((o.textContent = STATE.e.fat >= 50 ? "Cansado" : "Energía"),
-        o.classList.toggle("tired", STATE.e.fat >= 50),
-        Le());
-      const n = STATE.Ba.weatherIcon() || STATE.e.weather;
-      STATE.Yn !== n && ((STATE.Yn = n), (Ma("wicon").src = pa[n]));
-      const t = Math.floor(STATE.e.min / 10);
-      (t !== STATE.Qn && ((STATE.Qn = t), (Ma("dial").src = V.url(tc(STATE.e.min), 3))),
-        STATE.Kn !== STATE.e.season && ((STATE.Kn = STATE.e.season), (Ma("sicon").src = pa["s" + STATE.e.season])));
-      const s = pe[STATE.e.tool];
-      ((Ma("ticon").src = pa[s.id === "semillas" && STATE.e.seeds[STATE.e.sel] ? STATE.e.sel : s.id]),
-        (Ma("tname").textContent = STATE.Ba.toolName(s.id, s.n)),
-        (Ma("toolsub").textContent =
+export const updateHud = function () {
+      if (!STATE.game) return;
+      ((byId("date").textContent = `${SEASON_NAMES[STATE.game.season]} ${STATE.game.day} · ${WEEKDAY_NAMES[(STATE.game.day - 1) % 7]}`),
+        (byId("clock").textContent = formatTime(STATE.game.min)),
+        (byId("money").textContent = STATE.game.money.toLocaleString("es-CO") + " G"));
+      const a = byId("stbar");
+      ((a.style.width = (STATE.game.st / maxStamina()) * 100 + "%"),
+        a.classList.toggle("low", STATE.game.st < 25),
+        (byId("fatbar").style.width = (STATE.game.fat || 0) + "%"));
+      const o = byId("stline").querySelector("span");
+      ((o.textContent = STATE.game.fat >= 50 ? "Cansado" : "Energía"),
+        o.classList.toggle("tired", STATE.game.fat >= 50),
+        checkAchievements());
+      const n = STATE.phase4.weatherIcon() || STATE.game.weather;
+      STATE.hudWeatherIcon !== n && ((STATE.hudWeatherIcon = n), (byId("wicon").src = ICON_URLS[n]));
+      const t = Math.floor(STATE.game.min / 10);
+      (t !== STATE.hudDialFrame && ((STATE.hudDialFrame = t), (byId("dial").src = spriteLib.url(tc(STATE.game.min), 3))),
+        STATE.hudSeasonIcon !== STATE.game.season && ((STATE.hudSeasonIcon = STATE.game.season), (byId("sicon").src = ICON_URLS["s" + STATE.game.season])));
+      const s = TOOLS[STATE.game.tool];
+      ((byId("ticon").src = ICON_URLS[s.id === "semillas" && STATE.game.seeds[STATE.game.sel] ? STATE.game.sel : s.id]),
+        (byId("tname").textContent = STATE.phase4.toolName(s.id, s.n)),
+        (byId("toolsub").textContent =
           s.id === "regadera"
-            ? `Agua ${STATE.e.water}/${Dt[STATE.e.lvl.regadera]}`
+            ? `Agua ${STATE.game.water}/${WATER_CAPACITY[STATE.game.lvl.regadera]}`
             : s.id === "semillas"
-              ? STATE.e.seeds[STATE.e.sel]
-                ? `${La[STATE.e.sel].n} ×${STATE.e.seeds[STATE.e.sel]}`
+              ? STATE.game.seeds[STATE.game.sel]
+                ? `${CROP_DEFS[STATE.game.sel].n} ×${STATE.game.seeds[STATE.game.sel]}`
                 : "Sin semillas"
               : s.d),
-        y());
+        renderQuestHud());
     };
 
-export const Sn = function (a) {
-      const o = Math.min(0.05, (a - STATE.Xn) / 1e3);
-      ((STATE.Xn = a),
-        sr(o),
-        STATE.e &&
-          (pt(),
-          STATE.Oa ? (STATE.e.min = 360 + Math.floor((((a / 1e3) * 14) % 960) / 5) * 5) : STATE.Wa || Os(o),
+export const gameLoop = function (a) {
+      const o = Math.min(0.05, (a - STATE.lastFrameTime) / 1e3);
+      ((STATE.lastFrameTime = a),
+        pollGamepad(o),
+        STATE.game &&
+          (syncSceneMap(),
+          STATE.onTitle ? (STATE.game.min = 360 + Math.floor((((a / 1e3) * 14) % 960) / 5) * 5) : STATE.dialogOpen || updateFishing(o),
           Hs(o),
-          Zs(o),
-          tr(o),
-          (STATE.Qt -= o),
-          STATE.Qt <= 0 && ($t(), (STATE.Qt = 0.2))),
-        STATE.Qo > 0 && ((STATE.Qo -= o), STATE.Qo <= 0 && Ma("toast").classList.remove("on")),
-        requestAnimationFrame(Sn));
+          renderScene(o),
+          drawWeather(o),
+          (STATE.hudTimer -= o),
+          STATE.hudTimer <= 0 && (updateHud(), (STATE.hudTimer = 0.2))),
+        STATE.toastTimer > 0 && ((STATE.toastTimer -= o), STATE.toastTimer <= 0 && byId("toast").classList.remove("on")),
+        requestAnimationFrame(gameLoop));
     };
 
 export const Cn = function () {
@@ -77,21 +77,21 @@ export const Cn = function () {
         document.body.classList.toggle("wide", o || n));
     };
 
-export const $n = function () {
+export const resizeCanvas = function () {
       Cn();
-      const a = Ia.getBoundingClientRect(),
+      const a = gameCanvas.getBoundingClientRect(),
         o = Math.min(window.devicePixelRatio || 1, 3);
-      ((Ia.width = Math.max(1, Math.round(a.width * o))),
-        (Ia.height = Math.max(1, Math.round(a.height * o))));
+      ((gameCanvas.width = Math.max(1, Math.round(a.width * o))),
+        (gameCanvas.height = Math.max(1, Math.round(a.height * o))));
       const n = document.body.classList.contains("wide"),
         t = n ? (document.body.classList.contains("desk") ? 24 : 18) : 11.5;
-      ((STATE.ca = Math.max(2, Math.round(Ia.width / (u * t)))),
-        (STATE.ca = Math.max(2, Math.min(STATE.ca, Math.floor(Ia.height / (u * 8.5))))),
-        (q.imageSmoothingEnabled = !1));
+      ((STATE.zoom = Math.max(2, Math.round(gameCanvas.width / (TILE * t)))),
+        (STATE.zoom = Math.max(2, Math.min(STATE.zoom, Math.floor(gameCanvas.height / (TILE * 8.5))))),
+        (gameCtx.imageSmoothingEnabled = !1));
     };
 
-export const jt = function () {
-      if (!Fo.fullscreen())
+export const toggleFullscreen = function () {
+      if (!desktopAdapter.fullscreen())
         try {
           document.fullscreenElement
             ? document.exitFullscreen()
@@ -101,25 +101,25 @@ export const jt = function () {
               )
                 .call(document.documentElement)
                 .catch(() =>
-                  G(
+                  showToast(
                     "Este navegador no permite pantalla completa aquí. Abre el juego en su propia pestaña.",
                   ),
                 );
         } catch {
-          G("Este navegador no permite pantalla completa aquí.");
+          showToast("Este navegador no permite pantalla completa aquí.");
         }
     };
 
 export const nr = function () {
-      const a = Ma("title").classList.contains("on")
-        ? Ma("title")
-        : Ma("dlg").classList.contains("on")
-          ? Ma("dlgp")
+      const a = byId("title").classList.contains("on")
+        ? byId("title")
+        : byId("dlg").classList.contains("on")
+          ? byId("dlgp")
           : null;
       return a ? [...a.querySelectorAll("button:not([disabled]),input")] : [];
     };
 
-export const sr = function (a) {
+export const pollGamepad = function (a) {
       const o = navigator.getGamepads ? navigator.getGamepads() : [];
       let n = null;
       for (const H of o)
@@ -145,27 +145,27 @@ export const sr = function (a) {
           start: t(9),
           back: t(8),
         },
-        $ = (H) => m[H] && !STATE.Xt[H];
-      (m.up || m.down || m.left || m.right || m.a || m.start) && Q.init();
+        $ = (H) => m[H] && !STATE.padPrev[H];
+      (m.up || m.down || m.left || m.right || m.a || m.start) && audioEngine.init();
       const j = nr();
       if (j.length) {
-        ((STATE.ne = {}), (STATE.ko -= a));
+        ((STATE.inputDirs = {}), (STATE.padRepeatTimer -= a));
         let H = j.indexOf(document.activeElement);
         const L = m.up || m.left ? -1 : m.down || m.right ? 1 : 0,
           N = document.activeElement;
         if (
-          (L && N && N.type === "range" && (m.left || m.right) && STATE.ko <= 0
+          (L && N && N.type === "range" && (m.left || m.right) && STATE.padRepeatTimer <= 0
             ? ((N.value = +N.value + (m.right ? 0.05 : -0.05)),
               N.dispatchEvent(new Event("input")),
-              (STATE.ko = 0.12))
+              (STATE.padRepeatTimer = 0.12))
             : L &&
-              STATE.ko <= 0 &&
+              STATE.padRepeatTimer <= 0 &&
               ((H = H < 0 ? 0 : (H + L + j.length) % j.length),
               j[H].focus(),
               j[H].scrollIntoView({ block: "nearest" }),
-              (STATE.ko = 0.18),
-              Q.sfx("blip")),
-          L || (STATE.ko = 0),
+              (STATE.padRepeatTimer = 0.18),
+              audioEngine.sfx("blip")),
+          L || (STATE.padRepeatTimer = 0),
           $("a"))
         ) {
           const ea =
@@ -174,30 +174,30 @@ export const sr = function (a) {
               : j[0];
           ea && ea.click && ea.click();
         }
-        if ($("b") && Ma("dlg").classList.contains("on")) {
-          const ea = Ma("dlgp").querySelector(".btns .b");
+        if ($("b") && byId("dlg").classList.contains("on")) {
+          const ea = byId("dlgp").querySelector(".btns .b");
           ea && ea.click();
         }
       } else
-        !STATE.Wa &&
-          !STATE.Oa &&
-          ((STATE.ne = { up: m.up, down: m.down, left: m.left, right: m.right }),
+        !STATE.dialogOpen &&
+          !STATE.onTitle &&
+          ((STATE.inputDirs = { up: m.up, down: m.down, left: m.left, right: m.right }),
           $("a") && kt(),
-          !m.a && STATE.Xt.a && bt(),
+          !m.a && STATE.padPrev.a && releaseCharge(),
           ($("x") || $("rb") || $("b")) && xt(),
-          $("lb") && vn(),
-          ($("y") || $("start")) && P());
-      STATE.Xt = m;
+          $("lb") && cycleTool(),
+          ($("y") || $("start")) && openBag());
+      STATE.padPrev = m;
     };
 
-export const ro = function () {
+export const clearButtonHighlight = function () {
       document.querySelectorAll(".d.on").forEach((a) => a.classList.remove("on"));
     };
 
-export const jn = function (a, o, n) {
-      const t = Ma(a);
+export const bindHoldButton = function (a, o, n) {
+      const t = byId(a);
       (t.addEventListener("pointerdown", (s) => {
-        (s.preventDefault(), Q.init(), t.classList.add("on"), o());
+        (s.preventDefault(), audioEngine.init(), t.classList.add("on"), o());
       }),
         ["pointerup", "pointercancel", "pointerleave"].forEach((s) =>
           t.addEventListener(s, () => {
@@ -206,10 +206,10 @@ export const jn = function (a, o, n) {
         ));
     };
 
-export const lo = function () {
-      ((STATE.Oa = !0), T(!0), (STATE.Wa = !0), Ma("dlg").classList.remove("on"));
-      const a = x(),
-        o = Ma("title");
+export const showTitle = function () {
+      ((STATE.onTitle = !0), generateFarm(!0), (STATE.dialogOpen = !0), byId("dlg").classList.remove("on"));
+      const a = hasSave(),
+        o = byId("title");
       ((o.querySelector(".tb").innerHTML =
         `${a ? '<button class="b pri" id="tC">Continuar</button>' : ""}<button class="b${a ? "" : " pri"}" id="tN">Nueva partida</button><button class="b" id="tH">Cómo jugar</button><button class="b" id="tO">Opciones</button>`),
         o.classList.add("on"),
@@ -217,51 +217,51 @@ export const lo = function () {
       const n = () => {
         (o.classList.remove("on"),
           document.body.classList.remove("ontitle"),
-          (STATE.Oa = !1),
-          _o(),
-          (STATE.po = []),
-          (STATE.Go = []),
-          (STATE.Zo = []),
-          (STATE.Jo = []));
+          (STATE.onTitle = !1),
+          invalidateTerrain(),
+          (STATE.butterflies = []),
+          (STATE.clouds = []),
+          (STATE.weatherParticles = []),
+          (STATE.petals = []));
       };
       (a &&
-        (Ma("tC").onclick = () => {
-          (Q.init(),
-            Q.sfx("menu"),
-            b("", () => {
-              (n(), d(), Sa(), G(`${Oe[STATE.e.season]} ${STATE.e.day}. ¡Bienvenido de vuelta!`));
+        (byId("tC").onclick = () => {
+          (audioEngine.init(),
+            audioEngine.sfx("menu"),
+            fadeTo("", () => {
+              (n(), loadGame(), closeDialog(), showToast(`${SEASON_NAMES[STATE.game.season]} ${STATE.game.day}. ¡Bienvenido de vuelta!`));
             }));
         }),
-        (Ma("tN").onclick = () => {
-          (Q.init(), Q.sfx("menu"));
+        (byId("tN").onclick = () => {
+          (audioEngine.init(), audioEngine.sfx("menu"));
           const t = () =>
-            b("", () => {
+            fadeTo("", () => {
               (n(),
-                T(!1),
-                k(),
+                generateFarm(!1),
+                saveGame(),
                 setTimeout(
                   () =>
-                    h(
+                    sayDialog(
                       "Doña Rosa",
                       "¡Bienvenido al valle! Tu abuelo te dejó esta granja. Limpia el campo, siembra estos nabos y ven a verme a la tienda cuando quieras.",
-                      [{ t: "¡Gracias!", f: () => vs() }],
-                      pa.rosa,
+                      [{ t: "¡Gracias!", f: () => nameDogDialog() }],
+                      ICON_URLS.rosa,
                     ),
                   500,
                 ));
             });
           a
             ? (o.classList.remove("on"),
-              ya("<h2>¿Empezar de nuevo?</h2><p>Se borrará tu partida guardada.</p>", [
+              openDialog("<h2>¿Empezar de nuevo?</h2><p>Se borrará tu partida guardada.</p>", [
                 { t: "Sí, empezar", f: t },
-                { t: "Volver", f: lo },
+                { t: "Volver", f: showTitle },
               ]))
             : t();
         }),
-        (Ma("tH").onclick = () => {
-          (Q.init(), o.classList.remove("on"), ha(!0));
+        (byId("tH").onclick = () => {
+          (audioEngine.init(), o.classList.remove("on"), openHelp(!0));
         }),
-        (Ma("tO").onclick = () => {
-          (Q.init(), o.classList.remove("on"), na(!0));
+        (byId("tO").onclick = () => {
+          (audioEngine.init(), o.classList.remove("on"), openOptions(!0));
         }));
     };

@@ -1,5 +1,5 @@
 // Render: sprites procedurales, paletas e iconos (canvas). Extraído sin cambios.
-export const V = (() => {
+export const spriteLib = (() => {
   const l = "#2b1a10";
   function c(E, O) {
     const D = document.createElement("canvas");
@@ -743,7 +743,7 @@ export const V = (() => {
   };
 })();
 (() => {
-  const { cnv: l, paint: c, outline: T } = V;
+  const { cnv: l, paint: c, outline: T } = spriteLib;
   function M(g) {
     return () => ((g = (g * 16807) % 2147483647), (g - 1) / 2147483646);
   }
@@ -1071,8 +1071,8 @@ export const V = (() => {
         ),
       ),
     );
-  (Object.assign(V, { rocks2: P, moss: aa, weeds2: ha }),
-    Object.assign(V, {
+  (Object.assign(spriteLib, { rocks2: P, moss: aa, weeds2: ha }),
+    Object.assign(spriteLib, {
       orbs: ta,
       trees2: R,
       blades: z,
@@ -1084,8 +1084,8 @@ export const V = (() => {
     }));
 })();
 (() => {
-  const { cnv: l, paint: c, outline: T, disc: M, person: k, FARMER: d, flip: x } = V;
-  V.h3;
+  const { cnv: l, paint: c, outline: T, disc: M, person: k, FARMER: d, flip: x } = spriteLib;
+  spriteLib.h3;
   function Z(f, p, A, W, _, K, oa, B) {
     for (let sa = W; sa <= _; sa++) {
       const ia = (sa - W) / (_ - W),
@@ -1548,7 +1548,7 @@ export const V = (() => {
   const y = c(4, 5, (f) => {
     (f(1, 0, 2, 2, "#e8414a"), f(0, 2, 4, 2, "#ffffff"), f(1, 4, 2, 1, "#2b1a10"));
   });
-  (Object.assign(V, {
+  (Object.assign(spriteLib, {
     building: F,
     statue: h,
     trough: b,
@@ -1559,10 +1559,10 @@ export const V = (() => {
     ICON3: i,
     bobber: y,
   }),
-    Object.assign(V.TOOLART, { cana: i.cana, ordenadora: i.ordenadora, tijeras: i.tijeras }));
+    Object.assign(spriteLib.TOOLART, { cana: i.cana, ordenadora: i.ordenadora, tijeras: i.tijeras }));
 })();
 (() => {
-  const { cnv: l, paint: c, outline: T, disc: M, flip: k } = V,
+  const { cnv: l, paint: c, outline: T, disc: M, flip: k } = spriteLib,
     d = T(
       c(14, 9, (v) => {
         (v(1, 4, 12, 2, "#8a5a32"),
@@ -1761,7 +1761,7 @@ export const V = (() => {
     Sa = { right: [va(0), va(1)], left: [k(va(0)), k(va(1))] },
     F = { right: z, left: z.map(k) },
     h = {};
-  (Object.assign(V, {
+  (Object.assign(spriteLib, {
     branch: d,
     stump: x,
     siloS: (v) => h[v] || (h[v] = Z(v)),
@@ -1772,10 +1772,10 @@ export const V = (() => {
     steam: U,
     ICON4: ta,
   }),
-    Object.assign(V.TOOLART, { hoz: ta.hoz, hacha: ta.hacha, cepillo: ta.cepillo }));
+    Object.assign(spriteLib.TOOLART, { hoz: ta.hoz, hacha: ta.hacha, cepillo: ta.cepillo }));
 })();
 (() => {
-  const { cnv: l, paint: c, outline: T, disc: M, person: k, FARMER: d, flip: x } = V;
+  const { cnv: l, paint: c, outline: T, disc: M, person: k, FARMER: d, flip: x } = spriteLib;
   function Z(g, i, y, f, p, A, W, _) {
     for (let K = f; K <= p; K++) {
       const oa = (K - f) / (p - f),
@@ -2192,8 +2192,8 @@ export const V = (() => {
     carmen: P("#e8e8e8", "#8a5a7a", "#c8b8a8", { r: "#e8e8e8" }),
     pablo: P("#e8892e", "#3c9ad8", "#ffe066"),
   };
-  for (const g in ha) V.npcs[g] = k(ha[g]);
-  Object.assign(V, {
+  for (const g in ha) spriteLib.npcs[g] = k(ha[g]);
+  Object.assign(spriteLib, {
     district: ta,
     palm: ya,
     bridge: Sa,

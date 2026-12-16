@@ -1,7 +1,7 @@
 // Sprites del personaje y retratos (paleta, caminar, retrato).
 // Extraído de main.js sin cambios de lógica; nombres aún minificados.
 import { be, ct, it, ke, ns } from './color.js';
-import { V } from './sprites.js';
+import { spriteLib } from './sprites.js';
 
 function ss(l) {
   const c = {};
@@ -24,7 +24,7 @@ function ss(l) {
 const _i = 16,
   Yi = 25;
 function Ki(l, c, T) {
-  const M = V.cnv(_i, Yi),
+  const M = spriteLib.cnv(_i, Yi),
     k = M.getContext("2d"),
     d = ss(l),
     x = (b, v, w, P, aa) => {
@@ -260,18 +260,18 @@ function Ki(l, c, T) {
   return M;
 }
 const Qi = (l) => {
-  const c = V.cnv(l.width, l.height),
+  const c = spriteLib.cnv(l.width, l.height),
     T = c.getContext("2d");
   return (T.translate(l.width, 0), T.scale(-1, 1), T.drawImage(l, 0, 0), c);
 };
 function Jt(l) {
   const c = {};
   for (const T of ["down", "up", "side"])
-    c[T] = [0, 1, 2, 3].map((M) => V.outline(Ki(l, T, M), ns));
+    c[T] = [0, 1, 2, 3].map((M) => spriteLib.outline(Ki(l, T, M), ns));
   return ((c.right = c.side), (c.left = c.side.map(Qi)), c);
 }
 function lt(l) {
-  const c = V.cnv(40, 40),
+  const c = spriteLib.cnv(40, 40),
     T = c.getContext("2d"),
     M = ss(l),
     k = (G, R, va, z, I) => {
@@ -376,6 +376,6 @@ function lt(l) {
   return (k(0, 0, 40, 1, "rgba(0,0,0,.15)"), k(0, 39, 40, 1, "rgba(0,0,0,.15)"), c);
 }
 const S = 16,
-  { cnv: Xi, paint: Zt, outline: Rt, disc: nt } = V;
+  { cnv: Xi, paint: Zt, outline: Rt, disc: nt } = spriteLib;
 
 export { Jt, Rt, S, Xi, Zt, lt, nt };

@@ -1,51 +1,51 @@
 // Terreno de la granja, incubadora, huevos y mascota.
 // Extraído de game.js; los nombres internos siguen minificados.
-import { Q } from '../audio/audio.js';
-import { Fo } from '../platform/platform.js';
+import { audioEngine } from '../audio/audio.js';
+import { desktopAdapter } from '../platform/platform.js';
 import { st } from '../render/color.js';
-import { V } from '../render/sprites.js';
+import { spriteLib } from '../render/sprites.js';
 import { STATE } from '../core/store.js';
-import { k } from '../core/save.js';
-import { $e, Do, En, In, La, Ma, Ro, Wt, Xe, ee, pa, u, ve } from '../core/state.js';
-import { $o } from './mine-and-fishing.js';
-import { so } from '../ui/building-menus.js';
-import { G, R, U, b, h, ta, va, ya } from '../ui/dialogs.js';
-import { B, D, E, i, oa } from '../world/doors-and-sleep.js';
+import { saveGame } from '../core/save.js';
+import { maxStamina, bagCapacity, SOLID_TILES, cropIconCache, CROP_DEFS, byId, DIR_VECTORS, npcNear, ACHIEVEMENTS, dayNumber, ICON_URLS, TILE, NPC_LIST } from '../core/state.js';
+import { canStandAt } from './mine-and-fishing.js';
+import { facingTile } from '../ui/building-menus.js';
+import { showToast, bumpStat, floatText, fadeTo, sayDialog, spawnBurst, bagCount, openDialog } from '../ui/dialogs.js';
+import { itemSellPrice, addFriendship, friendHearts, checkQuestProgress, itemDisplayName } from '../world/doors-and-sleep.js';
 
-export const Le = function () {
-      if (!(!STATE.e || STATE.Oa)) {
-        for (const [a, o] of Xe)
-          if (!STATE.e.ach[a] && Xe.find((n) => n[0] === a)[3]()) {
-            ((STATE.e.ach[a] = ee()),
-              Fo.achievement(a),
-              Q.sfx("mision"),
-              G(`Logro desbloqueado: ${o}`),
-              ta("spark", STATE.C.x, STATE.C.y - 14, 10));
+export const checkAchievements = function () {
+      if (!(!STATE.game || STATE.onTitle)) {
+        for (const [a, o] of ACHIEVEMENTS)
+          if (!STATE.game.ach[a] && ACHIEVEMENTS.find((n) => n[0] === a)[3]()) {
+            ((STATE.game.ach[a] = dayNumber()),
+              desktopAdapter.achievement(a),
+              audioEngine.sfx("mision"),
+              showToast(`Logro desbloqueado: ${o}`),
+              spawnBurst("spark", STATE.player.x, STATE.player.y - 14, 10));
             return;
           }
       }
     };
 
-export const tn = function () {
-      const a = Xe.filter((o) => STATE.e.ach[o[0]]).length;
-      ya(
-        `<h2>Logros</h2><p class="foot">${a} de ${Xe.length} desbloqueados</p><ul class="ach">${Xe.map(([o, n, t]) => `<li class="${STATE.e.ach[o] ? "on" : ""}"><b>${n}</b><small>${t}</small></li>`).join("")}</ul>`,
+export const openAchievements = function () {
+      const a = ACHIEVEMENTS.filter((o) => STATE.game.ach[o[0]]).length;
+      openDialog(
+        `<h2>Logros</h2><p class="foot">${a} de ${ACHIEVEMENTS.length} desbloqueados</p><ul class="ach">${ACHIEVEMENTS.map(([o, n, t]) => `<li class="${STATE.game.ach[o] ? "on" : ""}"><b>${n}</b><small>${t}</small></li>`).join("")}</ul>`,
         [{ t: "Cerrar" }],
       );
     };
 
 export const us = function () {
-      const a = Xe.filter((s) => STATE.e.ach[s[0]]).length,
-        o = ve.reduce((s, r) => s + E(r.id), 0),
+      const a = ACHIEVEMENTS.filter((s) => STATE.game.ach[s[0]]).length,
+        o = NPC_LIST.reduce((s, r) => s + friendHearts(r.id), 0),
         n =
-          Math.min(40, Math.floor(STATE.e.total / 2e4)) +
+          Math.min(40, Math.floor(STATE.game.total / 2e4)) +
           a * 3 +
-          STATE.e.animals.length * 2 +
-          STATE.e.hens.length +
+          STATE.game.animals.length * 2 +
+          STATE.game.hens.length +
           Math.floor(o / 2) +
-          (STATE.e.house || 0) * 3 +
-          (STATE.e.rom && STATE.e.rom.spouse ? 8 : 0) +
-          (STATE.e.rom && STATE.e.rom.child ? 6 : 0),
+          (STATE.game.house || 0) * 3 +
+          (STATE.game.rom && STATE.game.rom.spouse ? 8 : 0) +
+          (STATE.game.rom && STATE.game.rom.child ? 6 : 0),
         t =
           n >= 170
             ? "Leyenda del valle"
@@ -55,14 +55,14 @@ export const us = function () {
                 ? "Buen granjero"
                 : "Aprendiz con corazón";
       return (
-        (STATE.e.ended = !0),
+        (STATE.game.ended = !0),
         `<h2>Carta del abuelo</h2><p>Querido nieto: han pasado tres años desde que te dejé la granja. Los vecinos me escriben y me cuentan todo.</p>
-    <ul class="cal"><li>Ganancias totales: <b>${STATE.e.total.toLocaleString("es-CO")} G</b></li><li>Logros: <b>${a} de ${Xe.length}</b></li><li>Animales: <b>${STATE.e.animals.length + STATE.e.hens.length}</b></li><li>Corazones con los vecinos: <b>${o}</b></li></ul>
-    ${STATE.Qa.evalLine() ? `<p>${STATE.Qa.evalLine()}</p>` : ""}<p>Para mí eres: <b class="rank">${t}</b></p><p>Gracias por cuidar esta tierra. Ahora es tuya para siempre. Sigue sembrando.</p>`
+    <ul class="cal"><li>Ganancias totales: <b>${STATE.game.total.toLocaleString("es-CO")} G</b></li><li>Logros: <b>${a} de ${ACHIEVEMENTS.length}</b></li><li>Animales: <b>${STATE.game.animals.length + STATE.game.hens.length}</b></li><li>Corazones con los vecinos: <b>${o}</b></li></ul>
+    ${STATE.romance.evalLine() ? `<p>${STATE.romance.evalLine()}</p>` : ""}<p>Para mí eres: <b class="rank">${t}</b></p><p>Gracias por cuidar esta tierra. Ahora es tuya para siempre. Sigue sembrando.</p>`
       );
     };
 
-export const nn = function (a) {
+export const migrateToV4 = function (a) {
       ((a.v = 4),
         (a.wood = a.wood || 0),
         (a.bagLv = a.bagLv || 0),
@@ -73,7 +73,7 @@ export const nn = function (a) {
         (a.ground = a.ground || []),
         (a.lvl = Object.assign({ hoz: 1, hacha: 1 }, a.lvl)));
       for (const o of ["hoz", "hacha"]) a.own.includes(o) || a.own.push(o);
-      ((a.dog = a.dog || { name: "Canelo", aff: 10, x: 6 * u + 8, y: 5 * u + 8, petted: !1 }),
+      ((a.dog = a.dog || { name: "Canelo", aff: 10, x: 6 * TILE + 8, y: 5 * TILE + 8, petted: !1 }),
         (a.horse = a.horse || null));
     };
 
@@ -161,121 +161,121 @@ export const sn = function (a) {
       if (a[7][24].k !== "bld") for (let o = 7; o <= 9; o++) a[o][24] = { k: "bld", b: "silo" };
     };
 
-export const ut = function (a) {
-      return La[a]
-        ? In[a] || (In[a] = V.cropIcon(La[a]))
-        : V.ICON5[a] ||
-            V.ICON3[a.replace(/[BOF]$/, "")] ||
-            V.ICON4[a] ||
-            V.ICONS[a] ||
-            V.ICON3.leche;
+export const itemIcon = function (a) {
+      return CROP_DEFS[a]
+        ? cropIconCache[a] || (cropIconCache[a] = spriteLib.cropIcon(CROP_DEFS[a]))
+        : spriteLib.ICON5[a] ||
+            spriteLib.ICON3[a.replace(/[BOF]$/, "")] ||
+            spriteLib.ICON4[a] ||
+            spriteLib.ICONS[a] ||
+            spriteLib.ICON3.leche;
     };
 
-export const Pe = function (a) {
-      ((STATE.C.hold = a), Q.sfx("huevo"));
+export const holdItem = function (a) {
+      ((STATE.player.hold = a), audioEngine.sfx("huevo"));
     };
 
-export const ht = function (a, o = 1) {
-      const n = B(a) * o;
+export const shipItem = function (a, o = 1) {
+      const n = itemSellPrice(a) * o;
       return (
-        (STATE.e.ship += n),
-        (STATE.e.shipN += o),
-        R("shipped", o),
-        La[a] && R("crops", o),
-        (STATE.e.seasonShip = (STATE.e.seasonShip || 0) + o),
+        (STATE.game.ship += n),
+        (STATE.game.shipN += o),
+        bumpStat("shipped", o),
+        CROP_DEFS[a] && bumpStat("crops", o),
+        (STATE.game.seasonShip = (STATE.game.seasonShip || 0) + o),
         n
       );
     };
 
 export const hs = function () {
-      return STATE.C.hold
-        ? va() >= Do()
-          ? (Q.sfx("error"),
-            G(
-              `La mochila está llena (${Do()}). Envía cosas o compra una mochila más grande con Doña Rosa.`,
+      return STATE.player.hold
+        ? bagCount() >= bagCapacity()
+          ? (audioEngine.sfx("error"),
+            showToast(
+              `La mochila está llena (${bagCapacity()}). Envía cosas o compra una mochila más grande con Doña Rosa.`,
             ),
             !0)
-          : ((STATE.e.bag[STATE.C.hold] = (STATE.e.bag[STATE.C.hold] || 0) + 1),
-            U(STATE.C.x, STATE.C.y - 24, `${oa(STATE.C.hold)} a la mochila`),
-            (STATE.C.hold = null),
-            Q.sfx("blip"),
+          : ((STATE.game.bag[STATE.player.hold] = (STATE.game.bag[STATE.player.hold] || 0) + 1),
+            floatText(STATE.player.x, STATE.player.y - 24, `${itemDisplayName(STATE.player.hold)} a la mochila`),
+            (STATE.player.hold = null),
+            audioEngine.sfx("blip"),
             !0)
         : !1;
     };
 
 export const rn = function (a, o) {
-      return STATE.C.hold !== "huevo"
-        ? G("La incubadora solo recibe huevos.")
-        : STATE.e.incub
-          ? G("Ya hay un huevo incubándose.")
-          : STATE.e.hens.length + STATE.e.chicks.length >= (STATE.e.coopCap || 6)
-            ? G(`El gallinero está lleno (${STATE.e.coopCap || 6} gallinas). Gonzalo puede ampliarlo.`)
-            : ((STATE.e.incub = { until: ee() + 3 }),
-              (STATE.C.hold = null),
-              Q.sfx("sembrar"),
-              U(a, o - 10, "Nacerá en 3 días"));
+      return STATE.player.hold !== "huevo"
+        ? showToast("La incubadora solo recibe huevos.")
+        : STATE.game.incub
+          ? showToast("Ya hay un huevo incubándose.")
+          : STATE.game.hens.length + STATE.game.chicks.length >= (STATE.game.coopCap || 6)
+            ? showToast(`El gallinero está lleno (${STATE.game.coopCap || 6} gallinas). Gonzalo puede ampliarlo.`)
+            : ((STATE.game.incub = { until: dayNumber() + 3 }),
+              (STATE.player.hold = null),
+              audioEngine.sfx("sembrar"),
+              floatText(a, o - 10, "Nacerá en 3 días"));
     };
 
 export const ms = function (a, o, n) {
-      const t = STATE.C.hold,
-        s = a * u + 8,
-        r = o * u + 8,
-        m = Wt(s, r);
+      const t = STATE.player.hold,
+        s = a * TILE + 8,
+        r = o * TILE + 8,
+        m = npcNear(s, r);
       if (m) {
-        if (STATE.e.gift[m.d.id] === ee()) return G(`Ya le diste un regalo a ${m.d.n} hoy.`);
-        (bs(m, t), (STATE.C.hold = null));
+        if (STATE.game.gift[m.d.id] === dayNumber()) return showToast(`Ya le diste un regalo a ${m.d.n} hoy.`);
+        (giftNpc(m, t), (STATE.player.hold = null));
         return;
       }
       if (n.k === "bld" && n.b === "caja") {
-        const j = ht(t);
-        ((STATE.C.hold = null),
-          Q.sfx("moneda"),
-          ta("spark", s, r - 4, 8),
-          U(s, r - 10, `+${j} G mañana`, "#ffe27a"),
-          i());
+        const j = shipItem(t);
+        ((STATE.player.hold = null),
+          audioEngine.sfx("moneda"),
+          spawnBurst("spark", s, r - 4, 8),
+          floatText(s, r - 10, `+${j} G mañana`, "#ffe27a"),
+          checkQuestProgress());
         return;
       }
-      if (STATE.e.horse && !STATE.C.ride && Math.abs(STATE.e.horse.x - s) < 16 && Math.abs(STATE.e.horse.y - r) < 14) {
-        const j = ht(t);
-        ((STATE.C.hold = null),
-          Q.sfx("moneda"),
-          U(STATE.e.horse.x, STATE.e.horse.y - 22, `Alforjas: +${j} G mañana`, "#ffe27a"));
+      if (STATE.game.horse && !STATE.player.ride && Math.abs(STATE.game.horse.x - s) < 16 && Math.abs(STATE.game.horse.y - r) < 14) {
+        const j = shipItem(t);
+        ((STATE.player.hold = null),
+          audioEngine.sfx("moneda"),
+          floatText(STATE.game.horse.x, STATE.game.horse.y - 22, `Alforjas: +${j} G mañana`, "#ffe27a"));
         return;
       }
       if (n.k === "incub") return rn(s, r);
-      if (n.k === "bld" && n.b === "duendes") return ((STATE.C.hold = null), STATE.Ba.giveSprite(t));
-      if (n.k === "water" && STATE.e.scene === "hill" && STATE.Ba.offer(t, s, r)) {
-        STATE.C.hold = null;
+      if (n.k === "bld" && n.b === "duendes") return ((STATE.player.hold = null), STATE.phase4.giveSprite(t));
+      if (n.k === "water" && STATE.game.scene === "hill" && STATE.phase4.offer(t, s, r)) {
+        STATE.player.hold = null;
         return;
       }
       if (n.k === "water")
         return (
-          (STATE.C.hold = null),
-          Q.sfx("agua"),
-          ta("water", s, r, 10),
-          U(s, r - 10, "Lo lanzaste al agua")
+          (STATE.player.hold = null),
+          audioEngine.sfx("agua"),
+          spawnBurst("water", s, r, 10),
+          floatText(s, r - 10, "Lo lanzaste al agua")
         );
       if (
-        STATE.e.scene === "farm" &&
-        !En[n.k] &&
+        STATE.game.scene === "farm" &&
+        !SOLID_TILES[n.k] &&
         n.k !== "bld" &&
         !(n.k === "soil" && n.crop) &&
-        !STATE.e.ground.some((j) => j.x === a && j.y === o)
+        !STATE.game.ground.some((j) => j.x === a && j.y === o)
       ) {
-        (STATE.e.ground.push({ x: a, y: o, id: t }), (STATE.C.hold = null), Q.sfx("tierra"));
+        (STATE.game.ground.push({ x: a, y: o, id: t }), (STATE.player.hold = null), audioEngine.sfx("tierra"));
         return;
       }
-      (Q.sfx("error"), G("No puedes soltarlo aquí. Usa Herr. para guardarlo en la mochila."));
+      (audioEngine.sfx("error"), showToast("No puedes soltarlo aquí. Usa Herr. para guardarlo en la mochila."));
     };
 
-export const bs = function (a, o, n) {
+export const giftNpc = function (a, o, n) {
       const t = a.d;
-      STATE.e.gift[t.id] = ee();
+      STATE.game.gift[t.id] = dayNumber();
       const s = t.likes.includes(o),
         r = t.hates.includes(o);
-      (D(t.id, s ? 8 : r ? -3 : 3),
-        Q.sfx(s ? "mision" : r ? "error" : "cosecha"),
-        h(
+      (addFriendship(t.id, s ? 8 : r ? -3 : 3),
+        audioEngine.sfx(s ? "mision" : r ? "error" : "cosecha"),
+        sayDialog(
           t.n,
           s
             ? "¡Me encanta! Gracias de corazón."
@@ -283,48 +283,48 @@ export const bs = function (a, o, n) {
               ? "Eh… gracias, supongo."
               : "Gracias, qué detalle tan bonito.",
           [{ t: "De nada" }],
-          pa["npc_" + t.id],
+          ICON_URLS["npc_" + t.id],
         ),
-        s && U(a.x, a.y - 22, "♥ ♥", "#ff8aa0"));
+        s && floatText(a.x, a.y - 22, "♥ ♥", "#ff8aa0"));
     };
 
 export const Ke = function (a, o) {
-      return STATE.e.berry[a]
+      return STATE.game.berry[a]
         ? !1
-        : ((STATE.e.berry[a] = 1),
-          (STATE.e.st = Math.min($e(), STATE.e.st + 10)),
-          Q.sfx("mision"),
-          ta("spark", STATE.C.x, STATE.C.y - 14, 16),
+        : ((STATE.game.berry[a] = 1),
+          (STATE.game.st = Math.min(maxStamina(), STATE.game.st + 10)),
+          audioEngine.sfx("mision"),
+          spawnBurst("spark", STATE.player.x, STATE.player.y - 14, 16),
           setTimeout(
             () =>
-              h(
+              sayDialog(
                 "Baya de poder",
-                `${o} Tu energía máxima sube a ${$e()}.`,
+                `${o} Tu energía máxima sube a ${maxStamina()}.`,
                 [{ t: "¡Genial!" }],
-                pa.baya,
+                ICON_URLS.baya,
               ),
             300,
           ),
           !0);
     };
 
-export const ps = function () {
-      ya(
+export const openHotSprings = function () {
+      openDialog(
         "<h2>Aguas termales</h2><p>¿Darte un baño caliente? Pasa una hora y recuperas toda la energía y el cansancio.</p>",
         [
           {
             t: "Bañarme",
             f: () => {
-              (Q.sfx("agua"),
-                b(
+              (audioEngine.sfx("agua"),
+                fadeTo(
                   "…",
                   () => {
-                    ((STATE.e.min += 60),
-                      (STATE.e.st = $e()),
-                      (STATE.e.fat = 0),
-                      R("baths"),
-                      (STATE.Wa = !1),
-                      U(STATE.C.x, STATE.C.y - 22, "Como nuevo", "#a8ff8a"));
+                    ((STATE.game.min += 60),
+                      (STATE.game.st = maxStamina()),
+                      (STATE.game.fat = 0),
+                      bumpStat("baths"),
+                      (STATE.dialogOpen = !1),
+                      floatText(STATE.player.x, STATE.player.y - 22, "Como nuevo", "#a8ff8a"));
                   },
                   700,
                 ));
@@ -335,66 +335,66 @@ export const ps = function () {
       );
     };
 
-export const gs = function () {
-      const a = STATE.e.dog;
-      if ((Q.sfx("gallina"), a.petted)) return U(a.x, a.y - 14, "¡Guau!");
-      ((a.petted = !0), (a.aff = Math.min(100, a.aff + 3)), U(a.x, a.y - 16, "♥", "#ff8aa0"));
+export const petDog = function () {
+      const a = STATE.game.dog;
+      if ((audioEngine.sfx("gallina"), a.petted)) return floatText(a.x, a.y - 14, "¡Guau!");
+      ((a.petted = !0), (a.aff = Math.min(100, a.aff + 3)), floatText(a.x, a.y - 16, "♥", "#ff8aa0"));
     };
 
 export const ys = function (a) {
-      const o = STATE.e.horse;
+      const o = STATE.game.horse;
       if (a === "cepillo" && !o.brushed)
         return (
           (o.brushed = !0),
           (o.aff = Math.min(100, o.aff + 3)),
-          Q.sfx("arrancar"),
-          ta("spark", o.x, o.y - 10, 8),
-          U(o.x, o.y - 24, "♥", "#ff8aa0")
+          audioEngine.sfx("arrancar"),
+          spawnBurst("spark", o.x, o.y - 10, 8),
+          floatText(o.x, o.y - 24, "♥", "#ff8aa0")
         );
-      ((STATE.C.ride = !0),
-        (STATE.C.x = o.x),
-        (STATE.C.y = o.y),
-        Q.sfx("puerta"),
-        G(`Montaste a ${o.name}. Pulsa Usar para bajarte.`));
+      ((STATE.player.ride = !0),
+        (STATE.player.x = o.x),
+        (STATE.player.y = o.y),
+        audioEngine.sfx("puerta"),
+        showToast(`Montaste a ${o.name}. Pulsa Usar para bajarte.`));
     };
 
-export const ln = function () {
-      const a = STATE.e.horse;
-      ((a.x = STATE.C.x), (a.y = STATE.C.y), (STATE.C.ride = !1));
+export const dismountHorse = function () {
+      const a = STATE.game.horse;
+      ((a.x = STATE.player.x), (a.y = STATE.player.y), (STATE.player.ride = !1));
       for (const [o, n] of [
         [0, 14],
         [14, 0],
         [-14, 0],
         [0, -14],
       ])
-        if ($o(STATE.C.x + o, STATE.C.y + n)) {
-          ((STATE.C.x += o), (STATE.C.y += n));
+        if (canStandAt(STATE.player.x + o, STATE.player.y + n)) {
+          ((STATE.player.x += o), (STATE.player.y += n));
           break;
         }
-      Q.sfx("puerta");
+      audioEngine.sfx("puerta");
     };
 
-export const vs = function (a) {
-      (ya(
-        `<h2>Un nuevo amigo</h2><p>Junto a la puerta te espera un cachorro que cuidaba tu abuelo. ¿Cómo se va a llamar?</p><input id="dogname" class="namein" maxlength="12" value="${STATE.e.dog.name}">`,
+export const nameDogDialog = function (a) {
+      (openDialog(
+        `<h2>Un nuevo amigo</h2><p>Junto a la puerta te espera un cachorro que cuidaba tu abuelo. ¿Cómo se va a llamar?</p><input id="dogname" class="namein" maxlength="12" value="${STATE.game.dog.name}">`,
         [
           {
             t: "Listo",
             f: () => {
-              const o = (Ma("dogname").value || "").trim();
-              (o && (STATE.e.dog.name = o.replace(/[<>&"']/g, "")), k());
+              const o = (byId("dogname").value || "").trim();
+              (o && (STATE.game.dog.name = o.replace(/[<>&"']/g, "")), saveGame());
             },
           },
         ],
       ),
         setTimeout(() => {
-          const o = Ma("dogname");
+          const o = byId("dogname");
           o && o.select();
         }, 50));
     };
 
 export const mt = function (a, o, n) {
-      const [t, s] = Ro[STATE.C.dir];
+      const [t, s] = DIR_VECTORS[STATE.player.dir];
       if (n <= 1) return [[a, o]];
       if (n === 2)
         return [
@@ -411,22 +411,22 @@ export const mt = function (a, o, n) {
       return m;
     };
 
-export const ks = function (a, o, n) {
-      STATE.he = { t: 0, tool: a, lvl: 1 };
+export const startCharge = function (a, o, n) {
+      STATE.toolCharge = { t: 0, tool: a, lvl: 1 };
     };
 
-export const bt = function () {
-      if (!STATE.he) return;
-      const a = STATE.he;
-      if (((STATE.he = null), STATE.Wa || STATE.e.st <= 0)) return;
-      const { x: o, y: n } = so();
-      STATE.Ha = { t: 0, dur: 0.3, tool: a.tool, x: o, y: n, done: !1, lvl: a.lvl };
+export const releaseCharge = function () {
+      if (!STATE.toolCharge) return;
+      const a = STATE.toolCharge;
+      if (((STATE.toolCharge = null), STATE.dialogOpen || STATE.game.st <= 0)) return;
+      const { x: o, y: n } = facingTile();
+      STATE.toolSwing = { t: 0, dur: 0.3, tool: a.tool, x: o, y: n, done: !1, lvl: a.lvl };
     };
 
-export const xs = function (a) {
-      if (!STATE.he) return;
-      STATE.he.t += a;
-      const o = STATE.e.lvl[STATE.he.tool] || 1,
-        n = Math.min(o, 1 + Math.floor(STATE.he.t / 0.45));
-      n > STATE.he.lvl && ((STATE.he.lvl = n), Q.sfx("blip"), ta("spark", STATE.C.x, STATE.C.y - 8, 4 + n * 2));
+export const updateCharge = function (a) {
+      if (!STATE.toolCharge) return;
+      STATE.toolCharge.t += a;
+      const o = STATE.game.lvl[STATE.toolCharge.tool] || 1,
+        n = Math.min(o, 1 + Math.floor(STATE.toolCharge.t / 0.45));
+      n > STATE.toolCharge.lvl && ((STATE.toolCharge.lvl = n), audioEngine.sfx("blip"), spawnBurst("spark", STATE.player.x, STATE.player.y - 8, 4 + n * 2));
     };

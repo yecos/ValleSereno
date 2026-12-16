@@ -1,206 +1,206 @@
 // Misiones en pantalla, clima, dormir, puertas y colisiones.
 // Extraído de game.js; los nombres internos siguen minificados.
-import { Q } from '../audio/audio.js';
+import { audioEngine } from '../audio/audio.js';
 import { st } from '../render/color.js';
 import { STATE } from '../core/store.js';
-import { ro } from '../core/loop-and-input.js';
-import { k } from '../core/save.js';
-import { $e, An, Ce, Et, La, Ma, Oe, Pn, Po, We, ee, io, le, pa, qn, u, xe, ye } from '../core/state.js';
-import { ln, us } from '../systems/farm.js';
-import { So } from '../systems/livestock.js';
-import { G, R, U, b, ta, ya } from '../ui/dialogs.js';
-import { g } from '../ui/panels.js';
-import { Ms, _o } from './scenes.js';
+import { clearButtonHighlight } from '../core/loop-and-input.js';
+import { saveGame } from '../core/save.js';
+import { maxStamina, WEATHER_NAMES, MAP_H, WEEKDAY_NAMES, CROP_DEFS, byId, SEASON_NAMES, inPlaza, growsInSeason, FOUNTAIN_AREA, dayNumber, FARM_BUILDINGS, ITEM_DEFS, ICON_URLS, QUESTS, TILE, MAP_W, ORES } from '../core/state.js';
+import { dismountHorse, us } from '../systems/farm.js';
+import { todaysFestival } from '../systems/livestock.js';
+import { showToast, bumpStat, floatText, fadeTo, spawnBurst, openDialog } from '../ui/dialogs.js';
+import { achievementProgress } from '../ui/panels.js';
+import { Ms, invalidateTerrain } from './scenes.js';
 
-export const i = function () {
-      const a = qn[STATE.e.quest];
+export const checkQuestProgress = function () {
+      const a = QUESTS[STATE.game.quest];
       !a ||
-        STATE.Oa ||
-        (g(a) >= a.n &&
-          (STATE.e.quest++,
-          (STATE.e.money += a.r),
-          Q.sfx("mision"),
-          ta("spark", STATE.C.x, STATE.C.y - 14, 14),
-          U(
-            STATE.C.x,
-            STATE.C.y - 22,
+        STATE.onTitle ||
+        (achievementProgress(a) >= a.n &&
+          (STATE.game.quest++,
+          (STATE.game.money += a.r),
+          audioEngine.sfx("mision"),
+          spawnBurst("spark", STATE.player.x, STATE.player.y - 14, 14),
+          floatText(
+            STATE.player.x,
+            STATE.player.y - 22,
             a.r ? `¡Objetivo cumplido! +${a.r} G` : "¡Objetivo cumplido!",
             "#ffe27a",
           )));
     };
 
-export const y = function () {
-      const a = qn[STATE.e.quest],
-        o = Ma("quest");
-      if (!a || STATE.Oa || STATE.Wa) {
+export const renderQuestHud = function () {
+      const a = QUESTS[STATE.game.quest],
+        o = byId("quest");
+      if (!a || STATE.onTitle || STATE.dialogOpen) {
         o.classList.remove("on");
         return;
       }
-      const n = STATE.e.quest + ":" + g(a);
-      (n !== STATE.Ln && ((STATE.Ln = n), (STATE.Lo = 6)),
-        (STATE.Lo -= 0.2),
-        o.classList.toggle("mini", STATE.Lo <= 0),
+      const n = STATE.game.quest + ":" + achievementProgress(a);
+      (n !== STATE.questText && ((STATE.questText = n), (STATE.questTimer = 6)),
+        (STATE.questTimer -= 0.2),
+        o.classList.toggle("mini", STATE.questTimer <= 0),
         o.classList.add("on"),
         (o.querySelector("b").textContent = a.t),
-        (o.querySelector("i").textContent = `${Math.min(g(a), a.n)}/${a.n}`));
+        (o.querySelector("i").textContent = `${Math.min(achievementProgress(a), a.n)}/${a.n}`));
     };
 
-export const f = function (a) {
+export const rollWeather = function (a) {
       const o = Math.random();
       return a === 3 ? (o < 0.3 ? "nieve" : "sol") : o < [0.25, 0.15, 0.22][a] ? "lluvia" : "sol";
     };
 
 export const p = function (a) {
-      const o = STATE.e.min >= 1440;
-      for (let j = 0; j < Ce; j++)
-        for (let H = 0; H < xe; H++) {
-          const L = STATE.e.map[j][H];
+      const o = STATE.game.min >= 1440;
+      for (let j = 0; j < MAP_H; j++)
+        for (let H = 0; H < MAP_W; H++) {
+          const L = STATE.game.map[j][H];
           if (L.k !== "soil") continue;
           const N = L.crop;
-          (N && !N.dead && L.wet && N.age < La[N.type].days && N.age++, (L.wet = !1));
+          (N && !N.dead && L.wet && N.age < CROP_DEFS[N.type].days && N.age++, (L.wet = !1));
         }
-      const n = STATE.e.trough === ee();
+      const n = STATE.game.trough === dayNumber();
       Ms(n);
-      for (const j of STATE.e.animals)
+      for (const j of STATE.game.animals)
         j.sick ||
           (n
             ? ((j.aff = Math.min(100, j.aff + 1)),
               j.type === "vaca" ? (j.milk = !0) : (j.wool = Math.min(3, j.wool + 1)))
             : ((j.aff = Math.max(0, j.aff - 4)), (j.milk = !1)),
           (j.petted = !1));
-      STATE.se.lay();
-      const t = STATE.e.ship;
-      ((STATE.e.money += t), (STATE.e.total += t), (STATE.e.ship = 0), (STATE.e.shipN = 0), STATE.e.day++);
+      STATE.farmBuildings.lay();
+      const t = STATE.game.ship;
+      ((STATE.game.money += t), (STATE.game.total += t), (STATE.game.ship = 0), (STATE.game.shipN = 0), STATE.game.day++);
       let s = !1;
       if (
-        (STATE.e.day > 30 &&
-          ((STATE.e.day = 1), STATE.e.season++, (s = !0), STATE.e.season > 3 && ((STATE.e.season = 0), STATE.e.year++)),
+        (STATE.game.day > 30 &&
+          ((STATE.game.day = 1), STATE.game.season++, (s = !0), STATE.game.season > 3 && ((STATE.game.season = 0), STATE.game.year++)),
         s)
       ) {
-        STATE.e.seasonShip = 0;
-        for (const j of STATE.e.map)
-          for (const H of j) H.crop && !Po(La[H.crop.type], STATE.e.season) && (H.crop.dead = !0);
+        STATE.game.seasonShip = 0;
+        for (const j of STATE.game.map)
+          for (const H of j) H.crop && !growsInSeason(CROP_DEFS[H.crop.type], STATE.game.season) && (H.crop.dead = !0);
       }
       fe();
-      const r = STATE.e.year === 4 && STATE.e.season === 0 && STATE.e.day === 1 && !STATE.e.ended;
+      const r = STATE.game.year === 4 && STATE.game.season === 0 && STATE.game.day === 1 && !STATE.game.ended;
       for (let j = 0; j < 5; j++) {
         const H = 1 + Math.floor(Math.random() * 17),
-          L = 7 + Math.floor(Math.random() * (Ce - 8));
-        STATE.e.map[L][H].k === "grass" && STATE.e.season !== 3 && (STATE.e.map[L][H] = { k: "weed" });
+          L = 7 + Math.floor(Math.random() * (MAP_H - 8));
+        STATE.game.map[L][H].k === "grass" && STATE.game.season !== 3 && (STATE.game.map[L][H] = { k: "weed" });
       }
       if (
-        ((STATE.e.weather = STATE.e.tomorrow), (STATE.e.tomorrow = f(STATE.e.season)), STATE.Ba.weather(), STATE.e.weather === "lluvia")
+        ((STATE.game.weather = STATE.game.tomorrow), (STATE.game.tomorrow = rollWeather(STATE.game.season)), STATE.phase4.weather(), STATE.game.weather === "lluvia")
       )
-        for (const j of STATE.e.map) for (const H of j) H.k === "soil" && (H.wet = !0);
-      ((STATE.e.min = 360),
-        (STATE.e.st = Math.round($e() * (a === "cama" ? (o ? 0.75 : 1) : 0.5))),
-        (STATE.e.fat = a === "cama" ? (o ? 25 : 0) : 40),
-        STATE.C.ride && ln(),
-        STATE.e.dog && ((STATE.e.dog.x = 4 * u + 8), (STATE.e.dog.y = 5 * u + 8)),
-        (STATE.e.scene = "house"),
-        (STATE.C.x = 3 * u + 8),
-        (STATE.C.y = 3 * u + 8),
-        (STATE.C.dir = "down"),
-        R("slept"),
-        s ? _o() : (STATE.Lt = !0),
-        (STATE.Pt = ""),
-        k());
+        for (const j of STATE.game.map) for (const H of j) H.k === "soil" && (H.wet = !0);
+      ((STATE.game.min = 360),
+        (STATE.game.st = Math.round(maxStamina() * (a === "cama" ? (o ? 0.75 : 1) : 0.5))),
+        (STATE.game.fat = a === "cama" ? (o ? 25 : 0) : 40),
+        STATE.player.ride && dismountHorse(),
+        STATE.game.dog && ((STATE.game.dog.x = 4 * TILE + 8), (STATE.game.dog.y = 5 * TILE + 8)),
+        (STATE.game.scene = "house"),
+        (STATE.player.x = 3 * TILE + 8),
+        (STATE.player.y = 3 * TILE + 8),
+        (STATE.player.dir = "down"),
+        bumpStat("slept"),
+        s ? invalidateTerrain() : (STATE.bladesDirty = !0),
+        (STATE.npcScheduleKey = ""),
+        saveGame());
       const m = [];
       (a === "cansancio" &&
         m.push("Te desmayaste de cansancio. Alguien te llevó a casa. Hoy tienes media energía."),
         a === "tarde" && m.push("Te quedaste dormido afuera. Hoy tienes media energía."),
         s &&
-          m.push(`¡Comienza ${Oe[STATE.e.season]}! Los cultivos de la estación anterior se marchitaron.`),
+          m.push(`¡Comienza ${SEASON_NAMES[STATE.game.season]}! Los cultivos de la estación anterior se marchitaron.`),
         t && m.push(`El comprador pasó por la caja de envíos: ganaste <b>${t} G</b>.`),
         m.push(
-          `Clima: ${STATE.Ba.wname() || An[STATE.e.weather]}${STATE.e.weather === "lluvia" ? ". La lluvia regó tus cultivos." : "."}`,
+          `Clima: ${STATE.phase4.wname() || WEATHER_NAMES[STATE.game.weather]}${STATE.game.weather === "lluvia" ? ". La lluvia regó tus cultivos." : "."}`,
         ),
-        STATE.e.animals.some((j) => j.sick) &&
+        STATE.game.animals.some((j) => j.sick) &&
           m.push(
             "Algún animal está enfermo. Dale medicina (la vende Julián) y aliméntalo cada día.",
           ),
-        STATE.e.animals.length &&
+        STATE.game.animals.length &&
           !n &&
           m.push("Tus animales no comieron ayer y están tristes. Pon forraje en el comedero."));
-      const $ = So();
+      const $ = todaysFestival();
       return (
         $ &&
           m.push(
             `¡Hoy es el <b>${$.n}</b>! En la plaza del pueblo de ${$.h[0]}:00 a ${$.h[1]}:00.`,
           ),
-        STATE.Qa.day(m),
-        STATE.Ba.day(m),
-        k(),
+        STATE.romance.day(m),
+        STATE.phase4.day(m),
+        saveGame(),
         { lines: m, paid: t, ending: r }
       );
     };
 
 export const A = function (a) {
-      STATE.Oa ||
-        (Q.sfx(a === "cama" ? "dormir" : "cansado"),
-        b(
+      STATE.onTitle ||
+        (audioEngine.sfx(a === "cama" ? "dormir" : "cansado"),
+        fadeTo(
           a === "cama" ? "Zzz…" : "…",
           () => {
             const o = p(a);
             setTimeout(() => {
               if (o.ending) {
-                (ya(us(), [{ t: "Seguir jugando", f: () => W(o) }]), Q.sfx("mision"));
+                (openDialog(us(), [{ t: "Seguir jugando", f: () => showMorningSummary(o) }]), audioEngine.sfx("mision"));
                 return;
               }
-              W(o);
+              showMorningSummary(o);
             }, 900);
           },
           1300,
         ));
     };
 
-export const W = function (a) {
-      (ya(
-        `<div class="morning"><img src="${pa["s" + STATE.e.season]}" alt=""><div><h2>${Oe[STATE.e.season]} ${STATE.e.day}</h2><span>${Et[(STATE.e.day - 1) % 7]} · Año ${STATE.e.year} · Partida guardada</span></div><img src="${pa[STATE.Ba.weatherIcon() || STATE.e.weather]}" alt=""></div>` +
+export const showMorningSummary = function (a) {
+      (openDialog(
+        `<div class="morning"><img src="${ICON_URLS["s" + STATE.game.season]}" alt=""><div><h2>${SEASON_NAMES[STATE.game.season]} ${STATE.game.day}</h2><span>${WEEKDAY_NAMES[(STATE.game.day - 1) % 7]} · Año ${STATE.game.year} · Partida guardada</span></div><img src="${ICON_URLS[STATE.phase4.weatherIcon() || STATE.game.weather]}" alt=""></div>` +
           a.lines.map((o) => `<p>${o}</p>`).join(""),
         [
           {
             t: "¡A trabajar!",
             f: () => {
-              (i(), STATE.Qa.morning());
+              (checkQuestProgress(), STATE.romance.morning());
             },
           },
         ],
       ),
-        a.paid && Q.sfx("moneda"));
+        a.paid && audioEngine.sfx("moneda"));
     };
 
-export const _ = function () {
-      if (STATE.C.ride) return G("Bájate del caballo para entrar.");
-      (Q.sfx("puerta"),
-        b("", () => {
-          ((STATE.e.scene = "house"), (STATE.C.x = 4 * u + 8), (STATE.C.y = 6 * u + 8), (STATE.C.dir = "up"), (STATE.Wa = !1));
+export const enterHouse = function () {
+      if (STATE.player.ride) return showToast("Bájate del caballo para entrar.");
+      (audioEngine.sfx("puerta"),
+        fadeTo("", () => {
+          ((STATE.game.scene = "house"), (STATE.player.x = 4 * TILE + 8), (STATE.player.y = 6 * TILE + 8), (STATE.player.dir = "up"), (STATE.dialogOpen = !1));
         }));
     };
 
-export const K = function () {
-      const a = STATE.Ba.blockedExit();
-      if (a) return ((STATE.C.y = 6 * u + 2), (STATE.C.dir = "up"), (STATE.ne = {}), ro(), Q.sfx("error"), G(a));
-      (Q.sfx("puerta"),
-        b("", () => {
-          ((STATE.e.scene = "farm"), (STATE.C.x = 4 * u + 8), (STATE.C.y = 4 * u + 10), (STATE.C.dir = "down"), (STATE.Wa = !1));
+export const leaveHouse = function () {
+      const a = STATE.phase4.blockedExit();
+      if (a) return ((STATE.player.y = 6 * TILE + 2), (STATE.player.dir = "up"), (STATE.inputDirs = {}), clearButtonHighlight(), audioEngine.sfx("error"), showToast(a));
+      (audioEngine.sfx("puerta"),
+        fadeTo("", () => {
+          ((STATE.game.scene = "farm"), (STATE.player.x = 4 * TILE + 8), (STATE.player.y = 4 * TILE + 10), (STATE.player.dir = "down"), (STATE.dialogOpen = !1));
         }));
     };
 
-export const oa = function (a) {
-      return La[a] ? La[a].n : le[a] ? le[a].n : ye[a] ? ye[a].n : a;
+export const itemDisplayName = function (a) {
+      return CROP_DEFS[a] ? CROP_DEFS[a].n : ITEM_DEFS[a] ? ITEM_DEFS[a].n : ORES[a] ? ORES[a].n : a;
     };
 
-export const B = function (a) {
-      return La[a] ? La[a].sell : le[a] ? le[a].sell : ye[a] ? ye[a].sell : 0;
+export const itemSellPrice = function (a) {
+      return CROP_DEFS[a] ? CROP_DEFS[a].sell : ITEM_DEFS[a] ? ITEM_DEFS[a].sell : ORES[a] ? ORES[a].sell : 0;
     };
 
-export const sa = function (a) {
-      return La[a] ? Math.round(La[a].sell / 6) + 5 : le[a] ? le[a].eat : 0;
+export const itemEnergy = function (a) {
+      return CROP_DEFS[a] ? Math.round(CROP_DEFS[a].sell / 6) + 5 : ITEM_DEFS[a] ? ITEM_DEFS[a].eat : 0;
     };
 
-export const ia = function (a) {
-      return pa[a] || pa[a.replace(/[BOF]$/, "")] || "";
+export const iconFor = function (a) {
+      return ICON_URLS[a] || ICON_URLS[a.replace(/[BOF]$/, "")] || "";
     };
 
 export const Ca = function (a) {
@@ -208,24 +208,24 @@ export const Ca = function (a) {
       for (let o = 7; o <= 18; o++) a[o][18] = o === 12 ? { k: "grass" } : { k: "fence" };
       for (let o = 7; o <= 18; o++) for (let n = 19; n <= 24; n++) a[o][n] = { k: "grass" };
       a[10][19] = { k: "trough" };
-      for (const o of io)
+      for (const o of FARM_BUILDINGS)
         if (o.x >= 18 && o.x < 26)
           for (let n = o.y; n < o.y + o.h; n++)
             for (let t = o.x; t < o.x + o.w; t++) a[n][t] = { k: "bld", b: o.id };
     };
 
 export const Fa = function (a, o) {
-      for (let t = 0; t < Ce; t++)
-        for (let s = 26; s < xe; s++) {
+      for (let t = 0; t < MAP_H; t++)
+        for (let s = 26; s < MAP_W; s++) {
           let r = "grass";
-          (t === 0 || t === Ce - 1 || s === xe - 1
+          (t === 0 || t === MAP_H - 1 || s === MAP_W - 1
             ? (r = "tree")
             : t === 4
               ? (r = "path")
               : t >= 15 && t <= 16 && s >= 27
                 ? (r = "water")
-                : Pn(s, t)
-                  ? (r = s >= We.x0 && s <= We.x1 && t >= We.y0 && t <= We.y1 ? "water" : "stone")
+                : inPlaza(s, t)
+                  ? (r = s >= FOUNTAIN_AREA.x0 && s <= FOUNTAIN_AREA.x1 && t >= FOUNTAIN_AREA.y0 && t <= FOUNTAIN_AREA.y1 ? "water" : "stone")
                   : ((s === 31 || s === 51) && (t === 5 || t === 6)) ||
                       (s === 36 && t >= 5 && t <= 13) ||
                       (t === 13 && s >= 36 && s <= 43)
@@ -237,7 +237,7 @@ export const Fa = function (a, o) {
                       (r = o() < 0.5 ? "rock" : "grass"),
             (a[t][s] = { k: r }));
         }
-      for (const t of io)
+      for (const t of FARM_BUILDINGS)
         if (t.x >= 26)
           for (let s = t.y; s < t.y + t.h; s++)
             for (let r = t.x; r < t.x + t.w; r++) a[s][r] = { k: "bld", b: t.id };
@@ -299,18 +299,18 @@ export const Fa = function (a, o) {
 export const fe = function () {
       for (let a = 11; a <= 13; a++)
         for (let o = 27; o <= 34; o++)
-          STATE.e.map[a][o].k === "grass" && Math.random() < 0.35 && (STATE.e.map[a][o] = { k: "rock" });
+          STATE.game.map[a][o].k === "grass" && Math.random() < 0.35 && (STATE.game.map[a][o] = { k: "rock" });
     };
 
-export const E = function (a) {
-      return Math.floor((STATE.e.fr[a] || 0) / 10);
+export const friendHearts = function (a) {
+      return Math.floor((STATE.game.fr[a] || 0) / 10);
     };
 
-export const O = function (a) {
-      const o = E(a);
+export const heartsHtml = function (a) {
+      const o = friendHearts(a);
       return `<span class="hearts">${"♥".repeat(o)}<span>${"♥".repeat(10 - o)}</span></span>`;
     };
 
-export const D = function (a, o) {
-      STATE.e.fr[a] = Math.max(0, Math.min(100, (STATE.e.fr[a] || 0) + o));
+export const addFriendship = function (a, o) {
+      STATE.game.fr[a] = Math.max(0, Math.min(100, (STATE.game.fr[a] || 0) + o));
     };

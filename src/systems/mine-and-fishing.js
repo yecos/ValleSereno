@@ -1,101 +1,101 @@
 // Mina, escaleras, pesca y movimiento.
 // Extraído de game.js; los nombres internos siguen minificados.
-import { Q } from '../audio/audio.js';
+import { audioEngine } from '../audio/audio.js';
 import { STATE } from '../core/store.js';
-import { $t } from '../core/loop-and-input.js';
-import { Ce, Ea, En, Ie, Te, Vt, br, gr, kr, pe, pr, rr, u, vr, xe, xr, yr, zo } from '../core/state.js';
-import { hs, xs } from './farm.js';
-import { cs, fs } from './livestock.js';
+import { updateHud } from '../core/loop-and-input.js';
+import { MAP_H, hash3, SOLID_TILES, hexToRgb, isIndoors, FOLIAGE_COLORS, GRASS_COLORS, SOIL_DRY_COLORS, WINTER_SAND_COLORS, TOOLS, PATH_COLORS, SEASON_IDS, TILE, SAND_COLORS, MAP_W, SHORE_PROBES, SOIL_WET_COLORS, isInHouse } from '../core/state.js';
+import { hs, updateCharge } from './farm.js';
+import { cs, updateFireworks } from './livestock.js';
 import { Ds } from './tools.js';
-import { Ps, no, so } from '../ui/building-menus.js';
-import { G, Z, ta } from '../ui/dialogs.js';
-import { A, K, _ } from '../world/doors-and-sleep.js';
-import { Ls, gt, qs, ws } from '../world/scenes.js';
+import { Ps, getInterior, facingTile } from '../ui/building-menus.js';
+import { showToast, tileAt, spawnBurst } from '../ui/dialogs.js';
+import { A, leaveHouse, enterHouse } from '../world/doors-and-sleep.js';
+import { Ls, gt, nextMineFloor, ws } from '../world/scenes.js';
 
-export const vn = function () {
-      if (STATE.Wa || STATE.Oa) return;
-      let a = STATE.e.tool;
-      do a = (a - 1 + pe.length) % pe.length;
-      while (!STATE.e.own.includes(pe[a].id));
-      ((STATE.e.tool = a), Q.sfx("blip"), $t());
+export const cycleTool = function () {
+      if (STATE.dialogOpen || STATE.onTitle) return;
+      let a = STATE.game.tool;
+      do a = (a - 1 + TOOLS.length) % TOOLS.length;
+      while (!STATE.game.own.includes(TOOLS[a].id));
+      ((STATE.game.tool = a), audioEngine.sfx("blip"), updateHud());
     };
 
 export const xt = function () {
-      if (STATE.Wa || STATE.Oa) return;
-      if (STATE.C.hold) {
+      if (STATE.dialogOpen || STATE.onTitle) return;
+      if (STATE.player.hold) {
         hs();
         return;
       }
-      let a = STATE.e.tool;
-      do a = (a + 1) % pe.length;
-      while (!STATE.e.own.includes(pe[a].id));
-      ((STATE.e.tool = a), Q.sfx("blip"), $t());
+      let a = STATE.game.tool;
+      do a = (a + 1) % TOOLS.length;
+      while (!STATE.game.own.includes(TOOLS[a].id));
+      ((STATE.game.tool = a), audioEngine.sfx("blip"), updateHud());
     };
 
-export const Yo = function (a, o) {
-      return En[Z(Math.floor(a / u), Math.floor(o / u)).k];
+export const isSolidAt = function (a, o) {
+      return SOLID_TILES[tileAt(Math.floor(a / TILE), Math.floor(o / TILE)).k];
     };
 
-export const $o = function (a, o) {
-      return !Yo(a - 5, o - 2) && !Yo(a + 5, o - 2) && !Yo(a - 5, o + 5) && !Yo(a + 5, o + 5);
+export const canStandAt = function (a, o) {
+      return !isSolidAt(a - 5, o - 2) && !isSolidAt(a + 5, o - 2) && !isSolidAt(a - 5, o + 5) && !isSolidAt(a + 5, o + 5);
     };
 
-export const Os = function (a) {
-      if (STATE.Xa)
-        ((STATE.Xa.t += a),
-          STATE.Xa.state === "wait" && STATE.Xa.t >= STATE.Xa.bite
-            ? ((STATE.Xa.state = "bite"), Q.sfx("huevo"), ta("water", STATE.Xa.x * u + 8, STATE.Xa.y * u + 8, 5))
-            : STATE.Xa.state === "bite" &&
-              STATE.Xa.t >= STATE.Xa.bite + 0.8 &&
-              ((STATE.Xa = null),
-              Q.sfx("error"),
-              G("¡Se escapó! Tira apenas veas el signo de exclamación.")));
-      else if (STATE.he) xs(a);
-      else if (STATE.Ha)
-        ((STATE.Ha.t += a),
-          !STATE.Ha.done &&
-            STATE.Ha.t >= STATE.Ha.dur * 0.5 &&
-            ((STATE.Ha.done = !0), Ds(STATE.Ha.x, STATE.Ha.y, STATE.Ha.tool, STATE.Ha.lvl || 1)),
-          STATE.Ha.t >= STATE.Ha.dur && (STATE.Ha = null));
+export const updateFishing = function (a) {
+      if (STATE.fishing)
+        ((STATE.fishing.t += a),
+          STATE.fishing.state === "wait" && STATE.fishing.t >= STATE.fishing.bite
+            ? ((STATE.fishing.state = "bite"), audioEngine.sfx("huevo"), spawnBurst("water", STATE.fishing.x * TILE + 8, STATE.fishing.y * TILE + 8, 5))
+            : STATE.fishing.state === "bite" &&
+              STATE.fishing.t >= STATE.fishing.bite + 0.8 &&
+              ((STATE.fishing = null),
+              audioEngine.sfx("error"),
+              showToast("¡Se escapó! Tira apenas veas el signo de exclamación.")));
+      else if (STATE.toolCharge) updateCharge(a);
+      else if (STATE.toolSwing)
+        ((STATE.toolSwing.t += a),
+          !STATE.toolSwing.done &&
+            STATE.toolSwing.t >= STATE.toolSwing.dur * 0.5 &&
+            ((STATE.toolSwing.done = !0), Ds(STATE.toolSwing.x, STATE.toolSwing.y, STATE.toolSwing.tool, STATE.toolSwing.lvl || 1)),
+          STATE.toolSwing.t >= STATE.toolSwing.dur && (STATE.toolSwing = null));
       else {
         let o = 0,
           n = 0;
-        if ((STATE.ne.left && o--, STATE.ne.right && o++, STATE.ne.up && n--, STATE.ne.down && n++, o || n)) {
-          STATE.C.dir = o ? (o < 0 ? "left" : "right") : n < 0 ? "up" : "down";
-          const t = 60 * a * (STATE.C.ride ? 1.9 : 1) * (STATE.e.fat >= 50 ? 0.75 : 1),
+        if ((STATE.inputDirs.left && o--, STATE.inputDirs.right && o++, STATE.inputDirs.up && n--, STATE.inputDirs.down && n++, o || n)) {
+          STATE.player.dir = o ? (o < 0 ? "left" : "right") : n < 0 ? "up" : "down";
+          const t = 60 * a * (STATE.player.ride ? 1.9 : 1) * (STATE.game.fat >= 50 ? 0.75 : 1),
             s = Math.hypot(o, n),
             r = (o / s) * t,
             m = (n / s) * t,
-            $ = STATE.C.x,
-            j = STATE.C.y;
+            $ = STATE.player.x,
+            j = STATE.player.y;
           if (
-            ($o(STATE.C.x + r, STATE.C.y) && (STATE.C.x += r),
-            $o(STATE.C.x, STATE.C.y + m) && (STATE.C.y += m),
-            (STATE.C.walk += a * 8),
-            (STATE.zt -= a),
-            STATE.zt <= 0)
+            (canStandAt(STATE.player.x + r, STATE.player.y) && (STATE.player.x += r),
+            canStandAt(STATE.player.x, STATE.player.y + m) && (STATE.player.y += m),
+            (STATE.player.walk += a * 8),
+            (STATE.footstepTimer -= a),
+            STATE.footstepTimer <= 0)
           ) {
-            ((STATE.zt = 0.27), Q.sfx("paso"));
-            const L = Z(Math.floor(STATE.C.x / u), Math.floor(STATE.C.y / u)).k;
-            (L === "path" || L === "soil") && ta("dust", STATE.C.x, STATE.C.y + 5, 2);
+            ((STATE.footstepTimer = 0.27), audioEngine.sfx("paso"));
+            const L = tileAt(Math.floor(STATE.player.x / TILE), Math.floor(STATE.player.y / TILE)).k;
+            (L === "path" || L === "soil") && spawnBurst("dust", STATE.player.x, STATE.player.y + 5, 2);
           }
-          const H = Math.abs(STATE.C.x - $) + Math.abs(STATE.C.y - j) > 0.01;
-          if (STATE.e.scene === "in" && Math.floor(STATE.C.y / u) >= no(STATE.e.inside).h - 1) {
+          const H = Math.abs(STATE.player.x - $) + Math.abs(STATE.player.y - j) > 0.01;
+          if (STATE.game.scene === "in" && Math.floor(STATE.player.y / TILE) >= getInterior(STATE.game.inside).h - 1) {
             Ps();
             return;
           }
-          if (!Te() && !H && STATE.C.dir === "up") {
-            const L = so();
-            Z(L.x, L.y).b === "casa" && L.x === 4 && ((STATE.Xo += a), STATE.Xo > 0.2 && ((STATE.Xo = 0), _()));
-          } else STATE.Xo = 0;
-          if (!Te()) {
-            const L = Z(Math.floor(STATE.C.x / u), Math.floor(STATE.C.y / u));
+          if (!isIndoors() && !H && STATE.player.dir === "up") {
+            const L = facingTile();
+            tileAt(L.x, L.y).b === "casa" && L.x === 4 && ((STATE.doorTimer += a), STATE.doorTimer > 0.2 && ((STATE.doorTimer = 0), enterHouse()));
+          } else STATE.doorTimer = 0;
+          if (!isIndoors()) {
+            const L = tileAt(Math.floor(STATE.player.x / TILE), Math.floor(STATE.player.y / TILE));
             if (L.k === "exit") {
               gt(L.to, L.tx, L.ty);
               return;
             }
             if (L.k === "ladder") {
-              qs();
+              nextMineFloor();
               return;
             }
             if (L.k === "up" && H) {
@@ -103,29 +103,29 @@ export const Os = function (a) {
               return;
             }
           }
-          if (zo() && Math.floor(STATE.C.y / u) >= 7) {
-            K();
+          if (isInHouse() && Math.floor(STATE.player.y / TILE) >= 7) {
+            leaveHouse();
             return;
           }
           if (
-            zo() &&
-            STATE.C.dir === "down" &&
+            isInHouse() &&
+            STATE.player.dir === "down" &&
             !H &&
-            Math.floor(STATE.C.x / u) === 4 &&
-            Math.floor(STATE.C.y / u) === 6
+            Math.floor(STATE.player.x / TILE) === 4 &&
+            Math.floor(STATE.player.y / TILE) === 6
           ) {
-            K();
+            leaveHouse();
             return;
           }
-        } else STATE.C.walk = 0;
+        } else STATE.player.walk = 0;
       }
-      for (cs(), STATE.Gt += a; STATE.Gt >= 1.2;)
+      for (cs(), STATE.clockAccumulator += a; STATE.clockAccumulator >= 1.2;)
         if (
-          ((STATE.Gt -= 1.2),
-          (STATE.e.min += 5),
-          STATE.e.min % 60 === 0 && STATE.e.min >= 1200 && (STATE.e.fat = Math.min(100, STATE.e.fat + 3)),
-          STATE.e.min === 1320 && G("Ya es tarde. Ve a dormir pronto."),
-          STATE.e.min >= 1560)
+          ((STATE.clockAccumulator -= 1.2),
+          (STATE.game.min += 5),
+          STATE.game.min % 60 === 0 && STATE.game.min >= 1200 && (STATE.game.fat = Math.min(100, STATE.game.fat + 3)),
+          STATE.game.min === 1320 && showToast("Ya es tarde. Ve a dormir pronto."),
+          STATE.game.min >= 1560)
         ) {
           A("tarde");
           return;
@@ -133,8 +133,8 @@ export const Os = function (a) {
     };
 
 export const Hs = function (a) {
-      if ((STATE.se.update(a), Ls(a), STATE.se.out()))
-        for (const t of STATE.e.animals) {
+      if ((STATE.farmBuildings.update(a), Ls(a), STATE.farmBuildings.out()))
+        for (const t of STATE.game.animals) {
           ((t.t -= a),
             t.t <= 0 &&
               ((t.t = 2 + Math.random() * 4),
@@ -148,89 +148,89 @@ export const Hs = function (a) {
             (t.walk = (t.walk || 0) + (s || r ? a * 4 : 0)));
           const m = t.x + s,
             $ = t.y + r;
-          m > 19.6 * u &&
-            m < 24.5 * u &&
-            $ > 10.8 * u &&
-            $ < 18.4 * u &&
-            !(m > 22.2 * u && m < 24.2 * u && $ > 10.4 * u && $ < 12.2 * u) &&
+          m > 19.6 * TILE &&
+            m < 24.5 * TILE &&
+            $ > 10.8 * TILE &&
+            $ < 18.4 * TILE &&
+            !(m > 22.2 * TILE && m < 24.2 * TILE && $ > 10.4 * TILE && $ < 12.2 * TILE) &&
             ((t.x = m), (t.y = $));
         }
-      (fs(a), ws(a));
-      for (const t of STATE.Eo)
+      (updateFireworks(a), ws(a));
+      for (const t of STATE.particles)
         ((t.life += a),
           (t.vy += t.g * a),
           (t.x += t.vx * a),
           (t.y += t.vy * a),
           t.g > 50 && t.y > t.floor && ((t.y = t.floor), (t.vy *= -0.3), (t.vx *= 0.5)));
-      STATE.Eo = STATE.Eo.filter((t) => t.life < t.max);
-      for (const t of STATE.To) t.t += a;
-      ((STATE.To = STATE.To.filter((t) => t.t < 1.4)), STATE.mo > 0 && (STATE.mo -= a));
-      const o = STATE.e.min < 18 * 60,
-        n = STATE.e.season < 2;
-      if (!STATE.po.length)
+      STATE.particles = STATE.particles.filter((t) => t.life < t.max);
+      for (const t of STATE.floatingTexts) t.t += a;
+      ((STATE.floatingTexts = STATE.floatingTexts.filter((t) => t.t < 1.4)), STATE.shakeTime > 0 && (STATE.shakeTime -= a));
+      const o = STATE.game.min < 18 * 60,
+        n = STATE.game.season < 2;
+      if (!STATE.butterflies.length)
         for (let t = 0; t < 16; t++)
-          STATE.po.push({
-            x: Math.random() * xe * u,
-            y: 40 + Math.random() * (Ce * u - 60),
+          STATE.butterflies.push({
+            x: Math.random() * MAP_W * TILE,
+            y: 40 + Math.random() * (MAP_H * TILE - 60),
             p: Math.random() * 9,
             c: ["#ffffff", "#ffd25a", "#ff9ac0", "#9ac8ff"][t % 4],
           });
-      for (const t of STATE.po)
+      for (const t of STATE.butterflies)
         ((t.p += a),
           (t.x += Math.cos(t.p * 0.7) * 14 * a + 4 * a),
           (t.y += Math.sin(t.p * 1.3) * 10 * a),
-          t.x > xe * u && (t.x = 0));
-      if (!STATE.Go.length)
+          t.x > MAP_W * TILE && (t.x = 0));
+      if (!STATE.clouds.length)
         for (let t = 0; t < 3; t++)
-          STATE.Go.push({
-            x: Math.random() * xe * u,
-            y: Math.random() * Ce * u,
+          STATE.clouds.push({
+            x: Math.random() * MAP_W * TILE,
+            y: Math.random() * MAP_H * TILE,
             r: 40 + Math.random() * 30,
           });
-      for (const t of STATE.Go)
-        ((t.x += 5 * a), t.x - t.r > xe * u && ((t.x = -t.r), (t.y = Math.random() * Ce * u)));
-      (Q.setNight(STATE.e.min >= 1140 || STATE.e.min < 360),
-        Q.music(STATE.Oa ? "primavera" : Te() || STATE.e.scene === "mine" ? "casa" : rr[STATE.e.season]),
-        Q.ambient(a, {
-          rain: STATE.e.weather === "lluvia" && STATE.e.scene !== "mine",
-          indoor: Te() || STATE.e.scene === "mine",
-          birds: o && STATE.e.min < 900 && n && STATE.e.weather === "sol",
-          crickets: !o && STATE.e.season < 3,
+      for (const t of STATE.clouds)
+        ((t.x += 5 * a), t.x - t.r > MAP_W * TILE && ((t.x = -t.r), (t.y = Math.random() * MAP_H * TILE)));
+      (audioEngine.setNight(STATE.game.min >= 1140 || STATE.game.min < 360),
+        audioEngine.music(STATE.onTitle ? "primavera" : isIndoors() || STATE.game.scene === "mine" ? "casa" : SEASON_IDS[STATE.game.season]),
+        audioEngine.ambient(a, {
+          rain: STATE.game.weather === "lluvia" && STATE.game.scene !== "mine",
+          indoor: isIndoors() || STATE.game.scene === "mine",
+          birds: o && STATE.game.min < 900 && n && STATE.game.weather === "sol",
+          crickets: !o && STATE.game.season < 3,
         }));
     };
 
-export const Bs = function () {
-      const a = STATE.e.season;
-      STATE.Ut = {
-        g: br[a].map(Ie),
-        p: pr[a].map(Ie),
-        sd: gr.map(Ie),
-        sw: yr.map(Ie),
-        f: Vt[a].map(Ie),
-        sand: (a === 3 ? kr : vr).map(Ie),
+export const buildPalette = function () {
+      const a = STATE.game.season;
+      STATE.palette = {
+        g: GRASS_COLORS[a].map(hexToRgb),
+        p: PATH_COLORS[a].map(hexToRgb),
+        sd: SOIL_DRY_COLORS.map(hexToRgb),
+        sw: SOIL_WET_COLORS.map(hexToRgb),
+        f: FOLIAGE_COLORS[a].map(hexToRgb),
+        sand: (a === 3 ? WINTER_SAND_COLORS : SAND_COLORS).map(hexToRgb),
         s: a,
       };
     };
 
-export const De = function (a, o, n) {
+export const valueNoise = function (a, o, n) {
       const t = Math.floor(a),
         s = Math.floor(o),
         r = a - t,
         m = o - s,
         $ = r * r * (3 - 2 * r),
         j = m * m * (3 - 2 * m),
-        H = Ea(t, s, n),
-        L = Ea(t + 1, s, n),
-        N = Ea(t, s + 1, n),
-        ea = Ea(t + 1, s + 1, n);
+        H = hash3(t, s, n),
+        L = hash3(t + 1, s, n),
+        N = hash3(t, s + 1, n),
+        ea = hash3(t + 1, s + 1, n);
       return H + (L - H) * $ + (N - H) * j + (H - L - N + ea) * $ * j;
     };
 
 export const Se = function (a, o) {
-      const n = Math.floor(a / u),
-        t = Math.floor(o / u);
-      if (n < 0 || t < 0 || n >= STATE.de || t >= STATE.re) return STATE.e.scene === "mine" ? 8 : 5;
-      const s = STATE.Ya[t][n];
+      const n = Math.floor(a / TILE),
+        t = Math.floor(o / TILE);
+      if (n < 0 || t < 0 || n >= STATE.mapW || t >= STATE.mapH) return STATE.game.scene === "mine" ? 8 : 5;
+      const s = STATE.map[t][n];
       if (s.g === "stone") return 6;
       if (s.g === "cave") return 7;
       if (s.g === "sand") return 9;
@@ -262,20 +262,20 @@ export const Se = function (a, o) {
 
 export const ge = function (a, o) {
       const n = Se(a, o),
-        t = (De(a / 6, o / 6, 11) - 0.5) * 6,
-        s = (De(a / 6, o / 6, 23) - 0.5) * 6,
+        t = (valueNoise(a / 6, o / 6, 11) - 0.5) * 6,
+        s = (valueNoise(a / 6, o / 6, 23) - 0.5) * 6,
         r = Se(a + t, o + s);
       return n === 2 || n === 3 || r === 2 || r === 3 || n === 6 || r === 6
         ? Se(a + t * 0.22, o + s * 0.22)
         : r;
     };
 
-export const Is = function (a, o) {
-      const n = a / u,
-        t = o / u;
-      if (!STATE.ka || n < STATE.ka.x0 / u - 1 || n > STATE.ka.x1 / u + 1 || t < STATE.ka.y0 / u - 1 || t > STATE.ka.y1 / u + 1)
+export const shoreDistance = function (a, o) {
+      const n = a / TILE,
+        t = o / TILE;
+      if (!STATE.water || n < STATE.water.x0 / TILE - 1 || n > STATE.water.x1 / TILE + 1 || t < STATE.water.y0 / TILE - 1 || t > STATE.water.y1 / TILE + 1)
         return 9;
       let s = 9;
-      for (const [r, m, $] of xr) $ < s && ge(a + r, o + m) === 4 && (s = $);
+      for (const [r, m, $] of SHORE_PROBES) $ < s && ge(a + r, o + m) === 4 && (s = $);
       return s;
     };

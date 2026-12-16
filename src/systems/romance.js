@@ -1,12 +1,12 @@
 // Romance, matrimonio, bebé e hijos (sprites y sistema).
 // Extraído de main.js sin cambios de lógica; nombres aún minificados.
-import { Za } from '../data/index.js';
-import { V } from '../render/sprites.js';
+import { GAME_DATA } from '../data/index.js';
+import { spriteLib } from '../render/sprites.js';
 
-const Ua = Za.romance,
+const Ua = GAME_DATA.romance,
   Ae = 16,
   Jn = ["Primavera", "Verano", "Otoño", "Invierno"],
-  { paint: Wo, outline: Vo } = V;
+  { paint: Wo, outline: Vo } = spriteLib;
 function Zn(l) {
   return Vo(
     Wo(20, 18, (c) => {

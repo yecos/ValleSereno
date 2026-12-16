@@ -1,36 +1,36 @@
 // Constantes, estado mutable y utilidades de arranque (nombres aún minificados).
 // Extraído de game.js; los nombres internos siguen minificados.
-import { Q } from '../audio/audio.js';
-import { Za } from '../data/index.js';
+import { audioEngine } from '../audio/audio.js';
+import { GAME_DATA } from '../data/index.js';
 import { Jt, S } from '../render/character.js';
-import { V } from '../render/sprites.js';
+import { spriteLib } from '../render/sprites.js';
 import { STATE } from './store.js';
 
-export const u = 16;
+export const TILE = 16;
 
-export const xe = 86;
+export const MAP_W = 86;
 
-export const Ce = 20;
+export const MAP_H = 20;
 
-export const At = "valle-sereno-v1";
+export const SAVE_KEY = "valle-sereno-v1";
 
-export const Oe = ["Primavera", "Verano", "Otoño", "Invierno"];
+export const SEASON_NAMES = ["Primavera", "Verano", "Otoño", "Invierno"];
 
-export const Et = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+export const WEEKDAY_NAMES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
-export const An = { sol: "Soleado", lluvia: "Lluvia", nieve: "Nieve" };
+export const WEATHER_NAMES = { sol: "Soleado", lluvia: "Lluvia", nieve: "Nieve" };
 
-export const rr = ["primavera", "verano", "otono", "invierno"];
+export const SEASON_IDS = ["primavera", "verano", "otono", "invierno"];
 
-export const La = Za.crops;
+export const CROP_DEFS = GAME_DATA.crops;
 
-export const pe = Za.tools;
+export const TOOLS = GAME_DATA.tools;
 
-export const Tt = 10;
+export const FEED_PRICE = 10;
 
-export const qt = 1500;
+export const HEN_PRICE = 1500;
 
-export const En = {
+export const SOLID_TILES = {
       C: 1,
       cwall: 1,
       palm: 1,
@@ -62,7 +62,7 @@ export const En = {
       I: 1,
     };
 
-export const io = [
+export const FARM_BUILDINGS = [
       { id: "casa", x: 2, y: 1, w: 5, h: 3 },
       { id: "caja", x: 8, y: 3, w: 1, h: 1 },
       { id: "tienda", x: 11, y: 1, w: 3, h: 2 },
@@ -84,7 +84,7 @@ export const io = [
       { id: "mina", x: 8, y: 2, w: 3, h: 3, spr: "mina", d: 1, scene: "hill" },
     ];
 
-export const Tn = [
+export const HOUSE_LAYOUT = [
       "WWWWWWWWWW",
       "WwWWcWwWWW",
       "WBBffffTSW",
@@ -95,280 +95,280 @@ export const Tn = [
       "XXXXDXXXXX",
     ];
 
-export const Ao = 10;
+export const INTERIOR_W = 10;
 
-export const co = 8;
+export const INTERIOR_H = 8;
 
-export const qn = Za.quests;
+export const QUESTS = GAME_DATA.quests;
 
-export const Ia = document.getElementById("cv");
+export const gameCanvas = document.getElementById("cv");
 
-export const q = Ia.getContext("2d");
+export const gameCtx = gameCanvas.getContext("2d");
 
-export const fo = document.createElement("canvas");
+export const lightCanvas = document.createElement("canvas");
 
-export const Qe = fo.getContext("2d");
+export const lightCtx = lightCanvas.getContext("2d");
 
-STATE.Ko = null;
+STATE.terrainCanvas = null;
 
-STATE.uo = null;
+STATE.terrainCtx = null;
 
-export const Gn = V.cnv(Ao * 16, co * 16);
+export const interiorCanvas = spriteLib.cnv(INTERIOR_W * 16, INTERIOR_H * 16);
 
-export const ho = Gn.getContext("2d");
+export const interiorCtx = interiorCanvas.getContext("2d");
 
-export const Ma = (a) => document.getElementById(a);
+export const byId = (a) => document.getElementById(a);
 
-export const He = Za.looks;
+export const LOOKS = GAME_DATA.looks;
 
-export const lr = Jt(He.farmer);
+export const FARMER_SPRITES = Jt(LOOKS.farmer);
 
-export const ir = Jt(He.rosa);
+export const ROSA_SPRITES = Jt(LOOKS.rosa);
 
-STATE.e = null;
+STATE.game = null;
 
-STATE.C = null;
+STATE.player = null;
 
-STATE.ca = 3;
+STATE.zoom = 3;
 
-export const $a = { x: 0, y: 0 };
+export const camera = { x: 0, y: 0 };
 
-STATE.Wa = !0;
+STATE.dialogOpen = !0;
 
-STATE.ne = {};
+STATE.inputDirs = {};
 
-STATE.Qo = 0;
+STATE.toastTimer = 0;
 
-STATE.Oa = !1;
+STATE.onTitle = !1;
 
-STATE.Gt = 0;
+STATE.clockAccumulator = 0;
 
-STATE.Ha = null;
+STATE.toolSwing = null;
 
-STATE.Eo = [];
+STATE.particles = [];
 
-STATE.To = [];
+STATE.floatingTexts = [];
 
-STATE.mo = 0;
+STATE.shakeTime = 0;
 
-STATE.zt = 0;
+STATE.footstepTimer = 0;
 
-STATE.Xo = 0;
+STATE.doorTimer = 0;
 
-STATE.qo = -1;
+STATE.terrainSeason = -1;
 
-STATE.bo = !1;
+STATE.collapsing = !1;
 
-STATE.po = [];
+STATE.butterflies = [];
 
-STATE.Go = [];
+STATE.clouds = [];
 
-STATE.Jo = [];
+STATE.petals = [];
 
-STATE.Zo = [];
+STATE.weatherParticles = [];
 
-STATE.Lt = !1;
+STATE.bladesDirty = !1;
 
-STATE.Pt = "";
+STATE.npcScheduleKey = "";
 
-export const Ro = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+export const DIR_VECTORS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
-export const zo = () => STATE.e.scene === "house";
+export const isInHouse = () => STATE.game.scene === "house";
 
-export const Te = () => STATE.e.scene === "house" || STATE.e.scene === "in";
+export const isIndoors = () => STATE.game.scene === "house" || STATE.game.scene === "in";
 
-export const pa = {};
+export const ICON_URLS = {};
 
-export const zn = Za.dialogue.rosa;
+export const ROSA_DIALOGUE = GAME_DATA.dialogue.rosa;
 
-export const cr = Za.dialogue.rosaSeason;
+export const ROSA_SEASON_DIALOGUE = GAME_DATA.dialogue.rosaSeason;
 
-STATE.Ln = "";
+STATE.questText = "";
 
-STATE.Lo = 0;
+STATE.questTimer = 0;
 
-export const le = Za.items;
+export const ITEM_DEFS = GAME_DATA.items;
 
-export const ye = Za.ores;
+export const ORES = GAME_DATA.ores;
 
-export const ee = () => ((STATE.e.year - 1) * 4 + STATE.e.season) * 30 + STATE.e.day;
+export const dayNumber = () => ((STATE.game.year - 1) * 4 + STATE.game.season) * 30 + STATE.game.day;
 
-export const $e = () => 100 + [0, 30, 60][STATE.e.house || 0] + Object.keys(STATE.e.berry || {}).length * 10;
+export const maxStamina = () => 100 + [0, 30, 60][STATE.game.house || 0] + Object.keys(STATE.game.berry || {}).length * 10;
 
-export const fr = (a, o) => a >= 1 && a <= 17 && o >= 7 && o <= 18;
+export const inFarmField = (a, o) => a >= 1 && a <= 17 && o >= 7 && o <= 18;
 
-export const Pn = (a, o) => a >= 38 && a <= 49 && o >= 5 && o <= 12;
+export const inPlaza = (a, o) => a >= 38 && a <= 49 && o >= 5 && o <= 12;
 
-export const We = { x0: 42, y0: 8, x1: 45, y1: 10 };
+export const FOUNTAIN_AREA = { x0: 42, y0: 8, x1: 45, y1: 10 };
 
-export const ve = Za.npcs;
+export const NPC_LIST = GAME_DATA.npcs;
 
-STATE.Be = [];
+STATE.npcs = [];
 
-STATE.Qa = null;
+STATE.romance = null;
 
-STATE.Ba = null;
+STATE.phase4 = null;
 
-STATE.se = null;
+STATE.farmBuildings = null;
 
-export const Dn = Za.dialogue.animalNames;
+export const ANIMAL_NAMES = GAME_DATA.dialogue.animalNames;
 
-STATE.Xa = null;
+STATE.fishing = null;
 
-export const Dt = [0, 20, 40, 60, 90];
+export const WATER_CAPACITY = [0, 20, 40, 60, 90];
 
-export const On = Za.toolUpgrades.costs;
+export const TOOL_UPGRADE_COSTS = GAME_DATA.toolUpgrades.costs;
 
-export const dr = Za.toolUpgrades.text;
+export const TOOL_UPGRADE_TEXT = GAME_DATA.toolUpgrades.text;
 
-export const Hn = Za.houseUpgrades;
+export const HOUSE_UPGRADES = GAME_DATA.houseUpgrades;
 
-export const Ot = Za.festivals;
+export const FESTIVALS = GAME_DATA.festivals;
 
-STATE.go = [];
+STATE.fireworks = [];
 
-STATE.Ht = 0;
+STATE.fireworkTimer = 0;
 
-STATE.at = 0;
+STATE.fireworkTime = 0;
 
-export const ur = {
-      minero: () => (STATE.e.stats.mineFloor || 0) >= 10,
-      lector: () => Object.keys(STATE.e.books || {}).length >= Nt.length,
-      recolector: () => (STATE.e.stats.forage || 0) >= 50,
-      vecindario: () => ve.every((a) => STATE.e.talk[a.id]),
-      primera: () => (STATE.e.stats.harvested || 0) >= 1,
-      cien: () => (STATE.e.stats.crops || 0) >= 100,
-      g10: () => STATE.e.total >= 1e4,
-      g50: () => STATE.e.total >= 5e4,
-      g200: () => STATE.e.total >= 2e5,
-      corral: () => STATE.e.hens.length >= 4,
+export const ACHIEVEMENT_CHECKS = {
+      minero: () => (STATE.game.stats.mineFloor || 0) >= 10,
+      lector: () => Object.keys(STATE.game.books || {}).length >= BOOKS.length,
+      recolector: () => (STATE.game.stats.forage || 0) >= 50,
+      vecindario: () => NPC_LIST.every((a) => STATE.game.talk[a.id]),
+      primera: () => (STATE.game.stats.harvested || 0) >= 1,
+      cien: () => (STATE.game.stats.crops || 0) >= 100,
+      g10: () => STATE.game.total >= 1e4,
+      g50: () => STATE.game.total >= 5e4,
+      g200: () => STATE.game.total >= 2e5,
+      corral: () => STATE.game.hens.length >= 4,
       ganadero: () =>
-        STATE.e.animals.some((a) => a.type === "vaca") && STATE.e.animals.some((a) => a.type === "oveja"),
-      pez: () => (STATE.e.stats.pezL || 0) >= 1,
-      oro: () => (STATE.e.stats.oro || 0) >= 1,
-      forja: () => STATE.e.lvl.azada >= 3 && STATE.e.lvl.regadera >= 3 && STATE.e.lvl.martillo >= 3,
-      amigo: () => ve.some((a) => (STATE.e.fr[a.id] || 0) >= 100),
-      boda: () => !!(STATE.e.rom && STATE.e.rom.spouse),
-      familia: () => !!(STATE.e.rom && STATE.e.rom.child),
-      todos: () => ve.every((a) => (STATE.e.fr[a.id] || 0) >= 50),
-      fiesta: () => (STATE.e.stats.fests || 0) >= 4,
-      hogar: () => (STATE.e.house || 0) >= 2,
-      chef: () => STATE.Ba.ach.chef(),
-      duendes: () => STATE.Ba.ach.duendes(),
-      bendita: () => STATE.Ba.ach.bendita(),
-      fiestero: () => STATE.Ba.ach.fiestero(),
+        STATE.game.animals.some((a) => a.type === "vaca") && STATE.game.animals.some((a) => a.type === "oveja"),
+      pez: () => (STATE.game.stats.pezL || 0) >= 1,
+      oro: () => (STATE.game.stats.oro || 0) >= 1,
+      forja: () => STATE.game.lvl.azada >= 3 && STATE.game.lvl.regadera >= 3 && STATE.game.lvl.martillo >= 3,
+      amigo: () => NPC_LIST.some((a) => (STATE.game.fr[a.id] || 0) >= 100),
+      boda: () => !!(STATE.game.rom && STATE.game.rom.spouse),
+      familia: () => !!(STATE.game.rom && STATE.game.rom.child),
+      todos: () => NPC_LIST.every((a) => (STATE.game.fr[a.id] || 0) >= 50),
+      fiesta: () => (STATE.game.stats.fests || 0) >= 4,
+      hogar: () => (STATE.game.house || 0) >= 2,
+      chef: () => STATE.phase4.ach.chef(),
+      duendes: () => STATE.phase4.ach.duendes(),
+      bendita: () => STATE.phase4.ach.bendita(),
+      fiestero: () => STATE.phase4.ach.fiestero(),
     };
 
-export const Xe = Za.achievements.map((a) => [a.id, a.n, a.d, ur[a.id]]);
+export const ACHIEVEMENTS = GAME_DATA.achievements.map((a) => [a.id, a.n, a.d, ACHIEVEMENT_CHECKS[a.id]]);
 
-export const Po = (a, o) => (a.s === -1 ? o < 3 : a.s === o);
+export const growsInSeason = (a, o) => (a.s === -1 ? o < 3 : a.s === o);
 
-export const hr = (a) => (a.s === -1 ? "primavera a otoño" : Oe[a.s]);
+export const cropSeasonLabel = (a) => (a.s === -1 ? "primavera a otoño" : SEASON_NAMES[a.s]);
 
-export const mr = { azada: 1, regadera: 1, hoz: 1 };
+export const CHARGEABLE_TOOLS = { azada: 1, regadera: 1, hoz: 1 };
 
-export const Bn = [8, 16, 32];
+export const BAG_SIZES = [8, 16, 32];
 
-export const Do = () => Bn[STATE.e.bagLv || 0];
+export const bagCapacity = () => BAG_SIZES[STATE.game.bagLv || 0];
 
-STATE.he = null;
+STATE.toolCharge = null;
 
-export const In = {};
+export const cropIconCache = {};
 
-STATE.me = [];
+STATE.playerTrail = [];
 
-STATE.Bt = "";
+STATE.lastOutdoorScene = "";
 
-export const It = Za.shops;
+export const SHOPS = GAME_DATA.shops;
 
-export const Nn = Za.forage;
+export const FORAGE = GAME_DATA.forage;
 
-export const Fn = Za.mine;
+export const MINE = GAME_DATA.mine;
 
-export const Nt = Za.books;
+export const BOOKS = GAME_DATA.books;
 
-export const Ft = () => (STATE.e.day - 1) % 7;
+export const weekday = () => (STATE.game.day - 1) % 7;
 
-STATE.Ya = null;
+STATE.map = null;
 
-STATE.de = 86;
+STATE.mapW = 86;
 
-STATE.re = 20;
+STATE.mapH = 20;
 
-STATE.yo = null;
+STATE.cachedSceneKey = null;
 
-STATE.vo = new Set();
+STATE.terrainDone = new Set();
 
-export const Je = {};
+export const sceneCache = {};
 
-export const te = { hill: null, beach: null, mine: { map: null, floor: 0, gen: 0 } };
+export const EXTRA_SCENES = { hill: null, beach: null, mine: { map: null, floor: 0, gen: 0 } };
 
-export const Ze = () => (STATE.e.scene === "mine" ? "cave" : STATE.e.scene === "beach" ? "sand" : "grass");
+export const groundKind = () => (STATE.game.scene === "mine" ? "cave" : STATE.game.scene === "beach" ? "sand" : "grass");
 
-export const Wt = (a, o) =>
-      STATE.Be.find(
-        (n) => n.vis && n.scene === STATE.e.scene && Math.abs(n.x - a) < 12 && Math.abs(n.y - o) < 12,
+export const npcNear = (a, o) =>
+      STATE.npcs.find(
+        (n) => n.vis && n.scene === STATE.game.scene && Math.abs(n.x - a) < 12 && Math.abs(n.y - o) < 12,
       );
 
-export const ue = {
+export const BUILDING_UPGRADES = {
       coop: { g: 3e3, w: 150, t: "Gallinero más grande", d: "Hasta 10 gallinas." },
       barn: { g: 5e3, w: 300, t: "Establo más grande", d: "Hasta 10 vacas y ovejas." },
     };
 
-export const Wn = {};
+export const interiorCache = {};
 
-export const Ie = (a) => [
+export const hexToRgb = (a) => [
       parseInt(a.slice(1, 3), 16),
       parseInt(a.slice(3, 5), 16),
       parseInt(a.slice(5, 7), 16),
     ];
 
-export const we = (a, o, n) => [
+export const lerpRgb = (a, o, n) => [
       a[0] + (o[0] - a[0]) * n,
       a[1] + (o[1] - a[1]) * n,
       a[2] + (o[2] - a[2]) * n,
     ];
 
-export const br = [
+export const GRASS_COLORS = [
       ["#2f6a2c", "#468e3a", "#5aa846", "#72bd54", "#94d46a"],
       ["#285e28", "#3c7f34", "#4f9840", "#66ae4c", "#86c85c"],
       ["#6a4e1e", "#8a682a", "#a8843a", "#c29e4e", "#d9b866"],
       ["#aebccb", "#c8d3de", "#dde5ee", "#eef3f8", "#ffffff"],
     ];
 
-export const pr = [
+export const PATH_COLORS = [
       ["#8a6640", "#a8834e", "#c09c66", "#d4b480", "#e8cfa0"],
       ["#8a6640", "#a8834e", "#c09c66", "#d4b480", "#e8cfa0"],
       ["#7e5e3a", "#9c7a4a", "#b49262", "#c8aa7c", "#ddc49a"],
       ["#8c8278", "#a89e94", "#c0b8ae", "#d6d0c8", "#ece8e2"],
     ];
 
-export const gr = ["#4a2c16", "#64401f", "#7e552c", "#97693a", "#b4854e"];
+export const SOIL_DRY_COLORS = ["#4a2c16", "#64401f", "#7e552c", "#97693a", "#b4854e"];
 
-export const yr = ["#26160c", "#352012", "#452c1a", "#583a24", "#86684e"];
+export const SOIL_WET_COLORS = ["#26160c", "#352012", "#452c1a", "#583a24", "#86684e"];
 
-export const Vt = [
+export const FOLIAGE_COLORS = [
       ["#1e3e1c", "#284c24", "#32582c", "#40683a"],
       ["#1a381a", "#244622", "#2e522a", "#3a6034"],
       ["#3e3418", "#4c4020", "#5a4c28", "#6a5a34"],
       ["#98a6b4", "#aab8c4", "#bcc8d2", "#d0dae2"],
     ];
 
-export const vr = ["#5e5034", "#8a7a50", "#b8a676", "#d4c494", "#e6d8ac"];
+export const SAND_COLORS = ["#5e5034", "#8a7a50", "#b8a676", "#d4c494", "#e6d8ac"];
 
-export const kr = ["#7a8696", "#98a6b6", "#b8c4d2", "#d0dae4", "#e6edf4"];
+export const WINTER_SAND_COLORS = ["#7a8696", "#98a6b6", "#b8c4d2", "#d0dae4", "#e6edf4"];
 
-STATE.Ut = null;
+STATE.palette = null;
 
-STATE.ka = null;
+STATE.water = null;
 
-STATE.Oo = [];
+STATE.grassBlades = [];
 
-STATE.Ho = [];
+STATE.puddles = [];
 
-export const Ea = V.h3;
+export const hash3 = spriteLib.h3;
 
-export const xr = [
+export const SHORE_PROBES = [
       [1, 0, 1],
       [-1, 0, 1],
       [0, 1, 1],
@@ -389,31 +389,31 @@ export const xr = [
       [-2, -2, 3],
     ];
 
-export const Vn = "#2b1a10";
+export const OUTLINE_COLOR = "#2b1a10";
 
-export const Ve = document.createElement("canvas");
+export const shadowCanvas = document.createElement("canvas");
 
-export const Bo = Ve.getContext("2d");
+export const shadowCtx = shadowCanvas.getContext("2d");
 
-STATE.Io = [];
+STATE.ripples = [];
 
-export const qe = document.createElement("canvas");
+export const reflectionCanvas = document.createElement("canvas");
 
-export const je = qe.getContext("2d");
+export const reflectionCtx = reflectionCanvas.getContext("2d");
 
-STATE.et = [];
+STATE.smoke = [];
 
-STATE._t = 0;
+STATE.smokeTimer = 0;
 
 export const Un = {};
 
-STATE.Yt = null;
+STATE.lampList = null;
 
-STATE.Kt = null;
+STATE.lampMap = null;
 
 export const _n = {};
 
-export const Ue = [
+export const SKY_COLOR_STOPS = [
       [0, "#323c7a"],
       [5.6, "#323c7a"],
       [6.2, "#7a6aa0"],
@@ -427,21 +427,21 @@ export const Ue = [
       [26, "#323c7a"],
     ];
 
-STATE.Yn = "";
+STATE.hudWeatherIcon = "";
 
-STATE.Kn = -1;
+STATE.hudSeasonIcon = -1;
 
-STATE.Qn = -1;
+STATE.hudDialFrame = -1;
 
-STATE.Xn = performance.now();
+STATE.lastFrameTime = performance.now();
 
-STATE.Qt = 0;
+STATE.hudTimer = 0;
 
-STATE.Xt = {};
+STATE.padPrev = {};
 
-STATE.ko = 0;
+STATE.padRepeatTimer = 0;
 
-export const ot = {
+export const KEY_DIRECTIONS = {
     ArrowUp: "up",
     KeyW: "up",
     ArrowDown: "down",

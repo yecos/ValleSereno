@@ -2,7 +2,7 @@
 // Extraído de main.js sin cambios de lógica; nombres aún minificados.
 
 const _e = window.valleDesktop,
-  Fo = {
+  desktopAdapter = {
     name: _e ? "desktop" : "web",
     store: {
       get(l) {
@@ -28,4 +28,4 @@ const _e = window.valleDesktop,
     },
   };
 
-export { Fo };
+export { desktopAdapter };

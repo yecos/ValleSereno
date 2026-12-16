@@ -1,13 +1,13 @@
 // Cocina, diosa/kappa, recetas, concursos y noticias (fase 4).
 // Extraído de main.js sin cambios de lógica; nombres aún minificados.
-import { Za } from '../data/index.js';
+import { GAME_DATA } from '../data/index.js';
 import { lt } from '../render/character.js';
-import { V } from '../render/sprites.js';
+import { spriteLib } from '../render/sprites.js';
 
-const Ra = Za.phase4,
+const Ra = GAME_DATA.phase4,
   ce = 16,
   sc = ["Primavera", "Verano", "Otoño", "Invierno"],
-  { paint: Ye, outline: Uo } = V;
+  { paint: Ye, outline: Uo } = spriteLib;
 function as(l) {
   return Uo(
     Ye(16, 22, (c) => {
@@ -202,7 +202,7 @@ function cc(l) {
       bg: "#d8f4ff",
     };
   let x = null;
-  const Z = () => x || (x = V.url(lt(d), 3));
+  const Z = () => x || (x = spriteLib.url(lt(d), 3));
   let G = null;
   function R() {
     const i = c(),
@@ -871,8 +871,8 @@ function cc(l) {
     },
     icons() {
       const i = {};
-      for (const y in Ge.icons) i[y] = V.url(Ge.icons[y], 3);
-      for (const y of Ra.sprites) i["spr_" + y.id] = V.url(Ge.sprites[y.id][0], 4);
+      for (const y in Ge.icons) i[y] = spriteLib.url(Ge.icons[y], 3);
+      for (const y of Ra.sprites) i["spr_" + y.id] = spriteLib.url(Ge.sprites[y.id][0], 4);
       return i;
     },
     day(i) {

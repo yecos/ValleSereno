@@ -1,9 +1,9 @@
 // Logo de la pantalla de título y reloj/dial del HUD.
 // Extraído de main.js sin cambios de lógica; nombres aún minificados.
 import { S } from './character.js';
-import { V } from './sprites.js';
+import { spriteLib } from './sprites.js';
 
-const { cnv: rs } = V,
+const { cnv: rs } = spriteLib,
   ec = {
     V: ["11..11", "11..11", "11..11", "11..11", "11..11", ".1111.", ".1111.", "..11.."],
     A: [".1111.", "111111", "11..11", "11..11", "111111", "111111", "11..11", "11..11"],

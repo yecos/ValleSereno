@@ -1,59 +1,59 @@
 // Avisos, diálogos, partículas y utilidades de interfaz.
 // Extraído de game.js; los nombres internos siguen minificados.
-import { Q } from '../audio/audio.js';
+import { audioEngine } from '../audio/audio.js';
 import { lt } from '../render/character.js';
-import { V } from '../render/sprites.js';
+import { spriteLib } from '../render/sprites.js';
 import { Mo } from '../systems/romance.js';
 import { STATE } from '../core/store.js';
-import { ro } from '../core/loop-and-input.js';
-import { Ao, He, La, Ma, Tn, co, pa, pe, zo } from '../core/state.js';
-import { no } from './building-menus.js';
+import { clearButtonHighlight } from '../core/loop-and-input.js';
+import { INTERIOR_W, LOOKS, CROP_DEFS, byId, HOUSE_LAYOUT, INTERIOR_H, ICON_URLS, TOOLS, isInHouse } from '../core/state.js';
+import { getInterior } from './building-menus.js';
 
-export const Z = function (a, o) {
-      if (STATE.e.scene === "in") {
-        const t = no(STATE.e.inside);
+export const tileAt = function (a, o) {
+      if (STATE.game.scene === "in") {
+        const t = getInterior(STATE.game.inside);
         return a < 0 || o < 0 || a >= t.w || o >= t.h ? { k: "W" } : { k: t.map[o][a] };
       }
-      if (zo())
-        return a < 0 || o < 0 || a >= Ao || o >= co
+      if (isInHouse())
+        return a < 0 || o < 0 || a >= INTERIOR_W || o >= INTERIOR_H
           ? { k: "X" }
-          : { k: STATE.Ba ? STATE.Ba.houseTile(a, o, Tn[o][a]) : Tn[o][a] };
-      const n = STATE.Ya || STATE.e.map;
+          : { k: STATE.phase4 ? STATE.phase4.houseTile(a, o, HOUSE_LAYOUT[o][a]) : HOUSE_LAYOUT[o][a] };
+      const n = STATE.map || STATE.game.map;
       return a < 0 || o < 0 || a >= n[0].length || o >= n.length
-        ? { k: STATE.e.scene === "mine" ? "cwall" : "tree" }
+        ? { k: STATE.game.scene === "mine" ? "cwall" : "tree" }
         : n[o][a];
     };
 
-export const G = function (a) {
-      const o = Ma("toast");
-      ((o.textContent = a), o.classList.add("on"), (STATE.Qo = 2.8));
+export const showToast = function (a) {
+      const o = byId("toast");
+      ((o.textContent = a), o.classList.add("on"), (STATE.toastTimer = 2.8));
     };
 
-export const R = function (a, o = 1) {
-      STATE.e.stats[a] = (STATE.e.stats[a] || 0) + o;
+export const bumpStat = function (a, o = 1) {
+      STATE.game.stats[a] = (STATE.game.stats[a] || 0) + o;
     };
 
-export const va = function () {
-      return Object.values(STATE.e.bag).reduce((a, o) => a + o, 0);
+export const bagCount = function () {
+      return Object.values(STATE.game.bag).reduce((a, o) => a + o, 0);
     };
 
-export const z = function (a) {
+export const formatTime = function (a) {
       return (Math.floor(a / 60) % 24) + ":" + String(a % 60).padStart(2, "0");
     };
 
-export const I = function (a) {
-      const o = La[a.type];
+export const cropStage = function (a) {
+      const o = CROP_DEFS[a.type];
       if (a.age >= o.days) return 4;
       if (a.age === 0) return 0;
       const n = a.age / o.days;
       return n < 0.34 ? 1 : n < 0.67 ? 2 : 3;
     };
 
-export const U = function (a, o, n, t = "#fff4d8") {
-      STATE.To.push({ x: a, y: o, text: n, col: t, t: 0 });
+export const floatText = function (a, o, n, t = "#fff4d8") {
+      STATE.floatingTexts.push({ x: a, y: o, text: n, col: t, t: 0 });
     };
 
-export const ta = function (a, o, n, t) {
+export const spawnBurst = function (a, o, n, t) {
       const s = {
         dirt: ["#8a5a34", "#6b4224", "#b08050"],
         water: ["#8fd0f5", "#4f93d6", "#ffffff"],
@@ -67,7 +67,7 @@ export const ta = function (a, o, n, t) {
       for (let r = 0; r < (t || 8); r++) {
         const m = Math.random() * Math.PI * 2,
           $ = a === "dust" ? 8 : a === "spark" ? 18 : 30 + Math.random() * 30;
-        STATE.Eo.push({
+        STATE.particles.push({
           x: o + (Math.random() - 0.5) * 6,
           y: n + (Math.random() - 0.5) * 4,
           vx: Math.cos(m) * $ * 0.6,
@@ -82,9 +82,9 @@ export const ta = function (a, o, n, t) {
       }
     };
 
-export const ya = function (a, o, n = "") {
-      ((STATE.Wa = !0), (STATE.ne = {}), ro());
-      const t = Ma("dlgp");
+export const openDialog = function (a, o, n = "") {
+      ((STATE.dialogOpen = !0), (STATE.inputDirs = {}), clearButtonHighlight());
+      const t = byId("dlgp");
       ((t.className = "panel " + n),
         (t.innerHTML =
           a +
@@ -101,28 +101,28 @@ export const ya = function (a, o, n = "") {
         t.querySelectorAll(".btns>.b").forEach(
           (r) =>
             (r.onclick = () => {
-              Q.sfx("blip");
+              audioEngine.sfx("blip");
               const m = o[+r.dataset.i];
-              (m.keep || Sa(), m.f && m.f());
+              (m.keep || closeDialog(), m.f && m.f());
             }),
         ),
-        Ma("dlg").classList.add("on"));
+        byId("dlg").classList.add("on"));
       const s = t.querySelector(".btns .b");
       (s && s.focus({ preventScroll: !0 }), (t.scrollTop = 0));
     };
 
-export const Sa = function () {
-      (Ma("dlg").classList.remove("on"), (STATE.Wa = !1));
+export const closeDialog = function () {
+      (byId("dlg").classList.remove("on"), (STATE.dialogOpen = !1));
     };
 
-export const F = function (a, o) {
+export const typewrite = function (a, o) {
       let n = 0;
       const t = () => {
         a.isConnected &&
           ((n += 2),
           (a.textContent = o.slice(0, n)),
           n < o.length
-            ? (n % 6 === 0 && Q.sfx("tick"), setTimeout(t, 22))
+            ? (n % 6 === 0 && audioEngine.sfx("tick"), setTimeout(t, 22))
             : a.classList.add("done"));
       };
       ((a.parentElement.onclick = () => {
@@ -131,21 +131,21 @@ export const F = function (a, o) {
         t());
     };
 
-export const h = function (a, o, n, t) {
-      (ya(
+export const sayDialog = function (a, o, n, t) {
+      (openDialog(
         `<div class="say">${t ? `<img class="por" src="${t}" alt="">` : ""}<div><div class="tag">${a}</div><p class="tw"></p></div></div>`,
         n,
       ),
-        F(Ma("dlgp").querySelector(".tw"), o));
+        typewrite(byId("dlgp").querySelector(".tw"), o));
     };
 
-export const b = function (a, o, n = 350) {
-      const t = Ma("fade");
+export const fadeTo = function (a, o, n = 350) {
+      const t = byId("fade");
       ((t.querySelector("span").textContent = a || ""),
         t.classList.add("on"),
-        (STATE.Wa = !0),
-        (STATE.ne = {}),
-        ro(),
+        (STATE.dialogOpen = !0),
+        (STATE.inputDirs = {}),
+        clearButtonHighlight(),
         setTimeout(() => {
           (o(),
             setTimeout(() => {
@@ -154,22 +154,22 @@ export const b = function (a, o, n = 350) {
         }, 420));
     };
 
-export const v = function () {
-      for (const a of pe) pa[a.id] = V.url(V.TOOLART[a.id], 4);
-      for (const a in La) pa[a] = V.url(V.cropIcon(La[a]), 3);
+export const buildIcons = function () {
+      for (const a of TOOLS) ICON_URLS[a.id] = spriteLib.url(spriteLib.TOOLART[a.id], 4);
+      for (const a in CROP_DEFS) ICON_URLS[a] = spriteLib.url(spriteLib.cropIcon(CROP_DEFS[a]), 3);
       for (const a of ["huevo", "feed", "sol", "lluvia", "nieve", "s0", "s1", "s2", "s3"])
-        pa[a] = V.url(V.ICONS[a], 3);
-      ((pa.hen = V.url(V.hen.right[0], 3)),
-        (pa.rosa = V.url(lt(He.rosa), 3)),
-        (pa.farmer = V.url(lt(He.farmer), 3)));
-      for (const a in V.ICON3) pa[a] = V.url(V.ICON3[a], 3);
-      for (const a in V.npcs)
-        pa["npc_" + a] = He[a] ? V.url(lt(He[a]), 3) : V.url(V.npcs[a].down[0], 4);
-      for (const a in V.ICON4) pa[a] = V.url(V.ICON4[a], 3);
-      for (const a in V.ICON5) pa[a] = V.url(V.ICON5[a], 3);
-      for (const a in Mo.icons) pa[a] = V.url(Mo.icons[a], 3);
-      (STATE.Ba && Object.assign(pa, STATE.Ba.icons()),
-        (pa.lecheB = pa.lecheO = pa.leche),
-        (pa.lanaF = pa.lana),
-        (pa.casa = V.url(V.house(0), 1)));
+        ICON_URLS[a] = spriteLib.url(spriteLib.ICONS[a], 3);
+      ((ICON_URLS.hen = spriteLib.url(spriteLib.hen.right[0], 3)),
+        (ICON_URLS.rosa = spriteLib.url(lt(LOOKS.rosa), 3)),
+        (ICON_URLS.farmer = spriteLib.url(lt(LOOKS.farmer), 3)));
+      for (const a in spriteLib.ICON3) ICON_URLS[a] = spriteLib.url(spriteLib.ICON3[a], 3);
+      for (const a in spriteLib.npcs)
+        ICON_URLS["npc_" + a] = LOOKS[a] ? spriteLib.url(lt(LOOKS[a]), 3) : spriteLib.url(spriteLib.npcs[a].down[0], 4);
+      for (const a in spriteLib.ICON4) ICON_URLS[a] = spriteLib.url(spriteLib.ICON4[a], 3);
+      for (const a in spriteLib.ICON5) ICON_URLS[a] = spriteLib.url(spriteLib.ICON5[a], 3);
+      for (const a in Mo.icons) ICON_URLS[a] = spriteLib.url(Mo.icons[a], 3);
+      (STATE.phase4 && Object.assign(ICON_URLS, STATE.phase4.icons()),
+        (ICON_URLS.lecheB = ICON_URLS.lecheO = ICON_URLS.leche),
+        (ICON_URLS.lanaF = ICON_URLS.lana),
+        (ICON_URLS.casa = spriteLib.url(spriteLib.house(0), 1)));
     };

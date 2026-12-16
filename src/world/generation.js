@@ -2,13 +2,13 @@
 // Extraído de game.js; los nombres internos siguen minificados.
 import { st } from '../render/color.js';
 import { STATE } from '../core/store.js';
-import { Ce, La, io, u, xe } from '../core/state.js';
-import { Co, dt, ft, nn, sn } from '../systems/farm.js';
-import { Aa } from '../systems/interactions.js';
+import { MAP_H, CROP_DEFS, FARM_BUILDINGS, TILE, MAP_W } from '../core/state.js';
+import { Co, dt, ft, migrateToV4, sn } from '../systems/farm.js';
+import { newAnimal } from '../systems/interactions.js';
 import { Ca, Fa } from './doors-and-sleep.js';
-import { _o, dn, un } from './scenes.js';
+import { invalidateTerrain, dn, un } from './scenes.js';
 
-export const l = function (a) {
+export const makeRng = function (a) {
       return () => {
         ((a |= 0), (a = (a + 1831565813) | 0));
         let o = Math.imul(a ^ (a >>> 15), 1 | a);
@@ -34,15 +34,15 @@ export const c = function (a) {
         o(14, 3, { k: "flower", v: 1 }));
     };
 
-export const T = function (a) {
-      const o = l(a ? 7 : Date.now() & 65535),
+export const generateFarm = function (a) {
+      const o = makeRng(a ? 7 : Date.now() & 65535),
         n = [];
-      for (let t = 0; t < Ce; t++) {
+      for (let t = 0; t < MAP_H; t++) {
         const s = [];
-        for (let r = 0; r < xe; r++) {
+        for (let r = 0; r < MAP_W; r++) {
           let m = "grass";
           if (r >= 26) m = "grass";
-          else if (r === 0 || t === 0 || r === 25 || t === Ce - 1) m = "tree";
+          else if (r === 0 || t === 0 || r === 25 || t === MAP_H - 1) m = "tree";
           else if (t === 4) m = "path";
           else if (t === 6) m = r === 12 || r === 13 ? "path" : "fence";
           else if (r >= 20 && r <= 23 && t >= 1 && t <= 3) m = "water";
@@ -54,7 +54,7 @@ export const T = function (a) {
         }
         n.push(s);
       }
-      for (const t of io)
+      for (const t of FARM_BUILDINGS)
         if (t.x < 18 && !t.scene)
           for (let s = t.y; s < t.y + t.h; s++)
             for (let r = t.x; r < t.x + t.w; r++) n[s][r] = { k: "bld", b: t.id };
@@ -68,7 +68,7 @@ export const T = function (a) {
         dt(n),
         Co(n),
         ft(n, 14, 5, o),
-        (STATE.e = {
+        (STATE.game = {
           v: 3,
           own: ["azada", "regadera", "martillo", "semillas", "mano"],
           lvl: { azada: 1, regadera: 1, martillo: 1 },
@@ -108,9 +108,9 @@ export const T = function (a) {
           stats: {},
           quest: 0,
         }),
-        (STATE.C = { x: 4 * u + 8, y: 5 * u + 8, dir: "down", walk: 0, hold: null, ride: !1 }),
-        nn(STATE.e),
-        (STATE.e.v = 11),
+        (STATE.player = { x: 4 * TILE + 8, y: 5 * TILE + 8, dir: "down", walk: 0, hold: null, ride: !1 }),
+        migrateToV4(STATE.game),
+        (STATE.game.v = 11),
         a)
       ) {
         const t = ["nabo", "papa", "pepino", "nabo", "papa", "pepino"];
@@ -120,29 +120,29 @@ export const T = function (a) {
             n[s][r] = {
               k: "soil",
               wet: (r + s) % 3 > 0,
-              crop: { type: m, age: r < 7 ? La[m].days : 2 + (r % 3) },
+              crop: { type: m, age: r < 7 ? CROP_DEFS[m].days : 2 + (r % 3) },
             };
           }
-        for (let s = 0; s < 3; s++) STATE.e.hens.push(STATE.se.newHen());
-        STATE.e.animals.push(Aa("vaca"), Aa("oveja"), Aa("vaca"));
+        for (let s = 0; s < 3; s++) STATE.game.hens.push(STATE.farmBuildings.newHen());
+        STATE.game.animals.push(newAnimal("vaca"), newAnimal("oveja"), newAnimal("vaca"));
       }
-      _o();
+      invalidateTerrain();
     };
 
-export const M = function () {
+export const migrateSave = function () {
       if (
-        ((!STATE.e.v || STATE.e.v < 2) &&
-          ((STATE.e.v = 2),
-          (STATE.e.scene = "farm"),
-          (STATE.e.stats = STATE.e.stats || {}),
-          (STATE.e.quest = STATE.e.quest ?? 0),
-          c(STATE.e.map)),
-        STATE.e.v < 3)
+        ((!STATE.game.v || STATE.game.v < 2) &&
+          ((STATE.game.v = 2),
+          (STATE.game.scene = "farm"),
+          (STATE.game.stats = STATE.game.stats || {}),
+          (STATE.game.quest = STATE.game.quest ?? 0),
+          c(STATE.game.map)),
+        STATE.game.v < 3)
       ) {
-        for (const a of STATE.e.map) for (; a.length < xe;) a.push({ k: "grass" });
-        (Ca(STATE.e.map),
-          Fa(STATE.e.map, l(42)),
-          Object.assign(STATE.e, {
+        for (const a of STATE.game.map) for (; a.length < MAP_W;) a.push({ k: "grass" });
+        (Ca(STATE.game.map),
+          Fa(STATE.game.map, makeRng(42)),
+          Object.assign(STATE.game, {
             v: 3,
             own: ["azada", "regadera", "martillo", "semillas", "mano"],
             lvl: { azada: 1, regadera: 1, martillo: 1 },
@@ -159,18 +159,18 @@ export const M = function () {
             seasonShip: 0,
             ended: !1,
           }),
-          STATE.e.tool > 4 && (STATE.e.tool = 0));
+          STATE.game.tool > 4 && (STATE.game.tool = 0));
       }
-      if ((STATE.e.v < 4 && (sn(STATE.e.map), ft(STATE.e.map, 12, 4), nn(STATE.e)), STATE.e.v < 5)) {
-        for (const a of STATE.e.map) for (; a.length < xe;) a.push({ k: "grass" });
-        (un(STATE.e.map), dn(STATE.e.map), (STATE.e.v = 5));
+      if ((STATE.game.v < 4 && (sn(STATE.game.map), ft(STATE.game.map, 12, 4), migrateToV4(STATE.game)), STATE.game.v < 5)) {
+        for (const a of STATE.game.map) for (; a.length < MAP_W;) a.push({ k: "grass" });
+        (un(STATE.game.map), dn(STATE.game.map), (STATE.game.v = 5));
       }
-      (STATE.e.v < 6 && (STATE.se.migrate(STATE.e), (STATE.e.v = 6)),
-        STATE.e.v < 7 && (dt(STATE.e.map), (STATE.e.v = 7)),
-        STATE.e.v < 8 && (Co(STATE.e.map), (STATE.e.v = 8)),
-        STATE.e.v < 9 && (dt(STATE.e.map), (STATE.e.v = 9)),
-        STATE.e.v < 11 && (Co(STATE.e.map), (STATE.e.v = 11)),
-        (STATE.e.coopCap = STATE.e.coopCap || 6),
-        (STATE.e.barnCap = STATE.e.barnCap || 6),
-        (STATE.e.books = STATE.e.books || {}));
+      (STATE.game.v < 6 && (STATE.farmBuildings.migrate(STATE.game), (STATE.game.v = 6)),
+        STATE.game.v < 7 && (dt(STATE.game.map), (STATE.game.v = 7)),
+        STATE.game.v < 8 && (Co(STATE.game.map), (STATE.game.v = 8)),
+        STATE.game.v < 9 && (dt(STATE.game.map), (STATE.game.v = 9)),
+        STATE.game.v < 11 && (Co(STATE.game.map), (STATE.game.v = 11)),
+        (STATE.game.coopCap = STATE.game.coopCap || 6),
+        (STATE.game.barnCap = STATE.game.barnCap || 6),
+        (STATE.game.books = STATE.game.books || {}));
     };

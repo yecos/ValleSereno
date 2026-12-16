@@ -18,4 +18,4 @@ import { looks } from './looks.js';
 import { romance } from './romance.js';
 import { phase4 } from './phase4.js';
 
-export const Za = { crops, tools, quests, items, ores, npcs, festivals, houseUpgrades, toolUpgrades, dialogue, achievements, shops, forage, mine, books, looks, romance, phase4 };
+export const GAME_DATA = { crops, tools, quests, items, ores, npcs, festivals, houseUpgrades, toolUpgrades, dialogue, achievements, shops, forage, mine, books, looks, romance, phase4 };
