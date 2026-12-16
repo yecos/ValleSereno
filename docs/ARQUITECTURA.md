@@ -24,3 +24,18 @@ Objetivo: proyecto Vite con módulos ES y datos separados de la lógica.
 
 Los nombres de módulos son una hipótesis: se confirman al leer el código
 formateado, antes de mover nada.
+
+## Mapa real del bundle (legacy/formatted/index.js, 12 839 líneas)
+Formateado con Prettier 3 (solo espacios; sintaxis verificada con `node --check`).
+Los identificadores siguen minificados (`Pr`, `Ll`, `Za`…).
+
+| Líneas | Contenido | Destino propuesto |
+| --- | --- | --- |
+| 1–29 | polyfill modulepreload de Vite | se descarta |
+| 30–2233 | `V`: motor de dibujo en canvas / sprites procedurales | `src/render/` |
+| 2234–2614 | `Q`: opciones (`valle-sereno-opts`), audio y música | `src/audio/`, `src/core/options.js` |
+| 2615–4345 | datos: cultivos, herramientas, misiones, objetos, minerales, NPC, festivales, mejoras, diálogos, logros, tiendas, recolección, mina, libros, romance (`Za`) | `src/data/*.js` (uno por clave de `Za`) |
+| 4346–12838 | lógica: estado, mundo, entidades, UI/DOM, guardado, bucle (`requestAnimationFrame`) | `src/core`, `world`, `entities`, `systems`, `ui` |
+
+Siguiente paso seguro: extraer `src/data/` (datos puros) y renombrar sus
+identificadores; después render y audio; la lógica al final, de a un sistema.

@@ -13,4 +13,5 @@ No existe código fuente legible: `legacy/dist/` es lo único que hay.
 
 ## Estado
 - `legacy/dist/` — copia byte a byte del artifact (ver `legacy/SHA256SUMS`). No editar.
+- `legacy/formatted/index.js` — mismo código con Prettier, para leer.
 - `docs/ARQUITECTURA.md` — estructura propuesta para hacerlo escalable.
