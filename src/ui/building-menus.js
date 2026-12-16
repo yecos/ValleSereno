@@ -10,11 +10,11 @@ import { BUILDING_UPGRADES, DIR_VECTORS, TILE } from '../core/constants.js';
 import { BOOKS, CROP_DEFS, HOUSE_UPGRADES, ITEM_DEFS, SHOPS } from '../core/content.js';
 import { dayNumber, growsInSeason, maxStamina } from '../core/helpers.js';
 import { checkAchievements } from '../systems/farm.js';
-import { shopRowHtml, eo } from '../systems/interactions.js';
+import { shopRowHtml, bindShopButtons } from '../systems/interactions.js';
 import { showToast, bumpStat, floatText, fadeTo, sayDialog, openDialog } from './dialogs.js';
-import { buyItem, to } from '../world/scenes.js';
+import { buyItem, shopDialogHtml } from '../world/scenes.js';
 
-export const mn = function () {
+export const openSupermarket = function () {
       const a = Object.entries(CROP_DEFS)
           .filter(([, n]) => n.shop === "super" && growsInSeason(n, STATE.game.season))
           .map(([n, t]) =>
@@ -44,7 +44,7 @@ export const mn = function () {
           )
           .join("");
       (openDialog(
-        to("gloria", SHOPS.super.n, "Pan fresco y semillas especiales de temporada.") +
+        shopDialogHtml("gloria", SHOPS.super.n, "Pan fresco y semillas especiales de temporada.") +
           (a
             ? `<h3>Semillas especiales</h3>${a}`
             : "<p>Esta estación no tengo semillas especiales.</p>") +
@@ -52,15 +52,15 @@ export const mn = function () {
           STATE.romance.shopRow(shopRowHtml),
         [{ t: "Salir" }],
       ),
-        eo((n) => {
+        bindShopButtons((n) => {
           const [t, s, r] = n.split("_");
           t === "s"
             ? ((STATE.game.money -= CROP_DEFS[s].seed), (STATE.game.seeds[s] = (STATE.game.seeds[s] || 0) + 1), (STATE.game.sel = s))
             : buyItem(s, +r);
-        }, mn));
+        }, openSupermarket));
     };
 
-export const bn = function () {
+export const openClinic = function () {
       const a =
           STATE.game.fat >= 70
             ? "Estás agotado. Duerme temprano hoy, en serio."
@@ -74,20 +74,20 @@ export const bn = function () {
           .map(([n, t, s]) => shopRowHtml(ICON_URLS[n], ITEM_DEFS[n].n, `${t} G`, s, n + "_" + t, STATE.game.money >= t))
           .join("");
       (openDialog(
-        to(
+        shopDialogHtml(
           "andres",
           "Clínica del valle",
           `Revisión gratis: energía ${Math.round(STATE.game.st)} de ${maxStamina()}. ${a}`,
         ) + o,
         [{ t: "Salir" }],
       ),
-        eo((n) => {
+        bindShopButtons((n) => {
           const [t, s] = n.split("_");
           buyItem(t, +s);
-        }, bn));
+        }, openClinic));
     };
 
-export const pn = function () {
+export const openTavern = function () {
       const a = [
         ["cafe", 80],
         ["sopa", 200],
@@ -105,21 +105,21 @@ export const pn = function () {
           ),
         )
         .join("");
-      (openDialog(to("ines", SHOPS.taberna.n, "Siéntate, mijo. ¿Qué te sirvo?") + a, [{ t: "Salir" }]),
-        eo((o) => {
+      (openDialog(shopDialogHtml("ines", SHOPS.taberna.n, "Siéntate, mijo. ¿Qué te sirvo?") + a, [{ t: "Salir" }]),
+        bindShopButtons((o) => {
           const [n, t] = o.split("_");
           ((STATE.game.money -= +t),
             (STATE.game.st = Math.min(maxStamina(), STATE.game.st + ITEM_DEFS[n].eat)),
             n === "plato" && (STATE.game.fat = Math.max(0, STATE.game.fat - 30)),
             bumpStat("meals"),
             floatText(STATE.player.x, STATE.player.y - 22, `+${ITEM_DEFS[n].eat} energía`, "#a8ff8a"));
-        }, pn));
+        }, openTavern));
     };
 
 export const openChurch = function () {
       const a = STATE.game.prayed === dayNumber();
       openDialog(
-        to(
+        shopDialogHtml(
           "ramiro",
           "Iglesia de Valle Sereno",
           STATE.romance.churchLine() ||
@@ -158,7 +158,7 @@ export const openLibrary = function () {
       const a = BOOKS.map((o, n) =>
         shopRowHtml(ICON_URLS.libro, o.t, STATE.game.books[n] ? "Leído" : "", o.x.slice(0, 60) + "…", "b_" + n, !0, "Leer"),
       ).join("");
-      (openDialog(to("clara", "Biblioteca", "Los libros no se prestan, pero puedes leerlos aquí.") + a, [
+      (openDialog(shopDialogHtml("clara", "Biblioteca", "Los libros no se prestan, pero puedes leerlos aquí.") + a, [
         { t: "Salir" },
       ]),
         byId("dlgp")
@@ -176,7 +176,7 @@ export const openLibrary = function () {
           ));
     };
 
-export const yn = function () {
+export const openCarpenter = function () {
       const a = HOUSE_UPGRADES[(STATE.game.house || 0) + 1],
         o = a
           ? shopRowHtml(
@@ -222,14 +222,14 @@ export const yn = function () {
           STATE.game.money >= 500,
         );
       (openDialog(
-        to("gonzalo", "Carpintería Gonzalo", "Tráeme madera y te construyo lo que necesites.") +
+        shopDialogHtml("gonzalo", "Carpintería Gonzalo", "Tráeme madera y te construyo lo que necesites.") +
           o +
           n +
           t +
           s,
         [{ t: "Salir" }],
       ),
-        eo((r) => {
+        bindShopButtons((r) => {
           r === "casa"
             ? ((STATE.game.money -= a.g),
               (STATE.game.wood -= a.wood),
@@ -247,14 +247,14 @@ export const yn = function () {
                   (STATE.game.barnCap = 10),
                   showToast("El establo ahora recibe hasta 10 animales."))
                 : r === "wood" && ((STATE.game.money -= 500), (STATE.game.wood += 10));
-        }, yn));
+        }, openCarpenter));
     };
 
 export const getInterior = function (a) {
       return interiorCache[a] || (interiorCache[a] = STATE.farmBuildings && STATE.farmBuildings.is(a) ? STATE.farmBuildings.interior(a) : Zi(a));
     };
 
-export const Me = function (a) {
+export const tryEnterBuilding = function (a) {
       return STATE.player.ride
         ? (showToast("Bájate del caballo para entrar."), !0)
         : (STATE.player._going ||
@@ -273,7 +273,7 @@ export const Me = function (a) {
           !0);
     };
 
-export const Ps = function () {
+export const exitBuilding = function () {
       STATE.player._going ||
         ((STATE.player._going = !0),
         audioEngine.sfx("puerta"),

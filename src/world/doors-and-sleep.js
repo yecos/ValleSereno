@@ -10,11 +10,11 @@ import { byId } from '../core/canvas.js';
 import { FARM_BUILDINGS, FOUNTAIN_AREA, MAP_H, MAP_W, SEASON_NAMES, TILE, WEATHER_NAMES, WEEKDAY_NAMES } from '../core/constants.js';
 import { CROP_DEFS, ITEM_DEFS, ORES, QUESTS } from '../core/content.js';
 import { dayNumber, growsInSeason, inPlaza, maxStamina } from '../core/helpers.js';
-import { dismountHorse, us } from '../systems/farm.js';
+import { dismountHorse, endingSummaryHtml } from '../systems/farm.js';
 import { todaysFestival } from '../systems/livestock.js';
 import { showToast, bumpStat, floatText, fadeTo, spawnBurst, openDialog } from '../ui/dialogs.js';
 import { achievementProgress } from '../ui/panels.js';
-import { Ms, invalidateTerrain } from './scenes.js';
+import { updateAnimalsOvernight, invalidateTerrain } from './scenes.js';
 
 export const checkQuestProgress = function () {
       const a = QUESTS[STATE.game.quest];
@@ -54,7 +54,7 @@ export const rollWeather = function (a) {
       return a === 3 ? (o < 0.3 ? "nieve" : "sol") : o < [0.25, 0.15, 0.22][a] ? "lluvia" : "sol";
     };
 
-export const p = function (a) {
+export const advanceDay = function (a) {
       const o = STATE.game.min >= 1440;
       for (let j = 0; j < MAP_H; j++)
         for (let H = 0; H < MAP_W; H++) {
@@ -64,7 +64,7 @@ export const p = function (a) {
           (N && !N.dead && L.wet && N.age < CROP_DEFS[N.type].days && N.age++, (L.wet = !1));
         }
       const n = STATE.game.trough === dayNumber();
-      Ms(n);
+      updateAnimalsOvernight(n);
       for (const j of STATE.game.animals)
         j.sick ||
           (n
@@ -85,7 +85,7 @@ export const p = function (a) {
         for (const j of STATE.game.map)
           for (const H of j) H.crop && !growsInSeason(CROP_DEFS[H.crop.type], STATE.game.season) && (H.crop.dead = !0);
       }
-      fe();
+      scatterRocks();
       const r = STATE.game.year === 4 && STATE.game.season === 0 && STATE.game.day === 1 && !STATE.game.ended;
       for (let j = 0; j < 5; j++) {
         const H = 1 + Math.floor(Math.random() * 17),
@@ -139,16 +139,16 @@ export const p = function (a) {
       );
     };
 
-export const A = function (a) {
+export const goToSleep = function (a) {
       STATE.onTitle ||
         (audioEngine.sfx(a === "cama" ? "dormir" : "cansado"),
         fadeTo(
           a === "cama" ? "Zzz…" : "…",
           () => {
-            const o = p(a);
+            const o = advanceDay(a);
             setTimeout(() => {
               if (o.ending) {
-                (openDialog(us(), [{ t: "Seguir jugando", f: () => showMorningSummary(o) }]), audioEngine.sfx("mision"));
+                (openDialog(endingSummaryHtml(), [{ t: "Seguir jugando", f: () => showMorningSummary(o) }]), audioEngine.sfx("mision"));
                 return;
               }
               showMorningSummary(o);
@@ -207,7 +207,7 @@ export const iconFor = function (a) {
       return ICON_URLS[a] || ICON_URLS[a.replace(/[BOF]$/, "")] || "";
     };
 
-export const Ca = function (a) {
+export const buildPasture = function (a) {
       a[4][25] = { k: "path" };
       for (let o = 7; o <= 18; o++) a[o][18] = o === 12 ? { k: "grass" } : { k: "fence" };
       for (let o = 7; o <= 18; o++) for (let n = 19; n <= 24; n++) a[o][n] = { k: "grass" };
@@ -218,7 +218,7 @@ export const Ca = function (a) {
             for (let t = o.x; t < o.x + o.w; t++) a[n][t] = { k: "bld", b: o.id };
     };
 
-export const Fa = function (a, o) {
+export const generateTownWest = function (a, o) {
       for (let t = 0; t < MAP_H; t++)
         for (let s = 26; s < MAP_W; s++) {
           let r = "grass";
@@ -300,7 +300,7 @@ export const Fa = function (a, o) {
         n(t, s, { k: "bush" });
     };
 
-export const fe = function () {
+export const scatterRocks = function () {
       for (let a = 11; a <= 13; a++)
         for (let o = 27; o <= 34; o++)
           STATE.game.map[a][o].k === "grass" && Math.random() < 0.35 && (STATE.game.map[a][o] = { k: "rock" });

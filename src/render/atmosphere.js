@@ -6,7 +6,7 @@ import { gameCtx, interiorCtx } from '../core/canvas.js';
 import { INTERIOR_H, INTERIOR_W, TILE } from '../core/constants.js';
 import { isIndoors } from '../core/helpers.js';
 
-export const _s = function () {
+export const paintHouseInterior = function () {
       const a = (r, m, $, j, H) => {
         ((interiorCtx.fillStyle = H), interiorCtx.fillRect(r, m, $, j));
       };
@@ -101,7 +101,7 @@ export const drawShadow = function (a, o, n) {
         gameCtx.fillRect(Math.round(a - n / 2) + 1, Math.round(o) + 2, n - 2, 1));
     };
 
-export const Ys = function (a, o, n, t, s) {
+export const isCharacterBehind = function (a, o, n, t, s) {
       const r = (m, $) => m > a && m < a + n && $ - 10 > o && $ < s;
       if (r(STATE.player.x, STATE.player.y) || (STATE.game.dog && STATE.game.scene === "farm" && r(STATE.game.dog.x, STATE.game.dog.y))) return !0;
       for (const m of STATE.npcs) if (m.vis && m.scene === STATE.game.scene && r(m.x, m.y)) return !0;
@@ -128,7 +128,7 @@ export const windSway = function (a) {
       );
     };
 
-export const Mt = function (a, o) {
+export const playerBrushOffset = function (a, o) {
       if (STATE.onTitle || isIndoors()) return 0;
       const n = a - STATE.player.x,
         t = o - STATE.player.y;

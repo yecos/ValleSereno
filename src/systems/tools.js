@@ -9,16 +9,16 @@ import { CHARGEABLE_TOOLS, SEASON_NAMES, TILE, WATER_CAPACITY } from '../core/co
 import { CROP_DEFS, ORES, TOOLS } from '../core/content.js';
 import { cropSeasonLabel, dayNumber, groundKind, growsInSeason, inFarmField, isInHouse, isIndoors, npcNear } from '../core/helpers.js';
 import { refreshTerrainAround } from '../render/terrain.js';
-import { Ke, checkAchievements, holdItem, petDog, startCharge, dismountHorse, ms, mt, openHotSprings, ys } from './farm.js';
-import { feedTrough, Fe, startFishing, reelIn, fa, talkToNpc, checkShopHours } from './interactions.js';
-import { an, en, is, nextFestival } from './livestock.js';
-import { Me, bn, openChurch, mn, getInterior, pn, facingTile, openLibrary, yn } from '../ui/building-menus.js';
+import { eatPowerBerry, checkAchievements, holdItem, petDog, startCharge, dismountHorse, useHeldItem, getToolTargets, openHotSprings, mountOrBrushHorse } from './farm.js';
+import { feedTrough, rollOreDrop, startFishing, reelIn, interactAnimal, talkToNpc, checkShopHours } from './interactions.js';
+import { openForge, openRanch, openTownHall, nextFestival } from './livestock.js';
+import { tryEnterBuilding, openClinic, openChurch, openSupermarket, getInterior, openTavern, facingTile, openLibrary, openCarpenter } from '../ui/building-menus.js';
 import { showToast, bumpStat, floatText, tileAt, sayDialog, spawnBurst, bagCount, openDialog, formatTime } from '../ui/dialogs.js';
 import { openSeedShop } from '../ui/panels.js';
-import { A, itemSellPrice, enterHouse, checkQuestProgress } from '../world/doors-and-sleep.js';
-import { Gs, Ts, openShop } from '../world/scenes.js';
+import { goToSleep, itemSellPrice, enterHouse, checkQuestProgress } from '../world/doors-and-sleep.js';
+import { breakMineRock, openMineElevator, openShop } from '../world/scenes.js';
 
-export const kt = function () {
+export const performAction = function () {
       if (STATE.dialogOpen || STATE.toolSwing || STATE.onTitle) return;
       const { x: a, y: o } = facingTile(),
         n = tileAt(a, o),
@@ -28,15 +28,15 @@ export const kt = function () {
         const H = getInterior(STATE.game.inside);
         if (n.k === "C" || (a === H.owner[0] && o === H.owner[1])) {
           const L = {
-            super: mn,
-            clinica: bn,
-            taberna: pn,
+            super: openSupermarket,
+            clinica: openClinic,
+            taberna: openTavern,
             iglesia: openChurch,
             biblio: openLibrary,
-            carpin: yn,
-            herreria: an,
-            ganaderia: en,
-            ayunt: is,
+            carpin: openCarpenter,
+            herreria: openForge,
+            ganaderia: openRanch,
+            ayunt: openTownHall,
           }[STATE.game.inside];
           return (audioEngine.sfx("menu"), L());
         }
@@ -56,7 +56,7 @@ export const kt = function () {
         if (n.k === "B")
           return openDialog(
             `<h2>Tu cama</h2><p>Son las ${formatTime(STATE.game.min)}. ¿Dormir hasta mañana? La partida se guarda.</p>`,
-            [{ t: "Dormir", f: () => A("cama") }, { t: "Todavía no" }],
+            [{ t: "Dormir", f: () => goToSleep("cama") }, { t: "Todavía no" }],
           );
         if (n.k === "T") return (audioEngine.sfx("blip"), STATE.phase4.tv());
         if (n.k === "K") return (audioEngine.sfx("menu"), STATE.phase4.kitchen());
@@ -99,7 +99,7 @@ export const kt = function () {
           ].includes(n.b)
         )
       )
-        return ms(a, o, n);
+        return useHeldItem(a, o, n);
       const s = STATE.game.ground.findIndex((H) => H.x === a && H.y === o);
       if (s >= 0) {
         (holdItem(STATE.game.ground[s].id), STATE.game.ground.splice(s, 1));
@@ -110,7 +110,7 @@ export const kt = function () {
         Math.abs(STATE.game.horse.x - (a * TILE + 8)) < 16 &&
         Math.abs(STATE.game.horse.y - (o * TILE + 8)) < 14
       )
-        return ys(t);
+        return mountOrBrushHorse(t);
       if (n.hot) return openHotSprings();
       if (n.k === "forage") {
         (holdItem(n.id),
@@ -136,16 +136,16 @@ export const kt = function () {
       const m = STATE.game.animals.find(
         (H) => Math.abs(H.x - (a * TILE + 8)) < 13 && Math.abs(H.y - (o * TILE + 8)) < 12,
       );
-      if (m) return fa(m, t);
+      if (m) return interactAnimal(m, t);
       if (n.k === "trough") return feedTrough();
       if (t === "cana" && n.k === "water") return startFishing(a, o);
       if (n.k === "bld") {
         if (n.b === "casa") return enterHouse();
-        if (n.b === "herreria") return checkShopHours("La herrería") && Me("herreria");
-        if (n.b === "ganaderia") return checkShopHours("La ganadería") && Me("ganaderia");
-        if (n.b === "ayunt") return checkShopHours("El ayuntamiento") && Me("ayunt");
-        if (n.b === "establo") return Me("establo");
-        if (n.b === "gallinero") return Me("gallinero");
+        if (n.b === "herreria") return checkShopHours("La herrería") && tryEnterBuilding("herreria");
+        if (n.b === "ganaderia") return checkShopHours("La ganadería") && tryEnterBuilding("ganaderia");
+        if (n.b === "ayunt") return checkShopHours("El ayuntamiento") && tryEnterBuilding("ayunt");
+        if (n.b === "establo") return tryEnterBuilding("establo");
+        if (n.b === "gallinero") return tryEnterBuilding("gallinero");
         if (n.b === "duendes") {
           if (STATE.player.hold) {
             const H = STATE.player.hold;
@@ -153,13 +153,13 @@ export const kt = function () {
           }
           return (audioEngine.sfx("menu"), STATE.phase4.hutMenu());
         }
-        if (n.b === "mina") return Ts();
-        if (n.b === "super") return openShop("super") && Me("super");
-        if (n.b === "clinica") return openShop("clinica") && Me("clinica");
-        if (n.b === "taberna") return openShop("taberna") && Me("taberna");
-        if (n.b === "iglesia") return openShop("iglesia") && Me("iglesia");
-        if (n.b === "biblio") return openShop("biblio") && Me("biblio");
-        if (n.b === "carpin") return openShop("carpin") && Me("carpin");
+        if (n.b === "mina") return openMineElevator();
+        if (n.b === "super") return openShop("super") && tryEnterBuilding("super");
+        if (n.b === "clinica") return openShop("clinica") && tryEnterBuilding("clinica");
+        if (n.b === "taberna") return openShop("taberna") && tryEnterBuilding("taberna");
+        if (n.b === "iglesia") return openShop("iglesia") && tryEnterBuilding("iglesia");
+        if (n.b === "biblio") return openShop("biblio") && tryEnterBuilding("biblio");
+        if (n.b === "carpin") return openShop("carpin") && tryEnterBuilding("carpin");
         if (n.b === "casaA" || n.b === "casaB")
           return showToast(
             n.b === "casaA"
@@ -216,7 +216,7 @@ export const kt = function () {
       }
     };
 
-export const Ds = function (a, o, n, t = 1) {
+export const useToolOnTile = function (a, o, n, t = 1) {
       const s = tileAt(a, o),
         r = a * TILE + 8,
         m = o * TILE + 10,
@@ -234,7 +234,7 @@ export const Ds = function (a, o, n, t = 1) {
         );
       if (n === "azada") {
         let L = 0;
-        for (const [N, ea] of mt(a, o, t)) {
+        for (const [N, ea] of getToolTargets(a, o, t)) {
           const ua = tileAt(N, ea);
           ua.k === "grass" && STATE.game.scene === "farm" && inFarmField(N, ea)
             ? ((STATE.game.map[ea][N] = { k: "soil", wet: STATE.game.weather === "lluvia" }),
@@ -258,7 +258,7 @@ export const Ds = function (a, o, n, t = 1) {
         if (STATE.game.water <= 0)
           return (audioEngine.sfx("error"), H("La regadera está vacía. Rellénala en el estanque o el río."));
         let L = 0;
-        for (const [N, ea] of mt(a, o, t)) {
+        for (const [N, ea] of getToolTargets(a, o, t)) {
           const ua = tileAt(N, ea);
           ua.k === "soil" &&
             STATE.game.water > 0 &&
@@ -271,7 +271,7 @@ export const Ds = function (a, o, n, t = 1) {
         L ? ((j = t), audioEngine.sfx("agua")) : (audioEngine.sfx("agua"), spawnBurst("water", r, m, 4));
       } else if (n === "martillo")
         if (s.k === "rock" && STATE.game.scene === "mine")
-          (Gs(a, o, s),
+          (breakMineRock(a, o, s),
             (j = [0, 4, 3, 2, 1][STATE.game.lvl.martillo]),
             audioEngine.sfx("roca"),
             spawnBurst("rock", r, m, 14),
@@ -279,12 +279,12 @@ export const Ds = function (a, o, n, t = 1) {
         else if (s.k === "rock") {
           ((STATE.map[o][a] = { k: groundKind(), g: s.g }),
             (j = [0, 4, 3, 2, 1][STATE.game.lvl.martillo]),
-            Math.random() < 0.015 && Ke("roca", "Dentro de la roca había una baya de poder."),
+            Math.random() < 0.015 && eatPowerBerry("roca", "Dentro de la roca había una baya de poder."),
             bumpStat("rocks"),
             audioEngine.sfx("roca"),
             spawnBurst("rock", r, m, 14),
             (STATE.shakeTime = 0.18));
-          const L = Fe();
+          const L = rollOreDrop();
           L &&
             (STATE.game.ores[L]++,
             bumpStat(L),
@@ -340,7 +340,7 @@ export const Ds = function (a, o, n, t = 1) {
       } else if (n === "hoz") {
         let L = 0,
           N = 0;
-        for (const [ea, ua] of mt(a, o, t)) {
+        for (const [ea, ua] of getToolTargets(a, o, t)) {
           const X = tileAt(ea, ua);
           X.k === "weed"
             ? ((STATE.map[ua][ea] = { k: groundKind() }), L++, bumpStat("weeds"), spawnBurst("weed", ea * TILE + 8, ua * TILE + 10, 6))
@@ -400,14 +400,14 @@ export const Ds = function (a, o, n, t = 1) {
           !STATE.collapsing &&
           ((STATE.collapsing = !0),
           setTimeout(() => {
-            ((STATE.collapsing = !1), A("cansancio"));
+            ((STATE.collapsing = !1), goToSleep("cansancio"));
           }, 500)),
         j &&
           ((STATE.game.st = Math.max(0, STATE.game.st - j)),
           STATE.game.st <= 0 && !STATE.collapsing
             ? ((STATE.collapsing = !0),
               setTimeout(() => {
-                ((STATE.collapsing = !1), A("cansancio"));
+                ((STATE.collapsing = !1), goToSleep("cansancio"));
               }, 500))
             : STATE.game.st < 20 && STATE.game.st + j >= 20 && showToast("Estás muy cansado. Come algo o ve a descansar.")),
         isIndoors() || refreshTerrainAround(a, o),

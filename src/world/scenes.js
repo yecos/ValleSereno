@@ -8,14 +8,14 @@ import { FARM_BUILDINGS, MAP_H, MAP_W, TILE, WEEKDAY_NAMES } from '../core/const
 import { CROP_DEFS, FORAGE, MINE, NPC_LIST, ORES, SHOPS } from '../core/content.js';
 import { dayNumber, weekday } from '../core/helpers.js';
 import { renderTerrainRegion } from '../render/terrain.js';
-import { Co, checkAchievements, holdItem, ft } from '../systems/farm.js';
+import { clearTreesNearPaths, checkAchievements, holdItem, scatterStumps } from '../systems/farm.js';
 import { todaysFestival } from '../systems/livestock.js';
 import { canStandAt } from '../systems/mine-and-fishing.js';
 import { showToast, bumpStat, floatText, fadeTo, spawnBurst, openDialog } from '../ui/dialogs.js';
 import { itemDisplayName } from './doors-and-sleep.js';
 import { makeRng } from './generation.js';
 
-export const ws = function (a) {
+export const updateCompanions = function (a) {
       const o = STATE.game.dog;
       if (!o || STATE.onTitle) {
         STATE.player.ride && STATE.game.horse && ((STATE.game.horse.x = STATE.player.x), (STATE.game.horse.y = STATE.player.y));
@@ -61,7 +61,7 @@ export const ws = function (a) {
       STATE.player.ride && STATE.game.horse && ((STATE.game.horse.x = STATE.player.x), (STATE.game.horse.y = STATE.player.y));
     };
 
-export const Ms = function (a) {
+export const updateAnimalsOvernight = function (a) {
       for (const o of STATE.game.animals)
         ((o.brushed = !1),
           a
@@ -77,7 +77,7 @@ export const Ms = function (a) {
       for (const o of STATE.game.chicks.filter((n) => n.age >= 5))
         STATE.game.hens.push({ ...STATE.farmBuildings.newHen(), ix: o.ix, iy: o.iy });
       ((STATE.game.chicks = STATE.game.chicks.filter((o) => o.age < 5)),
-        STATE.game.season < 3 && ft(STATE.game.map, 2, 0),
+        STATE.game.season < 3 && scatterStumps(STATE.game.map, 2, 0),
         (STATE.game.ground = STATE.game.ground.filter((o) => !CROP_DEFS[o.id] || Math.random() < 0.7)));
     };
 
@@ -90,8 +90,8 @@ export const mapForScene = function (a) {
     };
 
 export const syncSceneMap = function () {
-      (EXTRA_SCENES.hill || ((EXTRA_SCENES.hill = { map: $s() }), (EXTRA_SCENES.beach = { map: js() })),
-        STATE.game.scene === "mine" && !EXTRA_SCENES.mine.map && cn(Math.max(1, EXTRA_SCENES.mine.floor || 1)),
+      (EXTRA_SCENES.hill || ((EXTRA_SCENES.hill = { map: generateHill() }), (EXTRA_SCENES.beach = { map: generateBeach() })),
+        STATE.game.scene === "mine" && !EXTRA_SCENES.mine.map && generateMineFloor(Math.max(1, EXTRA_SCENES.mine.floor || 1)),
         (STATE.map = mapForScene(STATE.game.scene)),
         (STATE.mapW = STATE.map[0].length),
         (STATE.mapH = STATE.map.length));
@@ -131,7 +131,7 @@ export const invalidateTerrain = function () {
       ((STATE.terrainSeason = -1), (STATE.lampMap = null), STATE.game && STATE.game.map && sceneCache.farm);
     };
 
-export const Cs = function (a, o, n, t) {
+export const renderVisibleTerrain = function (a, o, n, t) {
       for (let r = Math.max(0, Math.floor(o / 8)); r <= Math.floor(Math.min(STATE.mapH - 1, t) / 8); r++)
         for (
           let m = Math.max(0, Math.floor(a / 8));
@@ -143,7 +143,7 @@ export const Cs = function (a, o, n, t) {
         }
     };
 
-export const gt = function (a, o, n, t = "") {
+export const changeScene = function (a, o, n, t = "") {
       if (STATE.player.ride) return showToast("Bájate del caballo para salir de aquí.");
       STATE.player._going ||
         ((STATE.player._going = !0),
@@ -153,7 +153,7 @@ export const gt = function (a, o, n, t = "") {
             (STATE.player.x = o * TILE + 8),
             (STATE.player.y = n * TILE + 8),
             (STATE.player._going = !1),
-            (a === "hill" || a === "beach") && Es(a),
+            (a === "hill" || a === "beach") && refreshForage(a),
             (STATE.dialogOpen = !1));
         }));
     };
@@ -169,7 +169,7 @@ export const createTileGrid = function (a, o, n, t = "tree") {
       return s;
     };
 
-export const $s = function () {
+export const generateHill = function () {
       const a = makeRng(77),
         o = 40,
         n = 26,
@@ -215,10 +215,10 @@ export const $s = function () {
                       ? { k: "flower", v: Math.floor(a() * 4) }
                       : { k: "grass" };
         }
-      return (Co(t), t);
+      return (clearTreesNearPaths(t), t);
     };
 
-export const js = function () {
+export const generateBeach = function () {
       const a = makeRng(91),
         o = 40,
         n = 16,
@@ -239,10 +239,10 @@ export const js = function () {
           m = 3 + Math.floor(a() * 6);
         t[m][r].k === "sand" && (t[m][r] = { k: "rock", g: "sand" });
       }
-      return (Co(t), t);
+      return (clearTreesNearPaths(t), t);
     };
 
-export const cn = function (a) {
+export const generateMineFloor = function (a) {
       const o = Math.random,
         n = 18,
         t = 13,
@@ -262,7 +262,7 @@ export const cn = function (a) {
           }
       if (r.length) {
         const [m, $] = r[Math.floor(o() * r.length)];
-        As(s, m, $);
+        placeLadder(s, m, $);
       }
       ((EXTRA_SCENES.mine.map = s),
         (EXTRA_SCENES.mine.floor = a),
@@ -271,11 +271,11 @@ export const cn = function (a) {
         (STATE.game.stats.mineFloor = Math.max(STATE.game.stats.mineFloor || 0, a)));
     };
 
-export const As = function (a, o, n) {
+export const placeLadder = function (a, o, n) {
       a[n][o].ladder = 1;
     };
 
-export const Es = function (a) {
+export const refreshForage = function (a) {
       const o = EXTRA_SCENES[a];
       if (!o || o.day === dayNumber()) return;
       o.day = dayNumber();
@@ -299,12 +299,12 @@ export const Es = function (a) {
         }
     };
 
-export const Ts = function () {
+export const openMineElevator = function () {
       const a = STATE.game.stats.mineFloor || 0,
         o = [1];
       for (let t = 5; t <= a; t += 5) o.push(t);
       const n = (t) => {
-        ((EXTRA_SCENES.mine.map = null), (EXTRA_SCENES.mine.floor = t), gt("mine", 2, 2, `Piso ${t}`));
+        ((EXTRA_SCENES.mine.map = null), (EXTRA_SCENES.mine.floor = t), changeScene("mine", 2, 2, `Piso ${t}`));
       };
       if (o.length === 1) return n(1);
       openDialog(
@@ -325,13 +325,13 @@ export const nextMineFloor = function () {
         fadeTo(
           `Piso ${a}`,
           () => {
-            (cn(a), syncSceneMap(), (STATE.player.x = 2 * TILE + 8), (STATE.player.y = 2 * TILE + 8), (STATE.player._going = !1), (STATE.dialogOpen = !1), checkAchievements());
+            (generateMineFloor(a), syncSceneMap(), (STATE.player.x = 2 * TILE + 8), (STATE.player.y = 2 * TILE + 8), (STATE.player._going = !1), (STATE.dialogOpen = !1), checkAchievements());
           },
           600,
         ));
     };
 
-export const fn = function (a, o) {
+export const pickWeighted = function (a, o) {
       let n = a[0];
       for (const r of a) o >= r.from && (n = r);
       const t = Math.random();
@@ -340,7 +340,7 @@ export const fn = function (a, o) {
       return null;
     };
 
-export const Gs = function (a, o, n) {
+export const breakMineRock = function (a, o, n) {
       const t = a * TILE + 8,
         s = o * TILE + 10,
         r = EXTRA_SCENES.mine.floor;
@@ -349,7 +349,7 @@ export const Gs = function (a, o, n) {
         (STATE.map[o][a] = n.ladder ? { k: "ladder" } : { k: "cave" }),
         n.ladder && (audioEngine.sfx("mision"), floatText(t, s - 10, "¡Una escalera!", "#ffe27a")),
         STATE.phase4.mineFind(r, t, s));
-      const m = n.gem ? fn(MINE.gem, r) : fn(MINE.ore, r);
+      const m = n.gem ? pickWeighted(MINE.gem, r) : pickWeighted(MINE.ore, r);
       m &&
         (ORES[m]
           ? (STATE.game.ores[m]++, bumpStat(m))
@@ -359,7 +359,7 @@ export const Gs = function (a, o, n) {
         floatText(t, s - 14, `¡${itemDisplayName(m)}!`, "#ffe27a"));
     };
 
-export const dn = function (a) {
+export const addTownExits = function (a) {
       for (let o = 0; o <= 3; o++) a[o][40] = { k: "path" };
       ((a[0][40] = { k: "exit", to: "hill", tx: 20, ty: 24 }),
         (a[15][41] = { k: "bridge" }),
@@ -369,7 +369,7 @@ export const dn = function (a) {
         (a[19][41] = { k: "exit", to: "beach", tx: 20, ty: 2 }));
     };
 
-export const un = function (a, o) {
+export const generateTownEast = function (a, o) {
       for (let t = 0; t < MAP_H; t++)
         for (let s = 55; s < MAP_W; s++) {
           let r = "grass";
@@ -436,7 +436,7 @@ export const un = function (a, o) {
         n(t, s, { k: "bush" });
     };
 
-export const zs = function (a) {
+export const getNpcTarget = function (a) {
       const o = STATE.game.min / 60,
         n = STATE.game.weather !== "sol",
         t = todaysFestival();
@@ -475,7 +475,7 @@ export const zs = function (a) {
       return null;
     };
 
-export const Ls = function (a) {
+export const updateNpcSchedule = function (a) {
       const o = dayNumber() + ":" + Math.floor(STATE.game.min / 30) + ":" + STATE.game.weather;
       if (o !== STATE.npcScheduleKey) {
         ((STATE.npcScheduleKey = o),
@@ -490,7 +490,7 @@ export const Ls = function (a) {
               vis: !1,
             }))));
         for (const n of STATE.npcs) {
-          const t = zs(n.d);
+          const t = getNpcTarget(n.d);
           if (!t) {
             n.vis = !1;
             continue;
@@ -544,7 +544,7 @@ export const openShop = function (a) {
           : (audioEngine.sfx("menu"), !0);
     };
 
-export const to = function (a, o, n) {
+export const shopDialogHtml = function (a, o, n) {
       return `<div class="say"><img class="por" src="${ICON_URLS["npc_" + a]}" alt=""><div><div class="tag">${o}</div><p>${n}</p></div></div><div class="wallet">Tienes <b>${STATE.game.money} G</b></div>`;
     };
 

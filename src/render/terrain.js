@@ -4,10 +4,10 @@ import { spriteLib } from './sprites.js';
 import { STATE } from '../core/store.js';
 import { TILE } from '../core/constants.js';
 import { hash3 } from '../core/helpers.js';
-import { buildPalette, valueNoise, shoreDistance, Se, ge } from '../systems/mine-and-fishing.js';
+import { buildPalette, valueNoise, shoreDistance, terrainTypeAt, smoothTerrainTypeAt } from '../systems/mine-and-fishing.js';
 
-export const Ns = function (a, o) {
-      const n = ge(a, o),
+export const terrainTileColor = function (a, o) {
+      const n = smoothTerrainTypeAt(a, o),
         t = hash3(a, o, 7),
         s = STATE.palette;
       if (n === 0) {
@@ -20,7 +20,7 @@ export const Ns = function (a, o) {
         let H = j < 0.38 ? 1 : j < 0.6 ? 2 : 3;
         (t > 0.93 ? (H = Math.min(4, H + 1)) : t < 0.06 && (H = Math.max(0, H - 1)),
           (a * 3 + o * 7) % 13 === 0 && hash3(a >> 1, o >> 2, 9) > 0.55 && (H = Math.max(0, H - 1)));
-        const L = ge(a, o + 1);
+        const L = smoothTerrainTypeAt(a, o + 1);
         return ((L === 1 || L === 2 || L === 3) && (H = Math.min(4, H + 1)), s.g[H]);
       }
       if (n === 1) {
@@ -32,8 +32,8 @@ export const Ns = function (a, o) {
             ? (j = 1)
             : (H === 6 || H === 12) && hash3(a >> 2, o, 3) > 0.4 && (j = 3),
           t > 0.975 ? (j = 4) : t < 0.02 && (j = 0),
-          ge(a, o - 1) !== 1 ? (j = 0) : ge(a, o - 2) !== 1 && (j = Math.max(0, j - 1)),
-          ge(a, o + 1) !== 1 && (j = Math.min(4, j + 1)),
+          smoothTerrainTypeAt(a, o - 1) !== 1 ? (j = 0) : smoothTerrainTypeAt(a, o - 2) !== 1 && (j = Math.max(0, j - 1)),
+          smoothTerrainTypeAt(a, o + 1) !== 1 && (j = Math.min(4, j + 1)),
           s.p[j]
         );
       }
@@ -42,16 +42,16 @@ export const Ns = function (a, o) {
           j = o % 4;
         let H = [3, 2, 1, 0][j];
         t > 0.9 ? (H = Math.min(4, H + 1)) : t < 0.08 && (H = Math.max(0, H - 1));
-        const L = ge(a, o - 1);
+        const L = smoothTerrainTypeAt(a, o - 1);
         if (L !== 2 && L !== 3) H = 0;
         else {
-          const N = ge(a, o + 1);
+          const N = smoothTerrainTypeAt(a, o + 1);
           if (N !== 2 && N !== 3) H = 4;
           else {
-            const ea = ge(a - 1, o);
+            const ea = smoothTerrainTypeAt(a - 1, o);
             if (ea !== 2 && ea !== 3) H = 3;
             else {
-              const ua = ge(a + 1, o);
+              const ua = smoothTerrainTypeAt(a + 1, o);
               ua !== 2 && ua !== 3 && (H = 1);
             }
           }
@@ -64,7 +64,7 @@ export const Ns = function (a, o) {
         let j = $ < 0.35 ? 0 : $ < 0.7 ? 1 : 2;
         return (
           t > 0.96 && (j = 3),
-          (Se(a, o - 1) === 8 || Se(a, o - 2) === 8) && (j = 0),
+          (terrainTypeAt(a, o - 1) === 8 || terrainTypeAt(a, o - 2) === 8) && (j = 0),
           [
             [52, 44, 50],
             [66, 56, 62],
@@ -75,8 +75,8 @@ export const Ns = function (a, o) {
       }
       if (n === 8) {
         const $ = valueNoise(a / 4, o / 4, 13),
-          j = Se(a, o + 1) !== 8,
-          H = Se(a, o + 2) !== 8;
+          j = terrainTypeAt(a, o + 1) !== 8,
+          H = terrainTypeAt(a, o + 2) !== 8;
         let L = $ < 0.4 ? 0 : 1;
         return (
           H && (L = 2),
@@ -94,7 +94,7 @@ export const Ns = function (a, o) {
         let j = $ < 0.35 ? 1 : $ < 0.7 ? 2 : 3;
         return (
           t > 0.97 ? (j = 4) : t < 0.03 && (j = 0),
-          (Se(a, o + 1) === 4 || Se(a, o + 2) === 4) && (j = 1),
+          (terrainTypeAt(a, o + 1) === 4 || terrainTypeAt(a, o + 2) === 4) && (j = 1),
           (s.s === 3
             ? [
                 [150, 156, 166],
@@ -142,7 +142,7 @@ export const Ns = function (a, o) {
           [0, 2],
           [0, -2],
         ])
-          if (Se(a + X, o + wa) === 4) return ea[3];
+          if (terrainTypeAt(a + X, o + wa) === 4) return ea[3];
         if (H === 7 || L === 5) return ea[0];
         let ua = N < 0.3 ? 1 : N < 0.8 ? 2 : 3;
         return (
@@ -225,7 +225,7 @@ export const renderTerrainRegion = function (a, o, n, t) {
         $ = m.data;
       for (let j = 0; j < r; j++)
         for (let H = 0; H < s; H++) {
-          const L = Ns(a * TILE + H, o * TILE + j),
+          const L = terrainTileColor(a * TILE + H, o * TILE + j),
             N = (j * s + H) * 4;
           (($[N] = L[0]), ($[N + 1] = L[1]), ($[N + 2] = L[2]), ($[N + 3] = 255));
         }
@@ -237,7 +237,7 @@ export const refreshTerrainAround = function (a, o) {
       STATE.palette && (renderTerrainRegion(a - 1, o - 1, a + 2, o + 2), rebuildGrassBlades());
     };
 
-export const Vs = function () {
+export const computeWaterBounds = function () {
       let a = 1e9,
         o = 1e9,
         n = -1,
@@ -259,7 +259,7 @@ export const Vs = function () {
         m = new Float32Array(s * r).fill(99),
         $ = [];
       for (let N = 0; N < r; N++)
-        for (let ea = 0; ea < s; ea++) ge(a + ea, o + N) !== 4 && (m[N * s + ea] = 0);
+        for (let ea = 0; ea < s; ea++) smoothTerrainTypeAt(a + ea, o + N) !== 4 && (m[N * s + ea] = 0);
       for (let N = 0; N < r; N++)
         for (let ea = 0; ea < s; ea++) {
           const ua = N * s + ea;
@@ -332,12 +332,12 @@ export const rebuildGrassBlades = function () {
                 if (hash3(o, a, 40 + t) > 0.42) {
                   const s = o * TILE + ((hash3(o, a, 43 + t) * 11) | 0),
                     r = a * TILE + 3 + ((hash3(o, a, 46 + t) * 11) | 0);
-                  ge(s + 3, r + 6) === 0 && STATE.grassBlades.push({ x: s, y: r, v: (hash3(o, a, 49 + t) * 3) | 0 });
+                  smoothTerrainTypeAt(s + 3, r + 6) === 0 && STATE.grassBlades.push({ x: s, y: r, v: (hash3(o, a, 49 + t) * 3) | 0 });
                 }
             }
           }
     };
 
 export const rebuildTerrain = function () {
-      (buildPalette(), Vs(), STATE.terrainDone.clear(), STATE.terrainCtx.clearRect(0, 0, STATE.terrainCanvas.width, STATE.terrainCanvas.height), (STATE.terrainSeason = STATE.game.season), rebuildGrassBlades());
+      (buildPalette(), computeWaterBounds(), STATE.terrainDone.clear(), STATE.terrainCtx.clearRect(0, 0, STATE.terrainCanvas.width, STATE.terrainCanvas.height), (STATE.terrainSeason = STATE.game.season), rebuildGrassBlades());
     };

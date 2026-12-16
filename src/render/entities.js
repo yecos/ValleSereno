@@ -9,9 +9,9 @@ import { FARMER_SPRITES, LOOKS } from '../core/content.js';
 import { hash3, isIndoors } from '../core/helpers.js';
 import { hexToRgb, lerpRgb } from '../core/palette.js';
 import { drawSprite, drawShadow, windSway } from './atmosphere.js';
-import { Mn } from './lighting.js';
+import { getSkyColor } from './lighting.js';
 import { itemIcon } from '../systems/farm.js';
-import { Se, ge } from '../systems/mine-and-fishing.js';
+import { terrainTypeAt, smoothTerrainTypeAt } from '../systems/mine-and-fishing.js';
 
 export const drawPlayer = function (a) {
       const o = STATE.player.walk ? Math.floor(STATE.player.walk) % 4 : 0,
@@ -126,7 +126,7 @@ export const drawReflections = function (a, o, n, t) {
         let qa = !1;
         for (const ja of [0.25, 0.5, 0.75]) {
           for (const Ja of [3, 9, 18])
-            if (ge(wa + Na * ja, ba + Ja) === 4) {
+            if (smoothTerrainTypeAt(wa + Na * ja, ba + Ja) === 4) {
               qa = !0;
               break;
             }
@@ -160,7 +160,7 @@ export const drawWater = function (a) {
       const o = a / 1e3,
         n = STATE.water.img.data,
         t = STATE.water.w,
-        s = hexToRgb(Mn()),
+        s = hexToRgb(getSkyColor()),
         r = STATE.game.weather === "sol",
         m = [96, 196, 214],
         $ = [50, 138, 204],
@@ -227,7 +227,7 @@ export const drawWater = function (a) {
         for (let Ta = 0; Ta < 12; Ta++) {
           const ba = Math.round(X.x + Math.cos((Ta / 12) * 6.283) * wa * 1.4),
             Na = Math.round(X.y + Math.sin((Ta / 12) * 6.283) * wa * 0.8);
-          Se(ba, Na) === 4 && gameCtx.fillRect(ba, Na, 1, 1);
+          terrainTypeAt(ba, Na) === 4 && gameCtx.fillRect(ba, Na, 1, 1);
         }
       }
       ((STATE.water.rip = STATE.water.rip.filter((X) => X.r < 5)), STATE.water.jumps || (STATE.water.jumps = []));

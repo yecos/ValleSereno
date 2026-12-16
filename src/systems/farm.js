@@ -39,7 +39,7 @@ export const openAchievements = function () {
       );
     };
 
-export const us = function () {
+export const endingSummaryHtml = function () {
       const a = ACHIEVEMENTS.filter((s) => STATE.game.ach[s[0]]).length,
         o = NPC_LIST.reduce((s, r) => s + friendHearts(r.id), 0),
         n =
@@ -82,7 +82,7 @@ export const migrateToV4 = function (a) {
         (a.horse = a.horse || null));
     };
 
-export const ft = function (a, o, n, t = Math.random) {
+export const scatterStumps = function (a, o, n, t = Math.random) {
       let s = 0,
         r = 0;
       for (; s < o + n && r++ < 500;) {
@@ -92,7 +92,7 @@ export const ft = function (a, o, n, t = Math.random) {
       }
     };
 
-export const dt = function (a) {
+export const relocateCoop = function (a) {
       const o = (t, s, r) => {
           a[s][t] = r;
         },
@@ -140,7 +140,7 @@ export const dt = function (a) {
       for (let t = 5; t <= 18; t++) a[t][25].k === "tree" && o(25, t, { k: "bush" });
     };
 
-export const Co = function (a) {
+export const clearTreesNearPaths = function (a) {
       const o = (n) => n === "path" || n === "bridge" || n === "stone" || n === "exit";
       for (let n = 0; n < a.length; n++)
         for (let t = 0; t < a[0].length; t++)
@@ -151,7 +151,7 @@ export const Co = function (a) {
                 (a[n][t] = { k: "bush", g: a[n][t].g }));
     };
 
-export const sn = function (a) {
+export const addHotSprings = function (a) {
       for (let o = 1; o <= 3; o++) {
         ((a[o][50] = { k: "stone" }), (a[o][54] = { k: "stone" }));
         for (let n = 51; n <= 53; n++) a[o][n] = { k: "water", hot: 1 };
@@ -192,7 +192,7 @@ export const shipItem = function (a, o = 1) {
       );
     };
 
-export const hs = function () {
+export const stowHeldItem = function () {
       return STATE.player.hold
         ? bagCount() >= bagCapacity()
           ? (audioEngine.sfx("error"),
@@ -208,7 +208,7 @@ export const hs = function () {
         : !1;
     };
 
-export const rn = function (a, o) {
+export const putEggInIncubator = function (a, o) {
       return STATE.player.hold !== "huevo"
         ? showToast("La incubadora solo recibe huevos.")
         : STATE.game.incub
@@ -221,7 +221,7 @@ export const rn = function (a, o) {
               floatText(a, o - 10, "Nacerá en 3 días"));
     };
 
-export const ms = function (a, o, n) {
+export const useHeldItem = function (a, o, n) {
       const t = STATE.player.hold,
         s = a * TILE + 8,
         r = o * TILE + 8,
@@ -247,7 +247,7 @@ export const ms = function (a, o, n) {
           floatText(STATE.game.horse.x, STATE.game.horse.y - 22, `Alforjas: +${j} G mañana`, "#ffe27a"));
         return;
       }
-      if (n.k === "incub") return rn(s, r);
+      if (n.k === "incub") return putEggInIncubator(s, r);
       if (n.k === "bld" && n.b === "duendes") return ((STATE.player.hold = null), STATE.phase4.giveSprite(t));
       if (n.k === "water" && STATE.game.scene === "hill" && STATE.phase4.offer(t, s, r)) {
         STATE.player.hold = null;
@@ -293,7 +293,7 @@ export const giftNpc = function (a, o, n) {
         s && floatText(a.x, a.y - 22, "♥ ♥", "#ff8aa0"));
     };
 
-export const Ke = function (a, o) {
+export const eatPowerBerry = function (a, o) {
       return STATE.game.berry[a]
         ? !1
         : ((STATE.game.berry[a] = 1),
@@ -346,7 +346,7 @@ export const petDog = function () {
       ((a.petted = !0), (a.aff = Math.min(100, a.aff + 3)), floatText(a.x, a.y - 16, "♥", "#ff8aa0"));
     };
 
-export const ys = function (a) {
+export const mountOrBrushHorse = function (a) {
       const o = STATE.game.horse;
       if (a === "cepillo" && !o.brushed)
         return (
@@ -398,7 +398,7 @@ export const nameDogDialog = function (a) {
         }, 50));
     };
 
-export const mt = function (a, o, n) {
+export const getToolTargets = function (a, o, n) {
       const [t, s] = DIR_VECTORS[STATE.player.dir];
       if (n <= 1) return [[a, o]];
       if (n === 2)

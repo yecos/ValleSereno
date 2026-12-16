@@ -11,7 +11,7 @@ import { byId } from '../core/canvas.js';
 import { BAG_SIZES, FEED_PRICE, HEN_PRICE } from '../core/constants.js';
 import { CROP_DEFS, NPC_LIST, ROSA_DIALOGUE, ROSA_SEASON_DIALOGUE, TOOLS } from '../core/content.js';
 import { bagCapacity, growsInSeason, maxStamina } from '../core/helpers.js';
-import { Ke, holdItem, openAchievements } from '../systems/farm.js';
+import { eatPowerBerry, holdItem, openAchievements } from '../systems/farm.js';
 import { typewrite, showToast, bumpStat, floatText, bagCount, openDialog } from './dialogs.js';
 import { heartsHtml, checkQuestProgress, iconFor, itemDisplayName, itemEnergy } from '../world/doors-and-sleep.js';
 
@@ -57,7 +57,7 @@ export const openSeedShop = function () {
                       (STATE.game.bagLv = (STATE.game.bagLv || 0) + 1),
                       showToast(`Ahora llevas hasta ${bagCapacity()} objetos.`))
                     : $ === "baya"
-                      ? ((STATE.game.money -= 5e3), Ke("rosa", "Doña Rosa te vendió su baya de poder."))
+                      ? ((STATE.game.money -= 5e3), eatPowerBerry("rosa", "Doña Rosa te vendió su baya de poder."))
                       : $ === "feed"
                         ? ((STATE.game.money -= FEED_PRICE), STATE.game.feed++)
                         : $ === "hen"
@@ -116,7 +116,7 @@ export const openBag = function () {
     <p class="foot">Envíos de hoy: ${STATE.game.shipN} (${STATE.game.ship} G) · Ganado en total: ${STATE.game.total.toLocaleString("es-CO")} G · Animales: ${STATE.game.animals.length}</p>`,
         [
           { t: "Cerrar" },
-          { t: "Vecinos", f: aa },
+          { t: "Vecinos", f: openNeighbors },
           { t: "Logros", f: openAchievements },
           { t: "Opciones", f: openOptions },
           { t: "Ayuda", f: openHelp },
@@ -178,7 +178,7 @@ export const openBag = function () {
           ));
     };
 
-export const aa = function () {
+export const openNeighbors = function () {
       const a = ["Prim.", "Ver.", "Oto.", "Inv."],
         o = GAME_DATA.romance.bdays,
         n = NPC_LIST.filter((r) => STATE.romance.isCand(r.id)),

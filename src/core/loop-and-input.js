@@ -16,8 +16,8 @@ import { maxStamina } from './helpers.js';
 import { drawWeather } from '../render/lighting.js';
 import { renderScene } from '../render/scene.js';
 import { checkAchievements, releaseCharge, nameDogDialog } from '../systems/farm.js';
-import { Hs, updateFishing, cycleTool, xt } from '../systems/mine-and-fishing.js';
-import { kt } from '../systems/tools.js';
+import { updateLivestock, updateFishing, cycleToolBack, cycleToolForward } from '../systems/mine-and-fishing.js';
+import { performAction } from '../systems/tools.js';
 import { showToast, closeDialog, fadeTo, sayDialog, openDialog, formatTime } from '../ui/dialogs.js';
 import { openBag, openHelp, openOptions } from '../ui/panels.js';
 import { renderQuestHud } from '../world/doors-and-sleep.js';
@@ -63,7 +63,7 @@ export const gameLoop = function (a) {
         STATE.game &&
           (syncSceneMap(),
           STATE.onTitle ? (STATE.game.min = 360 + Math.floor((((a / 1e3) * 14) % 960) / 5) * 5) : STATE.dialogOpen || updateFishing(o),
-          Hs(o),
+          updateLivestock(o),
           renderScene(o),
           drawWeather(o),
           (STATE.hudTimer -= o),
@@ -72,7 +72,7 @@ export const gameLoop = function (a) {
         requestAnimationFrame(gameLoop));
     };
 
-export const Cn = function () {
+export const updateDeviceLayout = function () {
       const a = matchMedia("(pointer:coarse)").matches || navigator.maxTouchPoints > 0,
         o = !a || (innerWidth >= 1e3 && matchMedia("(hover:hover)").matches),
         n = !o && innerWidth > innerHeight;
@@ -82,7 +82,7 @@ export const Cn = function () {
     };
 
 export const resizeCanvas = function () {
-      Cn();
+      updateDeviceLayout();
       const a = gameCanvas.getBoundingClientRect(),
         o = Math.min(window.devicePixelRatio || 1, 3);
       ((gameCanvas.width = Math.max(1, Math.round(a.width * o))),
@@ -114,7 +114,7 @@ export const toggleFullscreen = function () {
         }
     };
 
-export const nr = function () {
+export const getFocusableElements = function () {
       const a = byId("title").classList.contains("on")
         ? byId("title")
         : byId("dlg").classList.contains("on")
@@ -151,7 +151,7 @@ export const pollGamepad = function (a) {
         },
         $ = (H) => m[H] && !STATE.padPrev[H];
       (m.up || m.down || m.left || m.right || m.a || m.start) && audioEngine.init();
-      const j = nr();
+      const j = getFocusableElements();
       if (j.length) {
         ((STATE.inputDirs = {}), (STATE.padRepeatTimer -= a));
         let H = j.indexOf(document.activeElement);
@@ -186,10 +186,10 @@ export const pollGamepad = function (a) {
         !STATE.dialogOpen &&
           !STATE.onTitle &&
           ((STATE.inputDirs = { up: m.up, down: m.down, left: m.left, right: m.right }),
-          $("a") && kt(),
+          $("a") && performAction(),
           !m.a && STATE.padPrev.a && releaseCharge(),
-          ($("x") || $("rb") || $("b")) && xt(),
-          $("lb") && cycleTool(),
+          ($("x") || $("rb") || $("b")) && cycleToolForward(),
+          $("lb") && cycleToolBack(),
           ($("y") || $("start")) && openBag());
       STATE.padPrev = m;
     };

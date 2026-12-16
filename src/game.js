@@ -7,22 +7,22 @@ import { cc } from './systems/phase4.js';
 import { nc } from './systems/romance.js';
 import { bc } from './world/farm-buildings.js';
 import { STATE } from './core/store.js';
-import { resizeCanvas, Cn, gameLoop, bindHoldButton, toggleFullscreen, showTitle, clearButtonHighlight } from './core/loop-and-input.js';
+import { resizeCanvas, updateDeviceLayout, gameLoop, bindHoldButton, toggleFullscreen, showTitle, clearButtonHighlight } from './core/loop-and-input.js';
 import { saveGame } from './core/save.js';
 import { ICON_URLS } from './core/caches.js';
 import { byId, gameCanvas, gameCtx } from './core/canvas.js';
 import { KEY_DIRECTIONS, WEATHER_NAMES } from './core/constants.js';
 import { CROP_DEFS, ITEM_DEFS, LOOKS, NPC_LIST, TOOLS } from './core/content.js';
 import { dayNumber, weekday } from './core/helpers.js';
-import { _s } from './render/atmosphere.js';
-import { Ke, checkAchievements, holdItem, releaseCharge, shipItem, rn } from './systems/farm.js';
-import { feedTrough, fa, xa } from './systems/interactions.js';
+import { paintHouseInterior } from './render/atmosphere.js';
+import { eatPowerBerry, checkAchievements, holdItem, releaseCharge, shipItem, putEggInIncubator } from './systems/farm.js';
+import { feedTrough, interactAnimal, openGiftMenu } from './systems/interactions.js';
 import { nextFestival } from './systems/livestock.js';
-import { cycleTool, xt } from './systems/mine-and-fishing.js';
-import { kt } from './systems/tools.js';
+import { cycleToolBack, cycleToolForward } from './systems/mine-and-fishing.js';
+import { performAction } from './systems/tools.js';
 import { showToast, bumpStat, floatText, fadeTo, sayDialog, spawnBurst, buildIcons, openDialog } from './ui/dialogs.js';
 import { openBag } from './ui/panels.js';
-import { A, addFriendship, checkQuestProgress, itemDisplayName, renderQuestHud } from './world/doors-and-sleep.js';
+import { goToSleep, addFriendship, checkQuestProgress, itemDisplayName, renderQuestHud } from './world/doors-and-sleep.js';
 import './world/generation.js';
 import './world/scenes.js';
 import './ui/building-menus.js';
@@ -33,7 +33,7 @@ import './render/lighting.js';
 
 for (const a in LOOKS) a !== "farmer" && a !== "rosa" && (spriteLib.npcs[a] = Jt(LOOKS[a]));
 
-addEventListener("resize", Cn);
+addEventListener("resize", updateDeviceLayout);
 
 (addEventListener("gamepadconnected", (a) => {
     showToast("Mando conectado: A usar · X herramienta · Y bolsa · B volver");
@@ -59,11 +59,11 @@ addEventListener("resize", Cn);
         n = o && o.closest(".d");
       n && !STATE.inputDirs[n.dataset.d] && ((STATE.inputDirs = {}), (STATE.inputDirs[n.dataset.d] = 1), clearButtonHighlight(), n.classList.add("on"));
     }),
-    bindHoldButton("bA", kt, releaseCharge),
+    bindHoldButton("bA", performAction, releaseCharge),
     byId("quest").addEventListener("pointerdown", (a) => {
       (a.preventDefault(), (STATE.questTimer = STATE.questTimer > 0 ? 0 : 6), renderQuestHud());
     }),
-    bindHoldButton("bB", xt),
+    bindHoldButton("bB", cycleToolForward),
     (byId("bag").onclick = () => {
       (audioEngine.init(), !STATE.dialogOpen && !STATE.onTitle && openBag());
     }));
@@ -73,9 +73,9 @@ addEventListener("resize", Cn);
     const o = byId("dlg").classList.contains("on") || byId("title").classList.contains("on");
     if (KEY_DIRECTIONS[a.code]) o || ((STATE.inputDirs[KEY_DIRECTIONS[a.code]] = 1), a.preventDefault());
     else if (!a.repeat && (a.code === "KeyZ" || a.code === "Space" || a.code === "Enter"))
-      o || (kt(), a.preventDefault());
-    else if (a.code === "KeyX" || a.code === "KeyE") xt();
-    else if (a.code === "KeyQ") cycleTool();
+      o || (performAction(), a.preventDefault());
+    else if (a.code === "KeyX" || a.code === "KeyE") cycleToolForward();
+    else if (a.code === "KeyQ") cycleToolBack();
     else if (a.code === "KeyF") toggleFullscreen();
     else if (a.code === "KeyC" || a.code === "Escape")
       if (byId("dlg").classList.contains("on")) {
@@ -112,7 +112,7 @@ addEventListener("resize", Cn);
         get fishing() {
           return STATE.fishing;
         },
-        sleep: (a) => A(a),
+        sleep: (a) => goToSleep(a),
         get R() {
           return STATE.romance;
         },
@@ -138,8 +138,8 @@ addEventListener("resize", Cn);
       checkQuest: checkQuestProgress,
       dayId: dayNumber,
       fillTrough: feedTrough,
-      animalAct: fa,
-      incubate: rn,
+      animalAct: interactAnimal,
+      incubate: putEggInIncubator,
       tool: () => TOOLS[STATE.game.tool].id,
       demo: () => STATE.onTitle,
     })),
@@ -168,7 +168,7 @@ addEventListener("resize", Cn);
       save: saveGame,
       stat: bumpStat,
       checkAch: checkAchievements,
-      powerBerry: Ke,
+      powerBerry: eatPowerBerry,
       itemName: itemDisplayName,
       nextFest: nextFestival,
       $: byId,
@@ -193,12 +193,12 @@ addEventListener("resize", Cn);
       emit: spawnBurst,
       save: saveGame,
       checkAch: checkAchievements,
-      giftPick: xa,
+      giftPick: openGiftMenu,
       $: byId,
     })),
     spriteLib.shopBack(),
     spriteLib.shopFront(),
-    _s(),
+    paintHouseInterior(),
     buildIcons(),
     resizeCanvas(),
     showTitle(),

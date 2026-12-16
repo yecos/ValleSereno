@@ -27,7 +27,7 @@ export const getShopSprite = function () {
       return shopSpriteCache[STATE.game.season] || (shopSpriteCache[STATE.game.season] = buildShopSprite(STATE.game.season));
     };
 
-export const Ct = function (a) {
+export const drawTileHighlight = function (a) {
       const o = tileAt(a.x, a.y).k;
       if (o === "tree" || o === "X") return;
       const n = 0.55 + Math.sin(performance.now() / 160) * 0.3;
@@ -38,7 +38,7 @@ export const Ct = function (a) {
         gameCtx.fillRect(a.x * TILE + 1, a.y * TILE + 1, TILE - 2, TILE - 2));
     };
 
-export const Mn = function () {
+export const getSkyColor = function () {
       const a = STATE.game.min;
       return STATE.game.weather !== "sol"
         ? "#9aa8b8"
@@ -73,7 +73,7 @@ export const getAmbientColor = function () {
       );
     };
 
-export const or = function (a, o) {
+export const drawLighting = function (a, o) {
       gameCtx.setTransform(1, 0, 0, 1, 0, 0);
       const n = gameCanvas.width,
         t = gameCanvas.height,

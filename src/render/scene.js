@@ -7,15 +7,15 @@ import { DIR_VECTORS, FARM_BUILDINGS, INTERIOR_H, INTERIOR_W, OUTLINE_COLOR, TIL
 import { CROP_DEFS, ROSA_SPRITES } from '../core/content.js';
 import { dayNumber, hash3, isInHouse } from '../core/helpers.js';
 import { FOLIAGE_COLORS } from '../core/palette.js';
-import { drawSprite, getShadowSkew, Mt, Ys, drawSkewed, drawShadow, windSway } from './atmosphere.js';
+import { drawSprite, getShadowSkew, playerBrushOffset, isCharacterBehind, drawSkewed, drawShadow, windSway } from './atmosphere.js';
 import { drawGrassBlades, drawReflections, drawPlayer, drawWater } from './entities.js';
-import { Ct, Mn, getHouseSprite, getShopSprite, or } from './lighting.js';
+import { drawTileHighlight, getSkyColor, getHouseSprite, getShopSprite, drawLighting } from './lighting.js';
 import { rebuildTerrain, rebuildGrassBlades } from './terrain.js';
 import { itemIcon } from '../systems/farm.js';
 import { todaysFestival, drawFireworks } from '../systems/livestock.js';
 import { getInterior, facingTile } from '../ui/building-menus.js';
 import { cropStage, tileAt } from '../ui/dialogs.js';
-import { Cs, syncSceneMap } from '../world/scenes.js';
+import { renderVisibleTerrain, syncSceneMap } from '../world/scenes.js';
 
 export const renderScene = function (a) {
       syncSceneMap();
@@ -48,7 +48,7 @@ export const renderScene = function (a) {
       const ba = [],
         Na = windSway(H);
       if (o) {
-        (gameCtx.drawImage(n.c, 0, 0), !STATE.onTitle && !STATE.dialogOpen && !STATE.toolSwing && Ct(facingTile()));
+        (gameCtx.drawImage(n.c, 0, 0), !STATE.onTitle && !STATE.dialogOpen && !STATE.toolSwing && drawTileHighlight(facingTile()));
         const qa = n.ownerId && spriteLib.npcs[n.ownerId] && spriteLib.npcs[n.ownerId].down[0],
           za = n.owner[0] * TILE + 8,
           ja = n.owner[1] * TILE + 8;
@@ -66,7 +66,7 @@ export const renderScene = function (a) {
         for (const Ja of ba) Ja.f();
       } else if (r) {
         gameCtx.drawImage(interiorCanvas, 0, 0);
-        const qa = Mn();
+        const qa = getSkyColor();
         for (const za of [1, 6])
           ((gameCtx.fillStyle = qa),
             gameCtx.fillRect(za * TILE + 3, 6, 4, 4),
@@ -80,7 +80,7 @@ export const renderScene = function (a) {
           gameCtx.fillRect(7 * TILE + 2, 2 * TILE + 3, 9, 8),
           (gameCtx.fillStyle = "rgba(255,255,255,.25)"),
           gameCtx.fillRect(7 * TILE + 2, 2 * TILE + 3 + (Math.floor(j / 40) % 8), 9, 1),
-          !STATE.onTitle && !STATE.dialogOpen && !STATE.toolSwing && Ct(facingTile()));
+          !STATE.onTitle && !STATE.dialogOpen && !STATE.toolSwing && drawTileHighlight(facingTile()));
         for (const za of STATE.npcs) {
           if (!za.vis || za.scene !== "house") continue;
           const ja = spriteLib.npcs[za.d.id][za.dir][za.walk ? Math.floor(za.walk) % 4 : 0];
@@ -106,7 +106,7 @@ export const renderScene = function (a) {
           za = Math.max(-1, Math.floor(camera.y / TILE) - 1),
           ja = Math.min(STATE.mapW + 1, Math.ceil((camera.x + t) / TILE) + 2),
           Ja = Math.min(STATE.mapH + 1, Math.ceil((camera.y + s) / TILE) + 4);
-        if ((Cs(qa, za, ja, Ja), gameCtx.drawImage(STATE.terrainCanvas, 0, 0), drawWater(j), !L && STATE.game.weather === "lluvia"))
+        if ((renderVisibleTerrain(qa, za, ja, Ja), gameCtx.drawImage(STATE.terrainCanvas, 0, 0), drawWater(j), !L && STATE.game.weather === "lluvia"))
           for (const Y of STATE.puddles)
             Y.x < qa * TILE ||
               Y.x > ja * TILE ||
@@ -151,7 +151,7 @@ export const renderScene = function (a) {
                   f: () => {
                     (drawShadow(ma + 8 + Re, ao, 14),
                       drawSprite(Pa.trunk, wo, Ne),
-                      Ys(wo - 2, Ne, Pa.canopy.width + 4, ao - Ne - 2, ao) &&
+                      isCharacterBehind(wo - 2, Ne, Pa.canopy.width + 4, ao - Ne - 2, ao) &&
                         (gameCtx.globalAlpha = 0.42),
                       drawSprite(Pa.canopy, wo + tt, Ne),
                       (gameCtx.globalAlpha = 1));
@@ -184,7 +184,7 @@ export const renderScene = function (a) {
                       ma,
                       da + 2,
                       da + 15,
-                      Math.sin(H * 2.4 + ga + Y) * 0.12 * Na + Mt(ma + 8, da + 10),
+                      Math.sin(H * 2.4 + ga + Y) * 0.12 * Na + playerBrushOffset(ma + 8, da + 10),
                     ),
                 });
                 break;
@@ -212,7 +212,7 @@ export const renderScene = function (a) {
                         ma + 2,
                         da + 4,
                         da + 14,
-                        Math.sin(H * 2.6 + ga * 2) * 0.14 * Na + Mt(ma + 8, da + 10),
+                        Math.sin(H * 2.6 + ga * 2) * 0.14 * Na + playerBrushOffset(ma + 8, da + 10),
                       ),
                   });
                 }
@@ -351,7 +351,7 @@ export const renderScene = function (a) {
                         ao,
                         tt,
                         Pa
-                          ? Math.sin(H * 2.2 + ga * 0.7 + Y * 0.4) * 0.07 * Na + Mt(ma + 8, da + 10)
+                          ? Math.sin(H * 2.2 + ga * 0.7 + Y * 0.4) * 0.07 * Na + playerBrushOffset(ma + 8, da + 10)
                           : 0,
                       ),
                         Pa === 4 &&
@@ -503,7 +503,7 @@ export const renderScene = function (a) {
             },
           });
         }
-        (!STATE.onTitle && !STATE.dialogOpen && !STATE.toolSwing && Ct(facingTile()),
+        (!STATE.onTitle && !STATE.dialogOpen && !STATE.toolSwing && drawTileHighlight(facingTile()),
           STATE.onTitle || drawPlayer(ba),
           STATE.phase4.drawScene(STATE.game.scene, ba, drawSprite, drawShadow, j, STATE.dialogOpen ? 0 : a),
           drawReflections(ba, wa, Ta, j));
@@ -641,7 +641,7 @@ export const renderScene = function (a) {
           (gameCtx.fillStyle = qa.col),
           gameCtx.fillRect(Math.round(qa.x), Math.round(qa.y), qa.sz, qa.sz));
       ((gameCtx.globalAlpha = 1),
-        or(r, j),
+        drawLighting(r, j),
         r || drawFireworks(),
         gameCtx.setTransform(1, 0, 0, 1, 0, 0),
         (gameCtx.textAlign = "center"),

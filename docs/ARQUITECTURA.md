@@ -62,7 +62,6 @@ identificadores; después render y audio; la lógica al final, de a un sistema.
   variables locales con el mismo nombre. Tabla completa en `docs/GLOSARIO.md`.
 - [x] `core/state.js` repartido: `constants`, `content`, `achievements`, `palette`, `canvas`, `caches`, `helpers`;
   el estado inicial de `STATE` vive ahora en `core/store.js`.
-- [ ] Pendiente: quedan ~65 funciones exportadas con nombre minificado (no se pudo deducir su función con seguridad),
-  los nombres privados de `systems/phase4.js` y `systems/romance.js`, y las variables locales/parámetros
-  (`a`, `o`, `n`…) dentro de las funciones. Revisar también que los nombres de módulos reflejen su contenido.
+- [x] Renombradas también ~65 funciones exportadas más (tercera pasada; ya no queda ninguna función exportada con nombre minificado). Pendiente: nombres privados de `systems/phase4.js` y `systems/romance.js`, y variables
+  locales/parámetros (`a`, `o`, `n`…) dentro de las funciones. Revisar que los nombres de módulos reflejen su contenido.
 - [ ] Pendiente: pruebas de jugabilidad completas (tienda, dormir, estaciones, guardado/carga, mina, festivales).

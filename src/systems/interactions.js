@@ -8,7 +8,7 @@ import { byId } from '../core/canvas.js';
 import { FOUNTAIN_AREA, TILE } from '../core/constants.js';
 import { ANIMAL_NAMES, ITEM_DEFS } from '../core/content.js';
 import { dayNumber } from '../core/helpers.js';
-import { Ke, checkAchievements, holdItem } from './farm.js';
+import { eatPowerBerry, checkAchievements, holdItem } from './farm.js';
 import { todaysFestival } from './livestock.js';
 import { typewrite, showToast, bumpStat, floatText, sayDialog, spawnBurst, openDialog } from '../ui/dialogs.js';
 import { addFriendship, friendHearts, heartsHtml, iconFor, itemDisplayName } from '../world/doors-and-sleep.js';
@@ -40,12 +40,12 @@ export const talkToNpc = function (a) {
           friendHearts("lucia") >= 5 &&
           !STATE.game.berry.lucia &&
           ((m = "Encontré esto entre mis flores y pensé en ti. Dicen que da fuerzas."),
-          ($ = () => Ke("lucia", "Lucía te regaló una baya de poder."))),
+          ($ = () => eatPowerBerry("lucia", "Lucía te regaló una baya de poder."))),
         o.id === "tomas" &&
           friendHearts("tomas") >= 7 &&
           !STATE.game.berry.tomas &&
           ((m = "Te llevé a mi lugar secreto del río… y mira lo que encontramos."),
-          ($ = () => Ke("tomas", "Tomás compartió contigo una baya de poder."))),
+          ($ = () => eatPowerBerry("tomas", "Tomás compartió contigo una baya de poder."))),
         $ || (m = STATE.romance.line(o.id, m)),
         STATE.romance.isBday(o.id) && (m = "¡Hoy es mi cumpleaños! " + m));
       const j = todaysFestival();
@@ -59,7 +59,7 @@ export const talkToNpc = function (a) {
                 { t: "Adiós" },
                 {
                   t: STATE.game.gift[o.id] === n ? "Ya le regalaste hoy" : "Regalar",
-                  f: () => (STATE.game.gift[o.id] === n ? null : xa(a)),
+                  f: () => (STATE.game.gift[o.id] === n ? null : openGiftMenu(a)),
                 },
                 ...STATE.romance.buttons(a),
               ],
@@ -67,7 +67,7 @@ export const talkToNpc = function (a) {
         typewrite(byId("dlgp").querySelector(".tw"), m));
     };
 
-export const xa = function (a) {
+export const openGiftMenu = function (a) {
       const o = a.d,
         n = { ...STATE.game.bag };
       for (const s in STATE.game.ores) STATE.game.ores[s] && (n[s] = STATE.game.ores[s]);
@@ -123,7 +123,7 @@ export const newAnimal = function (a) {
       };
     };
 
-export const fa = function (a, o) {
+export const interactAnimal = function (a, o) {
       if (a.sick)
         return STATE.game.bag.medicina > 0
           ? (STATE.game.bag.medicina--,
@@ -215,7 +215,7 @@ export const reelIn = function () {
       const o =
           Math.random() + (STATE.game.weather === "lluvia" ? 0.12 : 0) + (STATE.game.scene === "beach" ? 0.1 : 0),
         n = o > 0.9 ? "pezL" : o > 0.58 ? "pezM" : "pezS";
-      (Math.random() < 0.03 && Ke("pesca", "Algo brillaba en el anzuelo: ¡una baya de poder!")) ||
+      (Math.random() < 0.03 && eatPowerBerry("pesca", "Algo brillaba en el anzuelo: ¡una baya de poder!")) ||
         ((STATE.game.bag[n] = (STATE.game.bag[n] || 0) + 1),
         bumpStat("fish"),
         bumpStat(n),
@@ -224,7 +224,7 @@ export const reelIn = function () {
         floatText(STATE.player.x, STATE.player.y - 22, `¡${ITEM_DEFS[n].n}!`, "#bfe6ff"));
     };
 
-export const Fe = function () {
+export const rollOreDrop = function () {
       const a = STATE.game.lvl.martillo >= 3 ? 1.5 : 1,
         o = Math.random();
       return o < 0.008 * a ? "oro" : o < 0.075 * a ? "plata" : o < 0.28 * a ? "cobre" : null;
@@ -239,7 +239,7 @@ export const shopRowHtml = function (a, o, n, t, s, r, m = "Comprar") {
       return `<div class="row"><img src="${a}" alt=""><div><b>${o}</b> ${n ? `<span class="pr">${n}</span>` : ""}<small>${t}</small></div><button class="b" data-k="${s}" ${r ? "" : "disabled"}>${m}</button></div>`;
     };
 
-export const eo = function (a, o) {
+export const bindShopButtons = function (a, o) {
       byId("dlgp")
         .querySelectorAll("[data-k]")
         .forEach(

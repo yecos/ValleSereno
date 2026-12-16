@@ -4,10 +4,10 @@ import { st } from '../render/color.js';
 import { STATE } from '../core/store.js';
 import { FARM_BUILDINGS, MAP_H, MAP_W, TILE } from '../core/constants.js';
 import { CROP_DEFS } from '../core/content.js';
-import { Co, dt, ft, migrateToV4, sn } from '../systems/farm.js';
+import { clearTreesNearPaths, relocateCoop, scatterStumps, migrateToV4, addHotSprings } from '../systems/farm.js';
 import { newAnimal } from '../systems/interactions.js';
-import { Ca, Fa } from './doors-and-sleep.js';
-import { invalidateTerrain, dn, un } from './scenes.js';
+import { buildPasture, generateTownWest } from './doors-and-sleep.js';
+import { invalidateTerrain, addTownExits, generateTownEast } from './scenes.js';
 
 export const makeRng = function (a) {
       return () => {
@@ -20,7 +20,7 @@ export const makeRng = function (a) {
       };
     };
 
-export const c = function (a) {
+export const decorateFarm = function (a) {
       const o = (n, t, s) => {
         a[t][n].k === "grass" && (a[t][n] = s);
       };
@@ -60,15 +60,15 @@ export const generateFarm = function (a) {
           for (let s = t.y; s < t.y + t.h; s++)
             for (let r = t.x; r < t.x + t.w; r++) n[s][r] = { k: "bld", b: t.id };
       if (
-        (c(n),
-        Ca(n),
-        Fa(n, o),
-        un(n),
-        sn(n),
-        dn(n),
-        dt(n),
-        Co(n),
-        ft(n, 14, 5, o),
+        (decorateFarm(n),
+        buildPasture(n),
+        generateTownWest(n, o),
+        generateTownEast(n),
+        addHotSprings(n),
+        addTownExits(n),
+        relocateCoop(n),
+        clearTreesNearPaths(n),
+        scatterStumps(n, 14, 5, o),
         (STATE.game = {
           v: 3,
           own: ["azada", "regadera", "martillo", "semillas", "mano"],
@@ -137,12 +137,12 @@ export const migrateSave = function () {
           (STATE.game.scene = "farm"),
           (STATE.game.stats = STATE.game.stats || {}),
           (STATE.game.quest = STATE.game.quest ?? 0),
-          c(STATE.game.map)),
+          decorateFarm(STATE.game.map)),
         STATE.game.v < 3)
       ) {
         for (const a of STATE.game.map) for (; a.length < MAP_W;) a.push({ k: "grass" });
-        (Ca(STATE.game.map),
-          Fa(STATE.game.map, makeRng(42)),
+        (buildPasture(STATE.game.map),
+          generateTownWest(STATE.game.map, makeRng(42)),
           Object.assign(STATE.game, {
             v: 3,
             own: ["azada", "regadera", "martillo", "semillas", "mano"],
@@ -162,15 +162,15 @@ export const migrateSave = function () {
           }),
           STATE.game.tool > 4 && (STATE.game.tool = 0));
       }
-      if ((STATE.game.v < 4 && (sn(STATE.game.map), ft(STATE.game.map, 12, 4), migrateToV4(STATE.game)), STATE.game.v < 5)) {
+      if ((STATE.game.v < 4 && (addHotSprings(STATE.game.map), scatterStumps(STATE.game.map, 12, 4), migrateToV4(STATE.game)), STATE.game.v < 5)) {
         for (const a of STATE.game.map) for (; a.length < MAP_W;) a.push({ k: "grass" });
-        (un(STATE.game.map), dn(STATE.game.map), (STATE.game.v = 5));
+        (generateTownEast(STATE.game.map), addTownExits(STATE.game.map), (STATE.game.v = 5));
       }
       (STATE.game.v < 6 && (STATE.farmBuildings.migrate(STATE.game), (STATE.game.v = 6)),
-        STATE.game.v < 7 && (dt(STATE.game.map), (STATE.game.v = 7)),
-        STATE.game.v < 8 && (Co(STATE.game.map), (STATE.game.v = 8)),
-        STATE.game.v < 9 && (dt(STATE.game.map), (STATE.game.v = 9)),
-        STATE.game.v < 11 && (Co(STATE.game.map), (STATE.game.v = 11)),
+        STATE.game.v < 7 && (relocateCoop(STATE.game.map), (STATE.game.v = 7)),
+        STATE.game.v < 8 && (clearTreesNearPaths(STATE.game.map), (STATE.game.v = 8)),
+        STATE.game.v < 9 && (relocateCoop(STATE.game.map), (STATE.game.v = 9)),
+        STATE.game.v < 11 && (clearTreesNearPaths(STATE.game.map), (STATE.game.v = 11)),
         (STATE.game.coopCap = STATE.game.coopCap || 6),
         (STATE.game.barnCap = STATE.game.barnCap || 6),
         (STATE.game.books = STATE.game.books || {}));

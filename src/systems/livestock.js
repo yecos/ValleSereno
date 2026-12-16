@@ -7,12 +7,12 @@ import { camera, gameCtx } from '../core/canvas.js';
 import { SEASON_NAMES, TILE, WATER_CAPACITY } from '../core/constants.js';
 import { CROP_DEFS, FESTIVALS, HOUSE_UPGRADES, NPC_LIST, ORES, TOOLS, TOOL_UPGRADE_COSTS, TOOL_UPGRADE_TEXT } from '../core/content.js';
 import { inPlaza } from '../core/helpers.js';
-import { Ke, checkAchievements, openAchievements } from './farm.js';
-import { newAnimal, shopRowHtml, eo } from './interactions.js';
+import { eatPowerBerry, checkAchievements, openAchievements } from './farm.js';
+import { newAnimal, shopRowHtml, bindShopButtons } from './interactions.js';
 import { showToast, bumpStat, sayDialog, openDialog } from '../ui/dialogs.js';
 import { addFriendship } from '../world/doors-and-sleep.js';
 
-export const an = function () {
+export const openForge = function () {
       const a = ["azada", "regadera", "martillo", "hoz", "hacha"]
           .map((t) => {
             const s = STATE.game.lvl[t],
@@ -65,7 +65,7 @@ export const an = function () {
         `<div class="say"><img class="por" src="${ICON_URLS.npc_marta}" alt=""><div><div class="tag">Herrería de Marta</div><p>Trae mineral de las rocas y te dejo las herramientas como nuevas.</p></div></div><div class="wallet">Tienes <b>${STATE.game.money} G</b> · Cobre ${STATE.game.ores.cobre} · Plata ${STATE.game.ores.plata} · Oro ${STATE.game.ores.oro}</div>${a}${n}<h3>Vender mineral</h3>${o}`,
         [{ t: "Salir" }],
       ),
-        eo((t) => {
+        bindShopButtons((t) => {
           if (t.startsWith("u_")) {
             const s = t.slice(2),
               r = TOOL_UPGRADE_COSTS[STATE.game.lvl[s] + 1];
@@ -79,10 +79,10 @@ export const an = function () {
             const s = t.slice(2);
             (STATE.game.ores[s]--, (STATE.game.money += ORES[s].sell), (STATE.game.total += ORES[s].sell));
           } else t === "cana" && ((STATE.game.money -= 1200), STATE.game.own.push("cana"));
-        }, an));
+        }, openForge));
     };
 
-export const en = function () {
+export const openRanch = function () {
       const a = STATE.game.animals.length >= (STATE.game.barnCap || 6),
         o =
           shopRowHtml(
@@ -160,7 +160,7 @@ export const en = function () {
         `<div class="say"><img class="por" src="${ICON_URLS.npc_julian}" alt=""><div><div class="tag">Ganadería de Julián</div><p>${a ? "Tu potrero está lleno: máximo 6 animales." : "Los animales viven en tu establo y salen al potrero los días de sol."}</p></div></div><div class="wallet">Tienes <b>${STATE.game.money} G</b></div>${o}`,
         [{ t: "Salir" }],
       ),
-        eo((n) => {
+        bindShopButtons((n) => {
           n === "vaca" || n === "oveja"
             ? ((STATE.game.money -= n === "vaca" ? 4e3 : 3e3),
               STATE.game.animals.push(newAnimal(n)),
@@ -176,10 +176,10 @@ export const en = function () {
                     : ((STATE.game.money -= n === "cepillo" ? 800 : 1500),
                       STATE.game.own.push(n),
                       showToast(`Compraste ${TOOLS.find((t) => t.id === n).n}. Selecciónala con Herr.`));
-        }, en));
+        }, openRanch));
     };
 
-export const is = function () {
+export const openTownHall = function () {
       const a = HOUSE_UPGRADES[(STATE.game.house || 0) + 1];
       a &&
         shopRowHtml(
@@ -215,7 +215,7 @@ export const nextFestival = function () {
       return null;
     };
 
-export const cs = function () {
+export const checkFestivalStart = function () {
       const a = todaysFestival();
       if (!a || STATE.game.scene !== "farm" || STATE.onTitle) return;
       const o = STATE.game.min / 60,
@@ -229,7 +229,7 @@ export const cs = function () {
       };
       if (a.id === "flores") {
         (NPC_LIST.forEach(($) => addFriendship($.id, 5)),
-          setTimeout(() => Ke("flores", "En la corona de flores había una baya de poder."), 4e3));
+          setTimeout(() => eatPowerBerry("flores", "En la corona de flores había una baya de poder."), 4e3));
         const m = ["pepino", "papa"][STATE.game.year % 2];
         ((STATE.game.seeds[m] = (STATE.game.seeds[m] || 0) + 2),
           sayDialog(

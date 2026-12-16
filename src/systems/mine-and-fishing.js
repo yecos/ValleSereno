@@ -7,15 +7,15 @@ import { MAP_H, MAP_W, SEASON_IDS, SHORE_PROBES, SOLID_TILES, TILE } from '../co
 import { TOOLS } from '../core/content.js';
 import { hash3, isInHouse, isIndoors } from '../core/helpers.js';
 import { FOLIAGE_COLORS, GRASS_COLORS, PATH_COLORS, SAND_COLORS, SOIL_DRY_COLORS, SOIL_WET_COLORS, WINTER_SAND_COLORS, hexToRgb } from '../core/palette.js';
-import { hs, updateCharge } from './farm.js';
-import { cs, updateFireworks } from './livestock.js';
-import { Ds } from './tools.js';
-import { Ps, getInterior, facingTile } from '../ui/building-menus.js';
+import { stowHeldItem, updateCharge } from './farm.js';
+import { checkFestivalStart, updateFireworks } from './livestock.js';
+import { useToolOnTile } from './tools.js';
+import { exitBuilding, getInterior, facingTile } from '../ui/building-menus.js';
 import { showToast, tileAt, spawnBurst } from '../ui/dialogs.js';
-import { A, leaveHouse, enterHouse } from '../world/doors-and-sleep.js';
-import { Ls, gt, nextMineFloor, ws } from '../world/scenes.js';
+import { goToSleep, leaveHouse, enterHouse } from '../world/doors-and-sleep.js';
+import { updateNpcSchedule, changeScene, nextMineFloor, updateCompanions } from '../world/scenes.js';
 
-export const cycleTool = function () {
+export const cycleToolBack = function () {
       if (STATE.dialogOpen || STATE.onTitle) return;
       let a = STATE.game.tool;
       do a = (a - 1 + TOOLS.length) % TOOLS.length;
@@ -23,10 +23,10 @@ export const cycleTool = function () {
       ((STATE.game.tool = a), audioEngine.sfx("blip"), updateHud());
     };
 
-export const xt = function () {
+export const cycleToolForward = function () {
       if (STATE.dialogOpen || STATE.onTitle) return;
       if (STATE.player.hold) {
-        hs();
+        stowHeldItem();
         return;
       }
       let a = STATE.game.tool;
@@ -58,7 +58,7 @@ export const updateFishing = function (a) {
         ((STATE.toolSwing.t += a),
           !STATE.toolSwing.done &&
             STATE.toolSwing.t >= STATE.toolSwing.dur * 0.5 &&
-            ((STATE.toolSwing.done = !0), Ds(STATE.toolSwing.x, STATE.toolSwing.y, STATE.toolSwing.tool, STATE.toolSwing.lvl || 1)),
+            ((STATE.toolSwing.done = !0), useToolOnTile(STATE.toolSwing.x, STATE.toolSwing.y, STATE.toolSwing.tool, STATE.toolSwing.lvl || 1)),
           STATE.toolSwing.t >= STATE.toolSwing.dur && (STATE.toolSwing = null));
       else {
         let o = 0,
@@ -84,7 +84,7 @@ export const updateFishing = function (a) {
           }
           const H = Math.abs(STATE.player.x - $) + Math.abs(STATE.player.y - j) > 0.01;
           if (STATE.game.scene === "in" && Math.floor(STATE.player.y / TILE) >= getInterior(STATE.game.inside).h - 1) {
-            Ps();
+            exitBuilding();
             return;
           }
           if (!isIndoors() && !H && STATE.player.dir === "up") {
@@ -94,7 +94,7 @@ export const updateFishing = function (a) {
           if (!isIndoors()) {
             const L = tileAt(Math.floor(STATE.player.x / TILE), Math.floor(STATE.player.y / TILE));
             if (L.k === "exit") {
-              gt(L.to, L.tx, L.ty);
+              changeScene(L.to, L.tx, L.ty);
               return;
             }
             if (L.k === "ladder") {
@@ -102,7 +102,7 @@ export const updateFishing = function (a) {
               return;
             }
             if (L.k === "up" && H) {
-              gt("hill", 9, 5);
+              changeScene("hill", 9, 5);
               return;
             }
           }
@@ -122,7 +122,7 @@ export const updateFishing = function (a) {
           }
         } else STATE.player.walk = 0;
       }
-      for (cs(), STATE.clockAccumulator += a; STATE.clockAccumulator >= 1.2;)
+      for (checkFestivalStart(), STATE.clockAccumulator += a; STATE.clockAccumulator >= 1.2;)
         if (
           ((STATE.clockAccumulator -= 1.2),
           (STATE.game.min += 5),
@@ -130,13 +130,13 @@ export const updateFishing = function (a) {
           STATE.game.min === 1320 && showToast("Ya es tarde. Ve a dormir pronto."),
           STATE.game.min >= 1560)
         ) {
-          A("tarde");
+          goToSleep("tarde");
           return;
         }
     };
 
-export const Hs = function (a) {
-      if ((STATE.farmBuildings.update(a), Ls(a), STATE.farmBuildings.out()))
+export const updateLivestock = function (a) {
+      if ((STATE.farmBuildings.update(a), updateNpcSchedule(a), STATE.farmBuildings.out()))
         for (const t of STATE.game.animals) {
           ((t.t -= a),
             t.t <= 0 &&
@@ -158,7 +158,7 @@ export const Hs = function (a) {
             !(m > 22.2 * TILE && m < 24.2 * TILE && $ > 10.4 * TILE && $ < 12.2 * TILE) &&
             ((t.x = m), (t.y = $));
         }
-      (updateFireworks(a), ws(a));
+      (updateFireworks(a), updateCompanions(a));
       for (const t of STATE.particles)
         ((t.life += a),
           (t.vy += t.g * a),
@@ -229,7 +229,7 @@ export const valueNoise = function (a, o, n) {
       return H + (L - H) * $ + (N - H) * j + (H - L - N + ea) * $ * j;
     };
 
-export const Se = function (a, o) {
+export const terrainTypeAt = function (a, o) {
       const n = Math.floor(a / TILE),
         t = Math.floor(o / TILE);
       if (n < 0 || t < 0 || n >= STATE.mapW || t >= STATE.mapH) return STATE.game.scene === "mine" ? 8 : 5;
@@ -263,13 +263,13 @@ export const Se = function (a, o) {
       }
     };
 
-export const ge = function (a, o) {
-      const n = Se(a, o),
+export const smoothTerrainTypeAt = function (a, o) {
+      const n = terrainTypeAt(a, o),
         t = (valueNoise(a / 6, o / 6, 11) - 0.5) * 6,
         s = (valueNoise(a / 6, o / 6, 23) - 0.5) * 6,
-        r = Se(a + t, o + s);
+        r = terrainTypeAt(a + t, o + s);
       return n === 2 || n === 3 || r === 2 || r === 3 || n === 6 || r === 6
-        ? Se(a + t * 0.22, o + s * 0.22)
+        ? terrainTypeAt(a + t * 0.22, o + s * 0.22)
         : r;
     };
 
@@ -279,6 +279,6 @@ export const shoreDistance = function (a, o) {
       if (!STATE.water || n < STATE.water.x0 / TILE - 1 || n > STATE.water.x1 / TILE + 1 || t < STATE.water.y0 / TILE - 1 || t > STATE.water.y1 / TILE + 1)
         return 9;
       let s = 9;
-      for (const [r, m, $] of SHORE_PROBES) $ < s && ge(a + r, o + m) === 4 && (s = $);
+      for (const [r, m, $] of SHORE_PROBES) $ < s && smoothTerrainTypeAt(a + r, o + m) === 4 && (s = $);
       return s;
     };
