@@ -59,7 +59,7 @@ export const renderScene = function (a) {
               y: ja + 5,
               f: () => {
                 (drawShadow(za, ja + 6, 10),
-                  drawSprite(qa, za - 9, ja + 8 - qa.height + (Math.floor(j / 800) % 2)));
+                  drawSprite(qa, za - 9, ja + 8 - qa.height / (qa.hd || 1) + (Math.floor(j / 800) % 2)));
               },
             }),
           drawPlayer(ba),
@@ -88,7 +88,7 @@ export const renderScene = function (a) {
           ba.push({
             y: za.y + 5,
             f: () => {
-              (drawShadow(za.x, za.y + 6, 10), drawSprite(ja, za.x - 9, za.y + 8 - ja.height));
+              (drawShadow(za.x, za.y + 6, 10), drawSprite(ja, za.x - 9, za.y + 8 - ja.height / (ja.hd || 1)));
             },
           });
         }
@@ -564,12 +564,12 @@ export const renderScene = function (a) {
             thinks = !Y.walk && Math.floor(j / 4000 + Y.d.id.length * 3.1) % 7 === 0 && Math.floor(j / 400) % 4 !== 3;
           ba.push({
             y: Y.y + 5,
-            sh: [ga, Y.x - 9, Y.y + 8 - ga.height + bob, Y.y + 7],
+            sh: [ga, Y.x - 9, Y.y + 8 - ga.height / (ga.hd || 1) + bob, Y.y + 7],
             f: () => {
-              (drawShadow(Y.x, Y.y + 6, bob ? 8 : 10), drawSprite(ga, Y.x - 9, Y.y + 8 - ga.height + bob));
+              (drawShadow(Y.x, Y.y + 6, bob ? 8 : 10), drawSprite(ga, Y.x - 9, Y.y + 8 - ga.height / (ga.hd || 1) + bob));
               if (thinks) {
                 const bx = Math.round(Y.x) + 6,
-                  by = Math.round(Y.y) - ga.height - 2;
+                  by = Math.round(Y.y) - ga.height / (ga.hd || 1) - 2;
                 ((gameCtx.fillStyle = "#3a2412"), gameCtx.fillRect(bx - 1, by - 1, 9, 6));
                 ((gameCtx.fillStyle = "#fff4d8"), gameCtx.fillRect(bx, by, 7, 4));
                 ((gameCtx.fillStyle = "#3a2412"), gameCtx.fillRect(bx + 1, by + 2, 1, 1), gameCtx.fillRect(bx + 3, by + 2, 1, 1), gameCtx.fillRect(bx + 5, by + 2, 1, 1));

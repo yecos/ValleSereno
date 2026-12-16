@@ -103,3 +103,11 @@ export const outline = (cv, t = 0.62) => {
   o.drawImage(cv, 0, 0);
   return out;
 };
+
+export const ell = (g, cx, cy, rx, ry, c) => {
+  g.fillStyle = c;
+  for (let y = -ry; y <= ry; y++) {
+    const w = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry))) + 0.5);
+    g.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2, 1);
+  }
+};

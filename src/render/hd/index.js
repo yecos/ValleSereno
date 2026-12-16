@@ -1,4 +1,5 @@
 import { buildCottage } from "./house.js";
+import { buildPerson } from "./person.js";
 import { buildShop } from "./shop.js";
 import { buildChurch, buildTownHall } from "./civic.js";
 import { buildBarn, buildCoop, buildRanch, buildSmithy } from "./rural.js";
