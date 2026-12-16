@@ -1,4 +1,5 @@
 // Alias de los datos del juego (src/data) y sprites derivados.
+import { buildPerson } from '../render/hd/person.js';
 import { GAME_DATA } from '../data/index.js';
 import { Jt } from '../render/character.js';
 
@@ -10,9 +11,9 @@ export const QUESTS = GAME_DATA.quests;
 
 export const LOOKS = GAME_DATA.looks;
 
-export const FARMER_SPRITES = Jt(LOOKS.farmer);
+export const FARMER_SPRITES = buildPerson(LOOKS.farmer);
 
-export const ROSA_SPRITES = Jt(LOOKS.rosa);
+export const ROSA_SPRITES = buildPerson(LOOKS.rosa);
 
 export const ROSA_DIALOGUE = GAME_DATA.dialogue.rosa;
 

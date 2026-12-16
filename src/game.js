@@ -39,6 +39,7 @@ loadHdArt();
   const hdAnimals = buildAnimals();
   Object.assign(spriteLib.animals, hdAnimals.animals);
   Object.assign(spriteLib.dog, hdAnimals.dog);
+  Object.assign(spriteLib.horse, hdAnimals.horse);
 }
 for (const a in LOOKS) a !== "farmer" && a !== "rosa" && (spriteLib.npcs[a] = buildPerson(LOOKS[a]));
 

@@ -163,11 +163,66 @@ const dogSit = () => {
   return outline(cv);
 };
 
+// Caballo castaño (84x69 = 28x23 lógicos) con silla y manta, mirando a la derecha.
+const horse = (f) => {
+  const [cv, g] = canvas(84, 69);
+  const coat = "#a8602e", dark = "#3a2218", sock = "#f4ecd8";
+  const leg = (x, up, far) => {
+    const c = far ? shade(coat, 0.22) : coat;
+    rect(g, x, 44, 8, 18 - up, c);
+    rect(g, x, 44, 2, 18 - up, light(c, 0.2));
+    rect(g, x + 6, 44, 2, 18 - up, shade(c, 0.3));
+    rect(g, x, 56 - up, 8, 5, sock);
+    rect(g, x - 1, 61 - up, 10, 5, dark);
+    rect(g, x - 1, 61 - up, 10, 1, "#6a4a38");
+  };
+  const l = f ? 4 : 0;
+  leg(48, l, true);
+  leg(24, l ? 0 : 4, true);
+  // cola
+  poly(g, [[16, 26], [8, 34], [3, 56], [9, 58], [12, 40], [20, 32]], dark);
+  poly(g, [[8, 34], [3, 56], [5, 50]], light(dark, 0.3));
+  // cuerpo y cuello
+  ell(g, 38, 34, 25, 14, coat);
+  ell(g, 38, 42, 23, 7, shade(coat, 0.18));
+  ell(g, 30, 25, 12, 4, light(coat, 0.25));
+  poly(g, [[50, 30], [60, 8], [73, 12], [68, 36]], coat);
+  poly(g, [[60, 12], [66, 12], [60, 32], [54, 32]], shade(coat, 0.0));
+  // crin
+  poly(g, [[51, 28], [58, 6], [63, 7], [56, 32]], dark);
+  // cabeza
+  ell(g, 72, 18, 9, 7, coat);
+  ell(g, 78, 26, 6, 6, light(coat, 0.12));
+  rect(g, 70, 13, 4, 14, sock);
+  rect(g, 74, 27, 3, 2, dark);
+  rect(g, 69, 15, 3, 4, "#1a1a1a");
+  rect(g, 69, 15, 1, 2, "#ffffff");
+  poly(g, [[62, 8], [65, 0], [69, 8]], coat);
+  poly(g, [[64, 7], [65, 3], [67, 7]], "#d8a090");
+  // manta y silla
+  rect(g, 31, 22, 20, 10, "#b83a30");
+  rect(g, 31, 22, 20, 2, "#e86a5a");
+  rect(g, 31, 30, 20, 2, "#8a2a22");
+  rect(g, 34, 16, 14, 8, "#6a4220");
+  rect(g, 34, 16, 14, 2, "#a8743c");
+  rect(g, 46, 20, 3, 14, "#4a2c14");
+  rect(g, 47, 32, 3, 8, "#4a2c14");
+  disc(g, 48, 41, 2, "#d8d8dc");
+  // patas cercanas
+  leg(55, l ? 0 : 4, false);
+  leg(17, l, false);
+  // brida
+  rect(g, 68, 14, 10, 2, "#4a2c14");
+  rect(g, 76, 18, 2, 10, "#4a2c14");
+  return outline(cv);
+};
+
 export const buildAnimals = () => {
   const dog = pair(dogWalk);
   const sit = dogSit();
   return {
     animals: { vaca: pair(cow), oveja: pair(sheep(false)), ovejaP: pair(sheep(true)) },
     dog: { right: dog.right, left: dog.left, sit, sitL: mirror(sit) },
+    horse: pair(horse),
   };
 };
