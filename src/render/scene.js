@@ -489,9 +489,9 @@ export const renderScene = function (a) {
                     : spriteLib.dog.sit;
             ba.push({
               y: J.y + 4,
-              sh: [ma, J.x - 7, J.y - ma.height + 5, J.y + 5],
+              sh: [ma, J.x - 7, J.y - ma.height / (ma.hd || 1) + 5, J.y + 5],
               f: () => {
-                (drawShadow(J.x, J.y + 5, 10), drawSprite(ma, J.x - 7, J.y - ma.height + 5));
+                (drawShadow(J.x, J.y + 5, 10), drawSprite(ma, J.x - 7, J.y - ma.height / (ma.hd || 1) + 5));
               },
             });
           }
@@ -522,19 +522,21 @@ export const renderScene = function (a) {
                     J.face || "right"
                   ],
                 da = ma[Math.floor(J.walk || 0) % 2],
+                dw = Math.round(da.width / (da.hd || 1)),
+                dh = Math.round(da.height / (da.hd || 1)),
                 mv = (J.walk || 0) > 0 && (J.tx || J.ty),
                 ab = mv ? (Math.floor((J.walk || 0) * 2) % 2 ? -1 : 0) : Math.floor(j / 900 + J.x * 0.05) % 4 === 0 ? 1 : 0;
               ba.push({
                 y: J.y + 5,
-                sh: [da, J.x - (da.width >> 1), J.y - da.height + 6 + ab, J.y + 6],
+                sh: [da, J.x - (dw >> 1), J.y - dh + 6 + ab, J.y + 6],
                 f: () => {
-                  (drawShadow(J.x, J.y + 6, da.width - 4),
-                    drawSprite(da, J.x - (da.width >> 1), J.y - da.height + 6 + ab),
+                  (drawShadow(J.x, J.y + 6, dw - 4),
+                    drawSprite(da, J.x - (dw >> 1), J.y - dh + 6 + ab),
                     ((J.type === "vaca" && J.milk) || (J.type === "oveja" && J.wool >= 3)) &&
                       Math.floor(j / 500) % 2 &&
                       ((gameCtx.fillStyle = "#fff6a8"),
-                      gameCtx.fillRect(Math.round(J.x) + 4, Math.round(J.y) - da.height + 2, 1, 3),
-                      gameCtx.fillRect(Math.round(J.x) + 3, Math.round(J.y) - da.height + 3, 3, 1)));
+                      gameCtx.fillRect(Math.round(J.x) + 4, Math.round(J.y) - dh + 2, 1, 3),
+                      gameCtx.fillRect(Math.round(J.x) + 3, Math.round(J.y) - dh + 3, 3, 1)));
                 },
               });
             }
