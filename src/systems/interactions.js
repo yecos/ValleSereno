@@ -12,6 +12,7 @@ import { eatPowerBerry, checkAchievements, holdItem } from './farm.js';
 import { todaysFestival } from './livestock.js';
 import { typewrite, showToast, bumpStat, floatText, sayDialog, spawnBurst, openDialog } from '../ui/dialogs.js';
 import { addFriendship, friendHearts, heartsHtml, iconFor, itemDisplayName } from '../world/doors-and-sleep.js';
+import { WORLD, spawnPx } from '../data/world.js';
 
 export const talkToNpc = function (a) {
       const o = a.d,
@@ -32,7 +33,7 @@ export const talkToNpc = function (a) {
         o.id === "julian" &&
           !STATE.game.horse &&
           dayNumber() >= 3 &&
-          ((STATE.game.horse = { name: "Trueno", aff: 0, x: 9 * TILE + 8, y: 5 * TILE + 10, brushed: !1 }),
+          ((STATE.game.horse = { name: "Trueno", aff: 0, x: spawnPx(WORLD.spawn.horse, TILE).x, y: spawnPx(WORLD.spawn.horse, TILE).y, brushed: !1 }),
           (m =
             "Tengo un regalo para ti: un caballo joven que se llama Trueno. Ya lo llevé a tu granja. Móntalo con Usar y cepíllalo para que te quiera."),
           audioEngine.sfx("mision")),

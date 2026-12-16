@@ -15,6 +15,7 @@ import { todaysFestival } from '../systems/livestock.js';
 import { showToast, bumpStat, floatText, fadeTo, spawnBurst, openDialog } from '../ui/dialogs.js';
 import { achievementProgress } from '../ui/panels.js';
 import { updateAnimalsOvernight, invalidateTerrain } from './scenes.js';
+import { WORLD, spawnPx } from '../data/world.js';
 
 export const checkQuestProgress = function () {
       const a = QUESTS[STATE.game.quest];
@@ -100,7 +101,7 @@ export const advanceDay = function (a) {
         (STATE.game.st = Math.round(maxStamina() * (a === "cama" ? (o ? 0.75 : 1) : 0.5))),
         (STATE.game.fat = a === "cama" ? (o ? 25 : 0) : 40),
         STATE.player.ride && dismountHorse(),
-        STATE.game.dog && ((STATE.game.dog.x = 4 * TILE + 8), (STATE.game.dog.y = 5 * TILE + 8)),
+        STATE.game.dog && ((STATE.game.dog.x = spawnPx(WORLD.spawn.player, TILE).x), (STATE.game.dog.y = spawnPx(WORLD.spawn.player, TILE).y)),
         (STATE.game.scene = "house"),
         (STATE.player.x = 3 * TILE + 8),
         (STATE.player.y = 3 * TILE + 8),
@@ -187,7 +188,7 @@ export const leaveHouse = function () {
       if (a) return ((STATE.player.y = 6 * TILE + 2), (STATE.player.dir = "up"), (STATE.inputDirs = {}), clearButtonHighlight(), audioEngine.sfx("error"), showToast(a));
       (audioEngine.sfx("puerta"),
         fadeTo("", () => {
-          ((STATE.game.scene = "farm"), (STATE.player.x = 4 * TILE + 8), (STATE.player.y = 4 * TILE + 10), (STATE.player.dir = "down"), (STATE.dialogOpen = !1));
+          ((STATE.game.scene = "farm"), (STATE.player.x = spawnPx(WORLD.spawn.houseExit, TILE).x), (STATE.player.y = spawnPx(WORLD.spawn.houseExit, TILE).y), (STATE.player.dir = "down"), (STATE.dialogOpen = !1));
         }));
     };
 

@@ -1,4 +1,5 @@
 // Constantes del juego: tamaños del mundo, claves, listas y tablas fijas.
+import { WORLD } from '../data/world.js';
 
 export const TILE = 16;
 
@@ -74,6 +75,9 @@ export const FARM_BUILDINGS = [
       { id: "mina", x: 8, y: 2, w: 3, h: 3, spr: "mina", d: 1, scene: "hill" },
     ];
 
+/** Busca un edificio exterior por id. */
+export const getBuilding = (id) => FARM_BUILDINGS.find((b) => b.id === id);
+
 export const HOUSE_LAYOUT = [
       "WWWWWWWWWW",
       "WwWWcWwWWW",
@@ -91,7 +95,7 @@ export const INTERIOR_H = 8;
 
 export const DIR_VECTORS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
-export const FOUNTAIN_AREA = { x0: 42, y0: 8, x1: 45, y1: 10 };
+export const FOUNTAIN_AREA = WORLD.fountain;
 
 export const WATER_CAPACITY = [0, 20, 40, 60, 90];
 

@@ -1,6 +1,6 @@
 # Plan: mapa más amplio y organizado + mejora visual
 
-Estado: **propuesta para decidir** (nada implementado). Basado en el mapa actual leído del juego en ejecución.
+Estado: fase 1 hecha (anclas en `src/data/world.js`, rama `mapa-amplio`); el resto es propuesta. Basado en el mapa actual leído del juego en ejecución.
 
 ## 1. Cómo es el mapa hoy
 

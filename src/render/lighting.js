@@ -4,11 +4,12 @@ import { buildHouseSprite, buildShopSprite } from './furniture.js';
 import { STATE } from '../core/store.js';
 import { houseSpriteCache, shopSpriteCache } from '../core/caches.js';
 import { camera, gameCanvas, gameCtx, lightCanvas, lightCtx } from '../core/canvas.js';
-import { SKY_COLOR_STOPS, TILE } from '../core/constants.js';
+import { SKY_COLOR_STOPS, TILE, getBuilding } from '../core/constants.js';
 import { isIndoors } from '../core/helpers.js';
 import { hexToRgb, lerpRgb } from '../core/palette.js';
 import { getInterior } from '../ui/building-menus.js';
 import { tileAt } from '../ui/dialogs.js';
+import { WORLD } from '../data/world.js';
 
 export const getLampPositions = function () {
       if (STATE.lampMap !== STATE.map) {
@@ -85,15 +86,15 @@ export const drawLighting = function (a, o) {
       if (STATE.game.scene === "in") {
         for (const L of getInterior(STATE.game.inside).lights) j.push(L);
         j.push([STATE.player.x, STATE.player.y, 30, 0.6]);
-      } else if (a) j.push([5 * TILE + 8, 4 * TILE - 2, 80, 1], [7 * TILE + 7, 2 * TILE + 6, 30, 0.6]);
+      } else if (a) j.push([(WORLD.house.x + 3) * TILE + 8, (WORLD.house.y + 3) * TILE - 2, 80, 1], [(WORLD.house.x + 5) * TILE + 7, (WORLD.house.y + 1) * TILE + 6, 30, 0.6]);
       else {
         if (
           (STATE.game.scene === "farm" &&
             j.push(
-              [44, 44, 30, 0.9],
-              [100, 44, 30, 0.9],
-              [4 * TILE + 8, 52, 20, 0.6],
-              [29.5 * TILE + 8, 3 * TILE + 4, 34, 0.8],
+              [WORLD.house.x * TILE + 12, WORLD.house.y * TILE + 28, 30, 0.9],
+              [WORLD.house.x * TILE + 68, WORLD.house.y * TILE + 28, 30, 0.9],
+              [(WORLD.house.x + 2) * TILE + 8, WORLD.house.y * TILE + 36, 20, 0.6],
+              [(getBuilding('herreria').x + 1.5) * TILE + 8, (getBuilding('herreria').y + 2) * TILE + 4, 34, 0.8],
             ),
           STATE.game.scene === "mine")
         )

@@ -8,6 +8,7 @@ import { clearTreesNearPaths, relocateCoop, scatterStumps, migrateToV4, addHotSp
 import { newAnimal } from '../systems/interactions.js';
 import { buildPasture, generateTownWest } from './doors-and-sleep.js';
 import { invalidateTerrain, addTownExits, generateTownEast } from './scenes.js';
+import { WORLD, spawnPx } from '../data/world.js';
 
 export const makeRng = function (a) {
       return () => {
@@ -109,7 +110,7 @@ export const generateFarm = function (a) {
           stats: {},
           quest: 0,
         }),
-        (STATE.player = { x: 4 * TILE + 8, y: 5 * TILE + 8, dir: "down", walk: 0, hold: null, ride: !1 }),
+        (STATE.player = { x: spawnPx(WORLD.spawn.player, TILE).x, y: spawnPx(WORLD.spawn.player, TILE).y, dir: "down", walk: 0, hold: null, ride: !1 }),
         migrateToV4(STATE.game),
         (STATE.game.v = 11),
         a)
