@@ -206,6 +206,18 @@ export const renderTerrainTile = function (a, o) {
           j = 2 + ((hash3(a, o, 64) * 10) | 0);
         (m($, j, 3, 2, "#b4aca0"), m($, j, 2, 1, "#e0dad0"), m($, j + 2, 3, 1, "#7e5e3a"));
       }
+      if (n.k === "grass" && hash3(a, o, 80) > 0.5) {
+        const wat = (dx, dy) => {
+          const q = STATE.map[o + dy] && STATE.map[o + dy][a + dx];
+          return q && q.k === "water";
+        };
+        if (wat(0, 1) || wat(1, 0) || wat(-1, 0) || wat(0, -1))
+          for (let i = 0; i < 3; i++) {
+            const x0 = 2 + ((hash3(a, i, 81) * 11) | 0),
+              hh = 5 + ((hash3(i, o, 82) * 5) | 0);
+            (m(x0, TILE - hh, 1, hh, r === 3 ? "#b8a888" : r === 2 ? "#a88a4a" : "#4f8a3a"), m(x0 - 1, TILE - hh - 1, 3, 2, r === 3 ? "#8a7a5a" : "#7a4a24"));
+          }
+      }
       if (n.k === "path") {
         const g = GRASS_COLORS[r],
           nb = (dx, dy) => (STATE.map[o + dy] && STATE.map[o + dy][a + dx] ? STATE.map[o + dy][a + dx].k : "path"),

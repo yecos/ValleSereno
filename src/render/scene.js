@@ -305,7 +305,49 @@ export const renderScene = function (a) {
                 });
                 break;
               }
-              case "water":
+              case "water": {
+                if (!J.hot && STATE.game.season < 3) {
+                  const wk = (xx, yy) => {
+                      const q = STATE.map[yy] && STATE.map[yy][xx];
+                      return !q || q.k === "water" || q.k === "bridge";
+                    },
+                    edges = [!wk(ga, Y - 1), !wk(ga, Y + 1), !wk(ga - 1, Y), !wk(ga + 1, Y)];
+                  if (edges.some(Boolean))
+                    ba.push({
+                      y: da,
+                      f: () => {
+                        const ph = (Math.sin(j / 420 + ga * 1.7 + Y * 2.3) + 1) / 2;
+                        gameCtx.fillStyle = `rgba(236,248,255,${0.25 + ph * 0.4})`;
+                        for (let i = 1; i < TILE - 1; i += 3) {
+                          const o = Math.round(ph * 1.5 + (hash3(ga, Y + i, 96) > 0.5 ? 1 : 0));
+                          edges[0] && gameCtx.fillRect(ma + i, da + o, 2, 1);
+                          edges[1] && gameCtx.fillRect(ma + i, da + TILE - 1 - o, 2, 1);
+                          edges[2] && gameCtx.fillRect(ma + o, da + i, 1, 2);
+                          edges[3] && gameCtx.fillRect(ma + TILE - 1 - o, da + i, 1, 2);
+                        }
+                      },
+                    });
+                  else if (hash3(ga, Y, 95) > 0.94)
+                    ba.push({
+                      y: da,
+                      f: () => {
+                        const bob = Math.round(Math.sin(j / 700 + ga + Y));
+                        gameCtx.fillStyle = "#2f7a2a";
+                        gameCtx.fillRect(ma + 4, da + 6 + bob, 8, 4);
+                        gameCtx.fillRect(ma + 3, da + 7 + bob, 10, 2);
+                        gameCtx.fillStyle = "#4caf3c";
+                        gameCtx.fillRect(ma + 5, da + 6 + bob, 5, 1);
+                        gameCtx.fillStyle = "#1e5a1c";
+                        gameCtx.fillRect(ma + 8, da + 8 + bob, 4, 1);
+                        if (hash3(ga, Y, 97) > 0.55) {
+                          gameCtx.fillStyle = "#ff9ac0";
+                          gameCtx.fillRect(ma + 7, da + 4 + bob, 3, 3);
+                          gameCtx.fillStyle = "#fff4d8";
+                          gameCtx.fillRect(ma + 8, da + 5 + bob, 1, 1);
+                        }
+                      },
+                    });
+                }
                 J.hot &&
                   Math.floor(j / 260 + ga * 3) % 3 === 0 &&
                   ba.push({
@@ -317,6 +359,7 @@ export const renderScene = function (a) {
                     },
                   });
                 break;
+              }
               case "bench":
                 ba.push({
                   y: _a - 3,
