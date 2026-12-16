@@ -385,6 +385,21 @@ export const renderScene = function (a) {
                     Ne = ma + (Pa ? -1 : 0),
                     ao = da + (Pa ? -1 : 0) - (wo ? 8 : 0),
                     tt = da + 14;
+                  Pa === 4 &&
+                    !J.crop.dead &&
+                    ba.push({
+                      y: _a + 30,
+                      f: () => {
+                        const bob = Math.round(Math.sin(j / 260 + ga * 1.3 + Y) * 1.5),
+                          tw = Math.floor(j / 300 + ga + Y) % 2 === 0,
+                          cx = ma + 8,
+                          cy = da - (wo ? 14 : 5) + bob;
+                        ((gameCtx.fillStyle = "#3a2412"), gameCtx.fillRect(cx - 3, cy - 1, 7, 7), gameCtx.fillRect(cx - 1, cy + 6, 3, 2));
+                        ((gameCtx.fillStyle = "#fff4d8"), gameCtx.fillRect(cx - 2, cy, 5, 5), gameCtx.fillRect(cx, cy + 5, 1, 1));
+                        ((gameCtx.fillStyle = Re.col), gameCtx.fillRect(cx - 1, cy + 1, 3, 3));
+                        tw && ((gameCtx.fillStyle = "#ffe27a"), gameCtx.fillRect(cx + 4, cy - 3, 1, 3), gameCtx.fillRect(cx + 3, cy - 2, 3, 1));
+                      },
+                    });
                   ba.push({
                     y: _a - 4,
                     sh: Pa >= 2 ? [xo, Ne, ao, tt] : null,
