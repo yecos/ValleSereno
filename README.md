@@ -27,3 +27,16 @@ No existe código fuente legible: `legacy/dist/` es lo único que hay.
 - `docs/ARQUITECTURA.md` — estructura propuesta para hacerlo escalable.
 
 Para cruzar el código con el bundle original (nombres minificados) usa `docs/GLOSARIO.md`.
+
+## Desarrollo
+
+```bash
+npm install        # una vez
+npm run dev        # servidor con recarga en http://localhost:5173
+npm run build      # compilación en dist/
+npm test           # pruebas de integridad de datos (Vitest)
+```
+
+Consola de trucos: abre `http://localhost:5173/?debug` y usa `window.valle`
+(`money`, `time`, `day`, `season`, `weather`, `energy`, `give`, `ore`, `go`, `save`).
+Código en `src/debug.js`; no se carga sin `?debug`.
