@@ -1,0 +1,16 @@
+# Valle Sereno
+
+Juego de granja 2D (canvas, pixel art, táctil/teclado/mando). Idioma: español.
+
+## Jugar ahora (versión legacy)
+Solo se conserva el bundle compilado (Vite, minificado) publicado como artifact
+`https://claude.ai/artifact/79BpMp2GRDtjduQwfrHAEh` (versión 1796883453-8b0a).
+No existe código fuente legible: `legacy/dist/` es lo único que hay.
+
+    python3 -m http.server 8080 -d legacy/dist     # http://localhost:8080
+
+(La fuente Pixelify Sans se carga de Google Fonts: sin internet cae a `system-ui`.)
+
+## Estado
+- `legacy/dist/` — copia byte a byte del artifact (ver `legacy/SHA256SUMS`). No editar.
+- `docs/ARQUITECTURA.md` — estructura propuesta para hacerlo escalable.
