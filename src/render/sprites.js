@@ -456,6 +456,19 @@ export const spriteLib = (() => {
               : fa(5, 12, 6, 2, "#7a4a26"));
           return;
         }
+        if (D.kind === "bush") {
+          (d(fa, 8, 9, 5, p), d(fa, 5, 10, 3, A), d(fa, 11, 10, 3, A), d(fa, 8, 7, 3, A), fa(7, 13, 2, 3, "#7a5a3a"));
+          if (O === 4)
+            for (const [Ka, ae] of [
+              [4, 9],
+              [8, 6],
+              [11, 10],
+              [7, 11],
+              [10, 7],
+            ])
+              (fa(Ka, ae, 2, 2, D.col), fa(Ka, ae + 1, 2, 1, D.col2), fa(Ka, ae, 1, 1, "#ffffffaa"));
+          return;
+        }
         if (D.kind === "vine") {
           (fa(7, 0, 2, 15, "#b08048"), fa(7, 0, 1, 15, "#d0a068"));
           for (const [Ka, ae] of [

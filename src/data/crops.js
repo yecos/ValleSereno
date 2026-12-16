@@ -162,7 +162,14 @@ const Lr = {
   shop: "super",
 };
 
+const bushes = {
+  arandano: { n: "Arándano", s: 0, days: 9, regrow: 3, seed: 380, sell: 85, col: "#5a5ad8", col2: "#33338f", kind: "bush", shop: "super" },
+  mora: { n: "Mora", s: 1, days: 9, regrow: 3, seed: 420, sell: 95, col: "#8a2a6a", col2: "#511040", kind: "bush", shop: "super" },
+  grosella: { n: "Grosella", s: 2, days: 10, regrow: 3, seed: 460, sell: 110, col: "#e8414a", col2: "#a82a2a", kind: "bush", shop: "super" },
+};
+
 const Pr = {
+  ...bushes,
   nabo: wr,
   papa: Mr,
   pepino: Sr,
