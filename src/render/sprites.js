@@ -21,6 +21,40 @@ function polishHouse(p, season, shutter) {
   season === 3 && p(49, 1, 9, 2, "#f4f8fb");
 }
 
+// Atrezo de fachada para los edificios del pueblo (se dibuja sobre el sprite antes del contorno).
+const FACADE_PROPS = {
+  super: (r, w, h) => {
+    r(1, h - 10, 11, 8, "#8a5a32"); r(1, h - 10, 11, 2, "#b07a44"); r(2, h - 12, 9, 3, "#e8414a"); r(4, h - 13, 3, 2, "#4caf3c"); r(8, h - 12, 2, 2, "#ffd25a");
+    r(w - 12, h - 8, 10, 6, "#8a5a32"); r(w - 12, h - 8, 10, 2, "#b07a44"); r(w - 11, h - 10, 8, 3, "#f0a030");
+  },
+  taberna: (r, w, h) => {
+    r(2, h - 13, 9, 11, "#7a4a24"); r(2, h - 10, 9, 1, "#3a2412"); r(2, h - 6, 9, 1, "#3a2412"); r(3, h - 13, 7, 1, "#a8743c");
+    r(w - 14, 30, 11, 9, "#3a2412"); r(w - 13, 31, 9, 7, "#d4a24a"); r(w - 11, 33, 4, 4, "#fff4d8"); r(w - 7, 34, 2, 2, "#fff4d8");
+    r(w - 15, 29, 14, 1, "#5a3418");
+  },
+  carpin: (r, w, h) => {
+    for (const [dx, dy] of [[0, 0], [5, 0], [2, -4]]) { r(w - 16 + dx, h - 7 + dy, 6, 5, "#8a5a32"); r(w - 15 + dx, h - 6 + dy, 2, 3, "#e0b070"); }
+    r(2, h - 6, 12, 2, "#c8903c"); r(2, h - 8, 12, 2, "#b07a30"); r(3, h - 4, 1, 3, "#5a3418"); r(12, h - 4, 1, 3, "#5a3418");
+  },
+  clinica: (r, w, h) => {
+    for (const x of [2, w - 9]) { r(x, h - 7, 7, 5, "#c8603a"); r(x + 1, h - 12, 5, 6, "#4caf3c"); r(x + 2, h - 13, 3, 2, "#ffffff"); r(x + 1, h - 10, 1, 1, "#ff9ac0"); }
+  },
+  biblio: (r, w, h) => {
+    r(2, h - 6, 9, 4, "#6a4a8a"); r(3, h - 9, 2, 4, "#c8503a"); r(6, h - 9, 2, 4, "#3a7aa8"); r(9, h - 8, 1, 3, "#e8d24a");
+    for (const x of [w - 11, w - 7]) r(x, h - 8, 3, 6, x === w - 11 ? "#9a6ad0" : "#ff9ac0");
+    r(w - 12, h - 4, 10, 2, "#6a4a8a");
+  },
+  iglesia: (r, w, h) => {
+    for (let i = 0; i < 6; i++) { const c = ["#ffffff", "#ff9ac0", "#ffd25a"][i % 3]; r(4 + i * 3, h - 6 + (i % 2), 2, 2, c); r(w - 22 + i * 3, h - 6 + (i % 2), 2, 2, c); }
+    r(3, h - 4, 20, 2, "#4a8a3a"); r(w - 23, h - 4, 20, 2, "#4a8a3a");
+    r(w / 2 - 14, h - 3, 28, 3, "#b4b4b4"); r(w / 2 - 12, h - 3, 24, 1, "#d0d0d0");
+  },
+  mina: (r, w, h) => {
+    r(w - 22, 22, 2, 5, "#3a2412"); r(w - 24, 26, 6, 5, "#ffd25a"); r(w - 23, 27, 4, 3, "#fff4b0");
+    r(2, h - 7, 14, 5, "#5e6168"); r(3, h - 8, 12, 2, "#7a7e86"); r(4, h - 3, 3, 3, "#2b1a10"); r(11, h - 3, 3, 3, "#2b1a10");
+  },
+};
+
 export const spriteLib = (() => {
   const l = "#2b1a10";
   function c(E, O) {
@@ -2013,7 +2047,17 @@ export const spriteLib = (() => {
     U = {};
   function ta(g, i) {
     const y = g + i;
-    return U[y] || (U[y] = T(I[g](i)));
+    if (U[y]) return U[y];
+    const base = I[g](i),
+      props = FACADE_PROPS[g];
+    if (props && base.getContext) {
+      const cx = base.getContext("2d");
+      props((x, yy, ww, hh, col) => {
+        cx.fillStyle = col;
+        cx.fillRect(Math.round(x), Math.round(yy), ww, hh);
+      }, base.width, base.height);
+    }
+    return (U[y] = T(base));
   }
   const ya = T(
       c(28, 40, (g) => {
