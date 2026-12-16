@@ -1,7 +1,7 @@
 import { canvas, disc, gradient, light, mix, outline, poly, rect, rng, shade, tileFill } from "./paint.js";
 
 // Casita rural de campo (80x77 lógicos, dibujada a 3x). Todos los colores salen de las opciones.
-export const buildCottage = ({ seed = 1, roof, shutters, flowers, wall = "#f1e2bf", wood = "#8a5a32" }) => {
+export const buildCottage = ({ seed = 1, roof, shutters, flowers, wall = "#f1e2bf", wood = "#8a5a32", door = null, flip = false, pots = [["#9a5ad0", "#b07ae0", "#c89af0"], ["#f0c030", "#ffd84a", "#e8a820"]] }) => {
   const W = 240, H = 232;
   const [cv, g] = canvas(W, H);
   const rand = rng(seed);
@@ -105,7 +105,7 @@ export const buildCottage = ({ seed = 1, roof, shutters, flowers, wall = "#f1e2b
 
   // Puerta de madera con cristal y pomo.
   rect(g, 103, 138, 34, 50, shade(wood, 0.2));
-  gradient(g, 106, 141, 28, 47, light(wood, 0.15), shade(wood, 0.15), 5);
+  gradient(g, 106, 141, 28, 47, light(door || wood, 0.15), shade(door || wood, 0.15), 5);
   for (const x of [112, 119, 126]) rect(g, x, 141, 1, 47, shade(wood, 0.35));
   rect(g, 110, 146, 20, 18, "#2b2f46");
   rect(g, 110, 146, 20, 3, "#5a6a8a");
@@ -137,8 +137,8 @@ export const buildCottage = ({ seed = 1, roof, shutters, flowers, wall = "#f1e2b
     for (let k = 0; k < 6; k++) disc(g, x + 2 + rand() * 18, 168 + rand() * 8, 2, light(colors[0], 0.4));
     for (let k = 0; k < 4; k++) rect(g, x + rand() * 18, 174 + rand() * 4, 4, 3, "#3f8f3c");
   };
-  pot(76, ["#9a5ad0", "#b07ae0", "#c89af0"]);
-  pot(144, ["#f0c030", "#ffd84a", "#e8a820"]);
+  pot(76, pots[0]);
+  pot(144, pots[1]);
 
   // Barril, caja y leñera.
   rect(g, 34, 184, 26, 26, "#7a4a24");
@@ -169,5 +169,12 @@ export const buildCottage = ({ seed = 1, roof, shutters, flowers, wall = "#f1e2b
   }
   for (const x of [22, 36, 196, 214]) disc(g, x, 210 + rand() * 4, 2, "#ffffff"), disc(g, x, 210, 1, "#ffe27a");
 
+  if (flip) {
+    const [fc, fg] = canvas(W, H);
+    fg.translate(W, 0);
+    fg.scale(-1, 1);
+    fg.drawImage(cv, 0, 0);
+    return outline(fc);
+  }
   return outline(cv);
 };
