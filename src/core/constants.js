@@ -3,11 +3,16 @@ import { WORLD } from '../data/world.js';
 
 export const TILE = 16;
 
-export const MAP_W = 86;
+export const MAP_W = WORLD.size.w;
 
-export const MAP_H = 20;
+export const CORE_W = WORLD.core.w;
 
-export const SAVE_KEY = "valle-sereno-v1";
+export const CORE_H = WORLD.core.h;
+
+export const MAP_H = WORLD.size.h;
+
+/** v2: mapa ampliado (120×56); las partidas v1 no son compatibles y se ignoran. */
+export const SAVE_KEY = "valle-sereno-v2";
 
 export const SEASON_NAMES = ["Primavera", "Verano", "Otoño", "Invierno"];
 

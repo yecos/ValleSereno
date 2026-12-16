@@ -4,7 +4,7 @@ import { audioEngine } from '../audio/audio.js';
 import { spriteLib } from '../render/sprites.js';
 import { STATE } from '../core/store.js';
 import { EXTRA_SCENES, ICON_URLS, sceneCache } from '../core/caches.js';
-import { FARM_BUILDINGS, MAP_H, MAP_W, TILE, WEEKDAY_NAMES } from '../core/constants.js';
+import { CORE_H, CORE_W, FARM_BUILDINGS, MAP_H, MAP_W, TILE, WEEKDAY_NAMES } from '../core/constants.js';
 import { CROP_DEFS, FORAGE, MINE, NPC_LIST, ORES, SHOPS } from '../core/content.js';
 import { dayNumber, weekday } from '../core/helpers.js';
 import { renderTerrainRegion } from '../render/terrain.js';
@@ -228,7 +228,7 @@ export const generateBeach = function () {
         for (let r = 11; r < n; r++) t[r][s] = { k: "water" };
       }
       for (let s = 2; s < 11; s++) ((t[s][0] = { k: "tree" }), (t[s][o - 1] = { k: "tree" }));
-      ((t[0][20] = { k: "exit", to: "farm", tx: 41, ty: 18 }), (t[1][20] = { k: "path" }));
+      ((t[0][20] = { k: "exit", to: "farm", tx: 41, ty: MAP_H - 2 }), (t[1][20] = { k: "path" }));
       for (let s = 0; s < 9; s++) {
         const r = 2 + Math.floor(a() * 36),
           m = 2 + Math.floor(a() * 6);
@@ -366,16 +366,16 @@ export const addTownExits = function (a) {
         (a[16][41] = { k: "bridge" }),
         (a[17][41] = { k: "path" }),
         (a[18][41] = { k: "path" }),
-        (a[19][41] = { k: "exit", to: "beach", tx: 20, ty: 2 }));
+        (a[19][41] = { k: "path" }));
     };
 
 export const generateTownEast = function (a, o) {
-      for (let t = 0; t < MAP_H; t++)
-        for (let s = 55; s < MAP_W; s++) {
+      for (let t = 0; t < CORE_H; t++)
+        for (let s = 55; s < CORE_W; s++) {
           let r = "grass";
           (s === 55
             ? (r = t === 4 ? "path" : t === 15 || t === 16 ? "water" : "tree")
-            : t === 0 || t === MAP_H - 1 || s === MAP_W - 1
+            : t === 0 || t === CORE_H - 1 || s === CORE_W - 1
               ? (r = "tree")
               : t === 4
                 ? (r = "path")

@@ -1,6 +1,6 @@
 # Plan: mapa más amplio y organizado + mejora visual
 
-Estado: fase 1 hecha (anclas en `src/data/world.js`, rama `mapa-amplio`); el resto es propuesta. Basado en el mapa actual leído del juego en ejecución.
+Estado: fases 1 y 2a hechas en la rama `mapa-amplio` (anclas en `src/data/world.js`; mapa 120×56 con mitad sur nueva en `src/world/wilds.js`). Falta reorganizar el pueblo original (fase 2b) y lo visual. Basado en el mapa actual leído del juego en ejecución.
 
 ## 1. Cómo es el mapa hoy
 
@@ -64,3 +64,12 @@ Principios:
 2. **Guardados**: ¿migrar (A) o partida nueva (B)? (Recomiendo B mientras el juego esté en desarrollo.)
 3. **Orden**: ¿primero el mapa y luego lo visual, o al revés?
 4. ¿La granja sigue en la esquina izquierda o la quieres en otro lugar?
+
+## Estado de la implementación (fase 2a)
+
+- Mapa **120 × 56** (antes 86 × 20, ≈ 5,6 veces más casillas). El bloque original (granja + pueblo, 86 × 20) queda intacto arriba a la izquierda, así que PNJ, horarios y sprites siguen valiendo.
+- `src/world/wilds.js` (módulo puro, probado en Node) añade: calle y mirador al este, el río continúa con un segundo puente, camino real E–O (y = 30), cruce con plaza pequeña, lago con muelle, estanques, bosque con 4 claros (bancos, flores, tocones), huerto, prado con flores, campamento, recursos (tocones, ramas, rocas) y la salida a la playa al sur.
+- Guardados: la clave pasó a `valle-sereno-v2`; las partidas antiguas se ignoran.
+- Pruebas: `tests/wilds.test.js` (alcanzabilidad desde la calle a todos los puntos clave con 4 semillas) y `valle.checkMap()` en la consola de depuración para el mapa real.
+- Rendimiento medido: ~60 fps en el lago; el agua solo calcula píxeles de casillas cercanas a ella.
+- Pendiente 2b: reorganizar el pueblo en barrios (mover edificios y casas de PNJ), caminos secundarios y rótulos de barrio.

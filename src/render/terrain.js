@@ -256,10 +256,25 @@ export const computeWaterBounds = function () {
       ((a = (a - 1) * TILE), (o = (o - 1) * TILE), (n = (n + 2) * TILE), (t = (t + 2) * TILE));
       const s = n - a,
         r = t - o,
-        m = new Float32Array(s * r).fill(99),
+        m = new Float32Array(s * r),
         $ = [];
-      for (let N = 0; N < r; N++)
-        for (let ea = 0; ea < s; ea++) smoothTerrainTypeAt(a + ea, o + N) !== 4 && (m[N * s + ea] = 0);
+      // Solo se evalúan los píxeles de casillas de agua o vecinas (el desplazamiento del ruido es < 1 casilla).
+      const isWater = (tx, ty) => {
+        const k = STATE.map[ty] && STATE.map[ty][tx] && STATE.map[ty][tx].k;
+        return k === "water" || k === "bridge";
+      };
+      for (let ty = 0; ty < STATE.mapH; ty++)
+        for (let tx = 0; tx < STATE.mapW; tx++) {
+          let near = false;
+          for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (isWater(tx + dx, ty + dy)) { near = true; break; }
+          if (!near) continue;
+          for (let py = 0; py < TILE; py++)
+            for (let px = 0; px < TILE; px++) {
+              const ex = tx * TILE + px - a, ey = ty * TILE + py - o;
+              if (ex < 0 || ey < 0 || ex >= s || ey >= r) continue;
+              smoothTerrainTypeAt(a + ex, o + ey) === 4 && (m[ey * s + ex] = 99);
+            }
+        }
       for (let N = 0; N < r; N++)
         for (let ea = 0; ea < s; ea++) {
           const ua = N * s + ea;

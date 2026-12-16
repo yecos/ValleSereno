@@ -1,7 +1,10 @@
 // Anclas y zonas del mapa exterior. Coordenadas en casillas (1 casilla = TILE px).
 // Todo lo que el código necesita saber "dónde está" vive aquí; mover el mundo = editar este archivo.
 export const WORLD = {
-  size: { w: 86, h: 20 },
+  /** Tamaño total del mapa exterior. */
+  size: { w: 120, h: 56 },
+  /** Bloque original (granja + pueblo) en la esquina superior izquierda. */
+  core: { w: 86, h: 20 },
   /** Casa del jugador (esquina superior izquierda del edificio). */
   house: { x: 2, y: 1 },
   /** Caja de envíos. */

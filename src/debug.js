@@ -6,6 +6,8 @@ import { showToast } from './ui/dialogs.js';
 import { saveGame } from './core/save.js';
 import { goToSleep } from './world/doors-and-sleep.js';
 import { changeScene } from './world/scenes.js';
+import { WORLD } from './data/world.js';
+import { validateWorld } from './world/validate.js';
 
 const g = () => STATE.game;
 
@@ -30,6 +32,15 @@ window.valle = {
   /** Teletransporte: valle.go('mine') | 'hill' | 'beach' */
   go(scene, x = 2, y = 2) { STATE.player._going = false; changeScene(scene, x, y, scene); },
   save: saveGame,
+  /** Comprueba alcanzabilidad del mapa real. */
+  checkMap() {
+    const p = WORLD.spawn.player;
+    return validateWorld(g().map, {
+      spawn: { x: p.x, y: p.y },
+      points: { cruce: { x: 41, y: 30 }, mirador: { x: 112, y: 4 }, muelle: { x: 64, y: 33 }, plaza: { x: 40, y: 6 }, 'calle este': { x: 100, y: 4 } },
+      exits: [{ to: 'beach', x: 41, y: WORLD.size.h - 1 }, { to: 'hill', x: 40, y: 0 }],
+    });
+  },
   items: () => Object.keys(ITEM_DEFS),
   ores: () => Object.keys(ORES),
   tools: () => TOOLS.map((t) => t.id),
