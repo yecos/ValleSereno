@@ -1,4 +1,26 @@
 // Render: sprites procedurales, paletas e iconos (canvas). Extraído sin cambios.
+// Detalles comunes de casas: chimenea, contraventanas, sombra de alero, escalón y farol de porche.
+function polishHouse(p, season, shutter) {
+  p(6, 32, 58, 2, "rgba(0,0,0,.2)");
+  p(6, 28, 2, 28, "rgba(0,0,0,.12)");
+  p(62, 28, 2, 28, "rgba(0,0,0,.12)");
+  for (const wx of [10, 48]) {
+    p(wx - 2, 36, 2, 11, shutter);
+    p(wx + 12, 36, 2, 11, shutter);
+    p(wx - 1, 47, 14, 1, "rgba(255,255,255,.35)");
+  }
+  p(26, 56, 18, 2, "#b4b4b4");
+  p(27, 56, 16, 1, "#d0d0d0");
+  p(45, 41, 3, 5, "#2b1a10");
+  p(46, 42, 1, 3, "#ffd25a");
+  // chimenea de ladrillo
+  p(50, 4, 7, 12, "#8a4a3a");
+  for (let y = 6; y < 16; y += 3) p(50, y, 7, 1, "#5e2e22");
+  p(49, 3, 9, 2, "#5a3a2a");
+  p(50, 3, 7, 1, "#7a5a44");
+  season === 3 && p(49, 1, 9, 2, "#f4f8fb");
+}
+
 export const spriteLib = (() => {
   const l = "#2b1a10";
   function c(E, O) {
@@ -1228,6 +1250,7 @@ export const spriteLib = (() => {
         for (let oa = 0; oa < 4; oa++)
           (K(10 + oa * 3, 45, 2, 2, ["#ff7aa8", "#ffd25a", "#ffffff", "#ff7aa8"][oa]),
             K(48 + oa * 3, 45, 2, 2, ["#9ab8ff", "#ffd25a", "#ff7aa8", "#ffffff"][oa]));
+        polishHouse(K, f, W);
       }),
     );
   }
@@ -1949,6 +1972,7 @@ export const spriteLib = (() => {
             G(i, 10, 36, 12, 11),
             G(i, 48, 36, 12, 11),
             va(i, 28, 38, 14, 20, "#4a7a4a"));
+          polishHouse(i, g, "#5a8a4a");
         }),
       casaB: (g) =>
         c(70, 58, (i) => {
@@ -1960,6 +1984,7 @@ export const spriteLib = (() => {
             G(i, 10, 36, 12, 11),
             G(i, 48, 36, 12, 11),
             va(i, 28, 38, 14, 20, "#8a3a3a"));
+          polishHouse(i, g, "#a85a5a");
         }),
       mina: (g) =>
         c(60, 50, (i) => {

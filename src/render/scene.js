@@ -691,6 +691,9 @@ export const renderScene = function (a) {
               [499, 3],
             ])
               STATE.smoke.push({ x: Y + Math.random() * 3, y: ga, t: 0 });
+            if (STATE.game.season >= 2 || STATE.game.min < 9 * 60 || STATE.game.min >= 17 * 60)
+              for (const b of FARM_BUILDINGS)
+                b.zone === "prado" && b.x * TILE + 70 > camera.x && b.x * TILE < camera.x + t && STATE.smoke.push({ x: b.x * TILE + 50 + Math.random() * 3, y: b.y * TILE - 5, t: 0 });
           }
           for (const Y of STATE.smoke) {
             ((Y.t += a), (Y.y -= 9 * a), (Y.x += (4 + Na * 6) * a));
