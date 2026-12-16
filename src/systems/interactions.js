@@ -214,7 +214,8 @@ export const reelIn = function () {
       if (((STATE.fishing = null), a.state !== "bite"))
         return (audioEngine.sfx("blip"), showToast("Recogiste la línea. Espera a que la boya se hunda."));
       const o =
-          Math.random() + (STATE.game.weather === "lluvia" ? 0.12 : 0) + (STATE.game.scene === "beach" ? 0.1 : 0),
+          Math.random() + (STATE.game.weather === "lluvia" ? 0.12 : 0) + (STATE.game.scene === "beach" ? 0.1 : 0) +
+          (STATE.game.scene === "farm" && a.y >= WORLD.core.h && Math.hypot(a.x - 64, a.y - 41) < 14 ? 0.12 : 0),
         n = o > 0.9 ? "pezL" : o > 0.58 ? "pezM" : "pezS";
       (Math.random() < 0.03 && eatPowerBerry("pesca", "Algo brillaba en el anzuelo: ¡una baya de poder!")) ||
         ((STATE.game.bag[n] = (STATE.game.bag[n] || 0) + 1),

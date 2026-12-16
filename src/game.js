@@ -205,3 +205,10 @@ addEventListener("resize", updateDeviceLayout);
     resizeCanvas(),
     showTitle(),
     requestAnimationFrame(gameLoop));
+
+// Autoguardado cada 90 s reales, solo con partida en curso y sin diálogos abiertos.
+setInterval(() => {
+  if (STATE.onTitle || STATE.dialogOpen || STATE.fishing || STATE.toolSwing) return;
+  saveGame();
+  showToast('Partida guardada');
+}, 90000);
