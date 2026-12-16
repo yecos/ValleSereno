@@ -519,13 +519,15 @@ export const renderScene = function (a) {
                   spriteLib.animals[J.type === "oveja" && J.wool < 2 ? "ovejaP" : J.type][
                     J.face || "right"
                   ],
-                da = ma[Math.floor(J.walk || 0) % 2];
+                da = ma[Math.floor(J.walk || 0) % 2],
+                mv = (J.walk || 0) > 0 && (J.tx || J.ty),
+                ab = mv ? (Math.floor((J.walk || 0) * 2) % 2 ? -1 : 0) : Math.floor(j / 900 + J.x * 0.05) % 4 === 0 ? 1 : 0;
               ba.push({
                 y: J.y + 5,
-                sh: [da, J.x - (da.width >> 1), J.y - da.height + 6, J.y + 6],
+                sh: [da, J.x - (da.width >> 1), J.y - da.height + 6 + ab, J.y + 6],
                 f: () => {
                   (drawShadow(J.x, J.y + 6, da.width - 4),
-                    drawSprite(da, J.x - (da.width >> 1), J.y - da.height + 6),
+                    drawSprite(da, J.x - (da.width >> 1), J.y - da.height + 6 + ab),
                     ((J.type === "vaca" && J.milk) || (J.type === "oveja" && J.wool >= 3)) &&
                       Math.floor(j / 500) % 2 &&
                       ((gameCtx.fillStyle = "#fff6a8"),
@@ -553,12 +555,21 @@ export const renderScene = function (a) {
           }
         for (const Y of STATE.npcs) {
           if (!Y.vis || Y.scene !== STATE.game.scene || Y.x < camera.x - 20 || Y.x > camera.x + t + 20) continue;
-          const ga = spriteLib.npcs[Y.d.id][Y.dir][Y.walk ? Math.floor(Y.walk) % 4 : 0];
+          const ga = spriteLib.npcs[Y.d.id][Y.dir][Y.walk ? Math.floor(Y.walk) % 4 : 0],
+            bob = Y.walk && Math.floor(Y.walk * 2) % 2 ? -1 : 0,
+            thinks = !Y.walk && Math.floor(j / 4000 + Y.d.id.length * 3.1) % 7 === 0 && Math.floor(j / 400) % 4 !== 3;
           ba.push({
             y: Y.y + 5,
-            sh: [ga, Y.x - 9, Y.y + 8 - ga.height, Y.y + 7],
+            sh: [ga, Y.x - 9, Y.y + 8 - ga.height + bob, Y.y + 7],
             f: () => {
-              (drawShadow(Y.x, Y.y + 6, 10), drawSprite(ga, Y.x - 9, Y.y + 8 - ga.height));
+              (drawShadow(Y.x, Y.y + 6, bob ? 8 : 10), drawSprite(ga, Y.x - 9, Y.y + 8 - ga.height + bob));
+              if (thinks) {
+                const bx = Math.round(Y.x) + 6,
+                  by = Math.round(Y.y) - ga.height - 2;
+                ((gameCtx.fillStyle = "#3a2412"), gameCtx.fillRect(bx - 1, by - 1, 9, 6));
+                ((gameCtx.fillStyle = "#fff4d8"), gameCtx.fillRect(bx, by, 7, 4));
+                ((gameCtx.fillStyle = "#3a2412"), gameCtx.fillRect(bx + 1, by + 2, 1, 1), gameCtx.fillRect(bx + 3, by + 2, 1, 1), gameCtx.fillRect(bx + 5, by + 2, 1, 1));
+              }
             },
           });
         }
