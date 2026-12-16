@@ -1,6 +1,6 @@
 # Plan: mapa más amplio y organizado + mejora visual
 
-Estado: fases 1 y 2a hechas en la rama `mapa-amplio` (anclas en `src/data/world.js`; mapa 120×56 con mitad sur nueva en `src/world/wilds.js`). Falta reorganizar el pueblo original (fase 2b) y lo visual. Basado en el mapa actual leído del juego en ejecución.
+Estado: fases 1 y 2a hechas en la rama `mapa-amplio` (anclas en `src/data/world.js`; mapa 120×56 con mitad sur nueva en `src/world/wilds.js`). Fase 2b hecha (Barrio del Prado, solares reconvertidos y rótulos de barrio). Falta lo visual. Basado en el mapa actual leído del juego en ejecución.
 
 ## 1. Cómo es el mapa hoy
 
@@ -72,4 +72,13 @@ Principios:
 - Guardados: la clave pasó a `valle-sereno-v2`; las partidas antiguas se ignoran.
 - Pruebas: `tests/wilds.test.js` (alcanzabilidad desde la calle a todos los puntos clave con 4 semillas) y `valle.checkMap()` en la consola de depuración para el mapa real.
 - Rendimiento medido: ~60 fps en el lago; el agua solo calcula píxeles de casillas cercanas a ella.
-- Pendiente 2b: reorganizar el pueblo en barrios (mover edificios y casas de PNJ), caminos secundarios y rótulos de barrio.
+
+
+## Estado de la implementación (fase 2b)
+
+- Las cuatro casas decorativas (`casaL`, `casaT`, `casaA`, `casaB`; no tienen interior) se mudaron al **Barrio del Prado** (y = 25–27, junto al camino real) con calle de acceso, enlaces al camino, setos, flores, farolas y árboles de fondo. Lo hace `src/world/district.js` (módulo puro, probado).
+- Los cuatro solares que quedaron libres en la calle principal pasaron a ser un jardín, una plazoleta con bancos (junto a la plaza), una plazoleta con farola y un parque (`WORLD.freedSites`).
+- **Barrios con nombre** (`WORLD.districts`, `districtAt`): se anuncian al entrar. Granja del Abuelo, Plaza del Valle, Calle del Comercio, La Ribera, Mirador del Sauce, El Cruce, Barrio del Prado, Lago Espejo, Bosque Susurrante y Prado Florido.
+- Pruebas nuevas (`tests/district.test.js`): edificios sin solapes y dentro del mapa, solares sin pisar edificios, fachadas de las casas alcanzables con 3 semillas, anclas dentro de un barrio.
+- Observación previa al cambio: el horario 0 de Gloria ([70,7]) cae sobre un tile de la carpintería (ya ocurría en el juego original); no se tocó.
+- Pendiente (visual): rótulos propios en el mapa, minimapa, autotiles en caminos y agua, estilos de edificio por barrio.

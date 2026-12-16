@@ -39,6 +39,7 @@ export const STATE = {
   playerTrail: [],
   lastOutdoorScene: "",
   map: null,
+  district: null,
   mapW: 120,
   mapH: 56,
   cachedSceneKey: null,

@@ -10,6 +10,7 @@ import { buildPasture, generateTownWest } from './doors-and-sleep.js';
 import { invalidateTerrain, addTownExits, generateTownEast } from './scenes.js';
 import { WORLD, spawnPx } from '../data/world.js';
 import { generateWilds } from './wilds.js';
+import { buildNeighborhood } from './district.js';
 
 export const makeRng = function (a) {
       return () => {
@@ -70,6 +71,7 @@ export const generateFarm = function (a) {
         addTownExits(n),
         relocateCoop(n),
         generateWilds(n, o, { w: MAP_W, h: MAP_H, core: WORLD.core }),
+        buildNeighborhood(n, FARM_BUILDINGS, WORLD.freedSites, o),
         clearTreesNearPaths(n),
         scatterStumps(n, 14, 5, o),
         (STATE.game = {

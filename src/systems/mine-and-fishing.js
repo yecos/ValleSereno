@@ -14,7 +14,7 @@ import { exitBuilding, getInterior, facingTile } from '../ui/building-menus.js';
 import { showToast, tileAt, spawnBurst } from '../ui/dialogs.js';
 import { goToSleep, leaveHouse, enterHouse } from '../world/doors-and-sleep.js';
 import { updateNpcSchedule, changeScene, nextMineFloor, updateCompanions } from '../world/scenes.js';
-import { WORLD } from '../data/world.js';
+import { WORLD, districtAt } from '../data/world.js';
 
 export const cycleToolBack = function () {
       if (STATE.dialogOpen || STATE.onTitle) return;
@@ -92,6 +92,13 @@ export const updateFishing = function (a) {
             const L = facingTile();
             tileAt(L.x, L.y).b === "casa" && L.x === WORLD.houseDoorX && ((STATE.doorTimer += a), STATE.doorTimer > 0.2 && ((STATE.doorTimer = 0), enterHouse()));
           } else STATE.doorTimer = 0;
+          if (STATE.game.scene === "farm") {
+            const d = districtAt(Math.floor(STATE.player.x / TILE), Math.floor(STATE.player.y / TILE));
+            if (d !== STATE.district) {
+              STATE.district = d;
+              d && showToast(d.name);
+            }
+          }
           if (!isIndoors()) {
             const L = tileAt(Math.floor(STATE.player.x / TILE), Math.floor(STATE.player.y / TILE));
             if (L.k === "exit") {
