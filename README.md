@@ -14,7 +14,8 @@ No existe código fuente legible: `legacy/dist/` es lo único que hay.
 ## Versión modular (en progreso)
     python3 -m http.server 8080      # http://localhost:8080  (usa módulos ES nativos, sin instalar nada)
 
-- `src/main.js` — lógica (aún un solo archivo, ~8 500 líneas, nombres minificados).
+- `src/main.js` → `src/game.js` — cuerpo del juego (~5 500 líneas, pendiente de dividir).
+- `src/systems/`, `src/world/`, `src/platform/` — romance, cocina (fase 4), interiores, establos, guardado/escritorio.
 - `src/render/` — sprites e iconos procedurales.
 - `src/audio/` — audio y opciones.
 - `src/data/` — datos del juego, un archivo por tema (verificado idéntico al original).

@@ -46,4 +46,12 @@ identificadores; después render y audio; la lógica al final, de a un sistema.
 - [ ] Renombrar identificadores internos de `src/data/`.
 - [x] Render → `src/render/sprites.js` (export `V`).
 - [x] Audio y opciones → `src/audio/audio.js` (export `Q`; las opciones aún viven dentro, separarlas a `core/options.js` queda pendiente).
-- [ ] Lógica → sistemas.
+- [x] Lógica, parte 1 (de `main.js`): `render/color.js`, `render/character.js`, `render/furniture.js`,
+  `render/title.js`, `world/interiors.js`, `world/farm-buildings.js`, `systems/romance.js`,
+  `systems/phase4.js`, `platform/platform.js`. Imports/exports calculados por análisis de nombres; sin ciclos.
+  `main.js` ahora solo importa `game.js`.
+- [ ] Lógica, parte 2: `src/game.js` sigue siendo un único bloque `{ … }` de ~5 500 líneas con ~320
+  declaraciones que comparten estado mutable (`let`). No se puede cortar mecánicamente: los `import`
+  son de solo lectura. Hay que introducir un objeto de estado y un contexto (como ya hace `nc({ … })`
+  para romance) y mover un sistema a la vez (HUD/diálogos, mundo y mapa, cultivos, tienda, guardado,
+  bucle), probando cada paso.
