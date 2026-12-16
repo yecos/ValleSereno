@@ -50,8 +50,14 @@ identificadores; después render y audio; la lógica al final, de a un sistema.
   `render/title.js`, `world/interiors.js`, `world/farm-buildings.js`, `systems/romance.js`,
   `systems/phase4.js`, `platform/platform.js`. Imports/exports calculados por análisis de nombres; sin ciclos.
   `main.js` ahora solo importa `game.js`.
-- [ ] Lógica, parte 2: `src/game.js` sigue siendo un único bloque `{ … }` de ~5 500 líneas con ~320
-  declaraciones que comparten estado mutable (`let`). No se puede cortar mecánicamente: los `import`
-  son de solo lectura. Hay que introducir un objeto de estado y un contexto (como ya hace `nc({ … })`
-  para romance) y mover un sistema a la vez (HUD/diálogos, mundo y mapa, cultivos, tienda, guardado,
-  bucle), probando cada paso.
+- [x] Lógica, parte 2: `game.js` (5 556 líneas) dividido por análisis de AST con resolución de ámbitos.
+  Las 58 variables mutables del bloque pasaron a un objeto compartido `STATE` (`core/store.js`);
+  el resto son funciones/constantes exportadas. Módulos: `world/generation`, `world/doors-and-sleep`,
+  `world/scenes`, `core/save`, `core/loop-and-input`, `core/state`, `ui/dialogs`, `ui/panels`,
+  `ui/building-menus`, `systems/interactions`, `systems/livestock`, `systems/farm`, `systems/tools`,
+  `systems/mine-and-fishing`, `render/terrain`, `render/atmosphere`, `render/entities`, `render/scene`,
+  `render/lighting`. `game.js` queda como arranque (~200 líneas).
+- [ ] Pendiente: renombrar identificadores minificados (`l`, `Zs`, `STATE.e`…), repartir
+  `core/state.js` (131 constantes y utilidades) por dominio, y revisar que los nombres de módulos
+  reflejen su contenido (agrupados por cercanía y strings, no por lectura completa).
+- [ ] Pendiente: pruebas de jugabilidad completas (tienda, dormir, estaciones, guardado/carga, mina, festivales).

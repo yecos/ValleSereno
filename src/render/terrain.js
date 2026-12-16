@@ -1,0 +1,342 @@
+// Dibujo del terreno: pasto, agua, puente.
+// Extraído de game.js; los nombres internos siguen minificados.
+import { V } from './sprites.js';
+import { STATE } from '../core/store.js';
+import { Ea, u } from '../core/state.js';
+import { Bs, De, Is, Se, ge } from '../systems/mine-and-fishing.js';
+
+export const Ns = function (a, o) {
+      const n = ge(a, o),
+        t = Ea(a, o, 7),
+        s = STATE.Ut;
+      if (n === 0) {
+        const $ = Is(a, o);
+        if ($ < 4) {
+          const N = $ === 1 ? 1 : $ === 2 ? 2 : t > 0.5 ? 3 : -1;
+          if (N >= 0) return s.sand[t > 0.9 ? Math.min(4, N + 1) : N];
+        }
+        const j = De(a / 30, o / 30, 3) * 0.55 + De(a / 7, o / 7, 4) * 0.45;
+        let H = j < 0.38 ? 1 : j < 0.6 ? 2 : 3;
+        (t > 0.93 ? (H = Math.min(4, H + 1)) : t < 0.06 && (H = Math.max(0, H - 1)),
+          (a * 3 + o * 7) % 13 === 0 && Ea(a >> 1, o >> 2, 9) > 0.55 && (H = Math.max(0, H - 1)));
+        const L = ge(a, o + 1);
+        return ((L === 1 || L === 2 || L === 3) && (H = Math.min(4, H + 1)), s.g[H]);
+      }
+      if (n === 1) {
+        const $ = De(a / 5, o / 5, 5);
+        let j = $ < 0.3 ? 1 : $ > 0.72 ? 3 : 2;
+        const H = o % u;
+        return (
+          (H === 5 || H === 11) && Ea(a >> 2, o, 3) > 0.25
+            ? (j = 1)
+            : (H === 6 || H === 12) && Ea(a >> 2, o, 3) > 0.4 && (j = 3),
+          t > 0.975 ? (j = 4) : t < 0.02 && (j = 0),
+          ge(a, o - 1) !== 1 ? (j = 0) : ge(a, o - 2) !== 1 && (j = Math.max(0, j - 1)),
+          ge(a, o + 1) !== 1 && (j = Math.min(4, j + 1)),
+          s.p[j]
+        );
+      }
+      if (n === 2 || n === 3) {
+        const $ = n === 3 ? s.sw : s.sd,
+          j = o % 4;
+        let H = [3, 2, 1, 0][j];
+        t > 0.9 ? (H = Math.min(4, H + 1)) : t < 0.08 && (H = Math.max(0, H - 1));
+        const L = ge(a, o - 1);
+        if (L !== 2 && L !== 3) H = 0;
+        else {
+          const N = ge(a, o + 1);
+          if (N !== 2 && N !== 3) H = 4;
+          else {
+            const ea = ge(a - 1, o);
+            if (ea !== 2 && ea !== 3) H = 3;
+            else {
+              const ua = ge(a + 1, o);
+              ua !== 2 && ua !== 3 && (H = 1);
+            }
+          }
+        }
+        return (n === 3 && t > 0.985 && (H = 4), $[H]);
+      }
+      if (n === 4) return [40, 110, 190];
+      if (n === 7) {
+        const $ = De(a / 5, o / 5, 12);
+        let j = $ < 0.35 ? 0 : $ < 0.7 ? 1 : 2;
+        return (
+          t > 0.96 && (j = 3),
+          (Se(a, o - 1) === 8 || Se(a, o - 2) === 8) && (j = 0),
+          [
+            [52, 44, 50],
+            [66, 56, 62],
+            [80, 70, 74],
+            [104, 92, 96],
+          ][j]
+        );
+      }
+      if (n === 8) {
+        const $ = De(a / 4, o / 4, 13),
+          j = Se(a, o + 1) !== 8,
+          H = Se(a, o + 2) !== 8;
+        let L = $ < 0.4 ? 0 : 1;
+        return (
+          H && (L = 2),
+          j && (L = 3),
+          [
+            [30, 24, 30],
+            [40, 32, 40],
+            [74, 66, 72],
+            [96, 88, 92],
+          ][L]
+        );
+      }
+      if (n === 9) {
+        const $ = De(a / 6, o / 6, 14);
+        let j = $ < 0.35 ? 1 : $ < 0.7 ? 2 : 3;
+        return (
+          t > 0.97 ? (j = 4) : t < 0.03 && (j = 0),
+          (Se(a, o + 1) === 4 || Se(a, o + 2) === 4) && (j = 1),
+          (s.s === 3
+            ? [
+                [150, 156, 166],
+                [196, 200, 206],
+                [214, 218, 224],
+                [228, 232, 236],
+                [244, 246, 248],
+              ]
+            : [
+                [176, 150, 104],
+                [214, 190, 140],
+                [232, 210, 160],
+                [242, 224, 180],
+                [252, 240, 210],
+              ])[j]
+        );
+      }
+      if (n === 6) {
+        const $ = Math.floor(o / 6),
+          j = ($ % 2) * 4,
+          H = (a + j) % 8,
+          L = o % 6,
+          N = Ea(Math.floor((a + j) / 8), $, 33),
+          ea =
+            s.s === 3
+              ? [
+                  [150, 156, 166],
+                  [182, 188, 198],
+                  [206, 212, 222],
+                  [230, 234, 240],
+                ]
+              : [
+                  [120, 112, 104],
+                  [168, 158, 146],
+                  [194, 184, 170],
+                  [218, 208, 192],
+                ];
+        for (const [X, wa] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+          [2, 0],
+          [-2, 0],
+          [0, 2],
+          [0, -2],
+        ])
+          if (Se(a + X, o + wa) === 4) return ea[3];
+        if (H === 7 || L === 5) return ea[0];
+        let ua = N < 0.3 ? 1 : N < 0.8 ? 2 : 3;
+        return (
+          (H === 0 || L === 0) && (ua = Math.min(3, ua + 1)),
+          (H === 6 || L === 4) && (ua = Math.max(1, ua - 1)),
+          t > 0.97 && (ua = 1),
+          ea[ua]
+        );
+      }
+      const r = De(a / 6, o / 6, 8);
+      let m = r < 0.4 ? 0 : r < 0.7 ? 1 : 2;
+      return (t > 0.95 && (m = 3), s.f[m]);
+    };
+
+export const Fs = function (a, o) {
+      const n = STATE.Ya[o][a],
+        t = a * u,
+        s = o * u,
+        r = STATE.e.season,
+        m = ($, j, H, L, N) => {
+          ((STATE.uo.fillStyle = N), STATE.uo.fillRect(t + $, s + j, H, L));
+        };
+      if (n.k === "grass" && r < 3) {
+        if (Ea(a, o, 51) > 0.82) {
+          const $ = 3 + ((Ea(a, o, 52) * 9) | 0),
+            j = 3 + ((Ea(a, o, 53) * 9) | 0),
+            H = ["#ffffff", "#ffe066", "#ff9ac0", "#b8a0ff"][(Ea(a, o, 54) * 4) | 0];
+          for (const [L, N] of [
+            [0, 0],
+            [3, 2],
+            [-2, 3],
+          ])
+            Ea(a + L, o + N, 55) < 0.3 ||
+              (m($ + L, j + N, 1, 1, H),
+              m($ + L - 1, j + N + 1, 3, 1, H),
+              m($ + L, j + N + 2, 1, 1, H),
+              m($ + L, j + N + 1, 1, 1, "#f3a43a"),
+              m($ + L, j + N + 3, 1, 1, "#2f6a2c"));
+        }
+        if (Ea(a, o, 56) > 0.86) {
+          const $ = 2 + ((Ea(a, o, 57) * 10) | 0),
+            j = 2 + ((Ea(a, o, 58) * 10) | 0);
+          (m($, j, 2, 2, "#3c7f34"),
+            m($ + 2, j + 1, 2, 2, "#3c7f34"),
+            m($ + 1, j + 2, 2, 2, "#468e3a"),
+            m($, j, 1, 1, "#72bd54"));
+        }
+        if (r === 2 && Ea(a, o, 59) > 0.6)
+          for (let $ = 0; $ < 3; $++)
+            m(
+              (Ea(a, $, 60) * 14) | 0,
+              (Ea($, o, 61) * 14) | 0,
+              2,
+              1,
+              ["#c8501e", "#e8892e", "#a8401a"][$],
+            );
+      }
+      if (n.k === "path" && Ea(a, o, 62) > 0.55) {
+        const $ = 2 + ((Ea(a, o, 63) * 11) | 0),
+          j = 2 + ((Ea(a, o, 64) * 10) | 0);
+        (m($, j, 3, 2, "#b4aca0"), m($, j, 2, 1, "#e0dad0"), m($, j + 2, 3, 1, "#7e5e3a"));
+      }
+      if (n.k === "tree")
+        for (let $ = 0; $ < 3; $++)
+          m(
+            (Ea(a, $, 65) * 14) | 0,
+            (Ea($, o, 66) * 14) | 0,
+            2,
+            1,
+            r === 3 ? "#e8eef4" : r === 2 ? "#c8601e" : "#4a7a3a",
+          );
+    };
+
+export const kn = function (a, o, n, t) {
+      ((a = Math.max(0, a)), (o = Math.max(0, o)), (n = Math.min(STATE.de, n)), (t = Math.min(STATE.re, t)));
+      const s = (n - a) * u,
+        r = (t - o) * u;
+      if (s <= 0 || r <= 0) return;
+      const m = STATE.uo.createImageData(s, r),
+        $ = m.data;
+      for (let j = 0; j < r; j++)
+        for (let H = 0; H < s; H++) {
+          const L = Ns(a * u + H, o * u + j),
+            N = (j * s + H) * 4;
+          (($[N] = L[0]), ($[N + 1] = L[1]), ($[N + 2] = L[2]), ($[N + 3] = 255));
+        }
+      STATE.uo.putImageData(m, a * u, o * u);
+      for (let j = o; j < t; j++) for (let H = a; H < n; H++) Fs(H, j);
+    };
+
+export const Ws = function (a, o) {
+      STATE.Ut && (kn(a - 1, o - 1, a + 2, o + 2), wt());
+    };
+
+export const Vs = function () {
+      let a = 1e9,
+        o = 1e9,
+        n = -1,
+        t = -1;
+      for (let N = 0; N < STATE.re; N++)
+        for (let ea = 0; ea < STATE.de; ea++)
+          (STATE.Ya[N][ea].k === "water" || STATE.Ya[N][ea].k === "bridge") &&
+            ((a = Math.min(a, ea)),
+            (o = Math.min(o, N)),
+            (n = Math.max(n, ea)),
+            (t = Math.max(t, N)));
+      if (n < 0) {
+        STATE.ka = null;
+        return;
+      }
+      ((a = (a - 1) * u), (o = (o - 1) * u), (n = (n + 2) * u), (t = (t + 2) * u));
+      const s = n - a,
+        r = t - o,
+        m = new Float32Array(s * r).fill(99),
+        $ = [];
+      for (let N = 0; N < r; N++)
+        for (let ea = 0; ea < s; ea++) ge(a + ea, o + N) !== 4 && (m[N * s + ea] = 0);
+      for (let N = 0; N < r; N++)
+        for (let ea = 0; ea < s; ea++) {
+          const ua = N * s + ea;
+          if (!m[ua]) continue;
+          let X = m[ua];
+          (ea && (X = Math.min(X, m[ua - 1] + 1)),
+            N && (X = Math.min(X, m[ua - s] + 1)),
+            ea && N && (X = Math.min(X, m[ua - s - 1] + 1.4)),
+            N && ea < s - 1 && (X = Math.min(X, m[ua - s + 1] + 1.4)),
+            (m[ua] = X));
+        }
+      for (let N = r - 1; N >= 0; N--)
+        for (let ea = s - 1; ea >= 0; ea--) {
+          const ua = N * s + ea;
+          if (!m[ua]) continue;
+          let X = m[ua];
+          (ea < s - 1 && (X = Math.min(X, m[ua + 1] + 1)),
+            N < r - 1 && (X = Math.min(X, m[ua + s] + 1)),
+            ea < s - 1 && N < r - 1 && (X = Math.min(X, m[ua + s + 1] + 1.4)),
+            N < r - 1 && ea && (X = Math.min(X, m[ua + s - 1] + 1.4)),
+            (m[ua] = X));
+        }
+      for (let N = 0; N < r; N++)
+        for (let ea = 0; ea < s; ea++) {
+          const ua = N * s + ea;
+          m[ua] && $.push(ea, N, m[ua]);
+        }
+      const j = V.cnv(s, r),
+        H = j.getContext("2d"),
+        L = [];
+      for (let N = 0; N < $.length; N += 3)
+        $[N + 2] > 4 &&
+          !(STATE.Ya[Math.floor((o + $[N + 1]) / u)][Math.floor((a + $[N]) / u)] || {}).hot &&
+          Ea($[N] >> 3, $[N + 1] >> 3, 70) > 0.9 &&
+          L.length < 5 &&
+          !L.some((ea) => Math.abs(ea.x - $[N]) < 12 && Math.abs(ea.y - $[N + 1]) < 10) &&
+          L.push({ x: $[N], y: $[N + 1], f: L.length % 2 === 0 });
+      STATE.ka = {
+        x0: a,
+        y0: o,
+        x1: n,
+        y1: t,
+        w: s,
+        h: r,
+        px: $,
+        c: j,
+        wctx: H,
+        img: H.createImageData(s, r),
+        pads: L,
+        rip: [],
+      };
+    };
+
+export const wt = function () {
+      if (((STATE.Oo = []), (STATE.Ho = []), !!V.blades[STATE.e.season]))
+        for (let a = 1; a < STATE.re - 1; a++)
+          for (let o = 1; o < STATE.de - 1; o++) {
+            const n = STATE.Ya[a][o].k;
+            if (
+              (n === "path" &&
+                Ea(o, a, 80) > 0.72 &&
+                STATE.Ho.push({
+                  x: o * u + 3 + ((Ea(o, a, 81) * 6) | 0),
+                  y: a * u + 5 + ((Ea(o, a, 82) * 5) | 0),
+                  w: 6 + ((Ea(o, a, 83) * 5) | 0),
+                }),
+              n === "grass")
+            ) {
+              for (let t = 0; t < 3; t++)
+                if (Ea(o, a, 40 + t) > 0.42) {
+                  const s = o * u + ((Ea(o, a, 43 + t) * 11) | 0),
+                    r = a * u + 3 + ((Ea(o, a, 46 + t) * 11) | 0);
+                  ge(s + 3, r + 6) === 0 && STATE.Oo.push({ x: s, y: r, v: (Ea(o, a, 49 + t) * 3) | 0 });
+                }
+            }
+          }
+    };
+
+export const Us = function () {
+      (Bs(), Vs(), STATE.vo.clear(), STATE.uo.clearRect(0, 0, STATE.Ko.width, STATE.Ko.height), (STATE.qo = STATE.e.season), wt());
+    };
