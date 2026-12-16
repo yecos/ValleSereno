@@ -1,5 +1,6 @@
 import { buildCottage } from "./house.js";
 import { buildShop } from "./shop.js";
+import { buildChurch, buildTownHall } from "./civic.js";
 import { buildBarn, buildCoop, buildRanch, buildSmithy } from "./rural.js";
 
 // Sprites HD por id de edificio (mismos ids que usa spriteLib.building / spriteLib.district).
@@ -17,4 +18,6 @@ export const buildHdArt = () => ({
   ganaderia: buildRanch({ tiles: 5, seed: 23 }),
   herreria: buildSmithy({ tiles: 4, seed: 29 }),
   gallinero: buildCoop({ tiles: 4, seed: 31 }),
+  iglesia: buildChurch({ tiles: 6, seed: 37 }),
+  ayunt: buildTownHall({ tiles: 6, seed: 41 }),
 });
