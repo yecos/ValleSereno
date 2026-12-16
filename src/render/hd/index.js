@@ -1,5 +1,6 @@
 import { buildCottage } from "./house.js";
 import { buildShop } from "./shop.js";
+import { buildBarn, buildCoop, buildRanch, buildSmithy } from "./rural.js";
 
 // Sprites HD por id de edificio (mismos ids que usa spriteLib.building / spriteLib.district).
 export const buildHdArt = () => ({
@@ -12,4 +13,8 @@ export const buildHdArt = () => ({
   carpin: buildShop({ seed: 9, tiles: 5, wall: "#e4cfa0", roof: ["#5a4a3a", "#7a6450", "#94806a", "#ac9a84"], awning: ["#4a7a3a", "#e8e0c0"], door: "#7a4a24", emblem: "saw" }),
   clinica: buildShop({ seed: 13, tiles: 4, wall: "#f4f0e8", roof: ["#3a5a8a", "#4a72a8", "#5e8ac4", "#78a2d8"], awning: ["#ffffff", "#e8414a"], door: "#5a8ad0", emblem: "cross", board: "#cfd4dc", crates: false }),
   biblio: buildShop({ seed: 17, tiles: 5, wall: "#e6dcc8", roof: ["#4a3a78", "#5e4a96", "#7a62b4", "#947acc"], awning: ["#5a4a96", "#f0e8d8"], door: "#4a3a6a", emblem: "book", board: "#3a2a58" }),
+  establo: buildBarn({ tiles: 4, seed: 19 }),
+  ganaderia: buildRanch({ tiles: 5, seed: 23 }),
+  herreria: buildSmithy({ tiles: 4, seed: 29 }),
+  gallinero: buildCoop({ tiles: 4, seed: 31 }),
 });

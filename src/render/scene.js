@@ -449,7 +449,7 @@ export const renderScene = function (a) {
           for (const J of FARM_BUILDINGS)
             if (J.spr && !J.d && J.x * TILE < camera.x + t + 64 && (J.x + J.w) * TILE > camera.x - 64) {
               const ma =
-                  J.spr === "gallinero" ? STATE.farmBuildings.coopSprite(STATE.game.season) : spriteLib.building(J.spr, STATE.game.season),
+                  J.spr === "gallinero" && !spriteLib.hd("gallinero") ? STATE.farmBuildings.coopSprite(STATE.game.season) : spriteLib.building(J.spr, STATE.game.season),
                 mw = ma.width / (ma.hd || 1),
                 mh = ma.height / (ma.hd || 1),
                 da = J.x * TILE + Math.round((J.w * TILE - mw) / 2),

@@ -1682,6 +1682,7 @@ export const spriteLib = (() => {
   });
   (Object.assign(spriteLib, {
     building: (id, season) => HD_ART[id] || F(id, season),
+    hd: (id) => HD_ART[id],
     statue: h,
     trough: b,
     fenceV: v,
