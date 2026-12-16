@@ -2,7 +2,7 @@
 // Extraído de main.js sin cambios de lógica; nombres aún minificados.
 import { Rt, Zt } from './character.js';
 
-function Ri(l) {
+function buildHouseSprite(l) {
   return Rt(
     Zt(88, 66, (c) => {
       const T = "#ecd2a0",
@@ -72,7 +72,7 @@ function Ri(l) {
     }),
   );
 }
-function ac(l) {
+function buildShopSprite(l) {
   const c = Rt(
       Zt(54, 32, (M) => {
         (M(3, 8, 4, 24, "#6b4224"), M(47, 8, 4, 24, "#6b4224"), M(7, 14, 40, 18, "#7a4a26"));
@@ -121,4 +121,4 @@ function ac(l) {
   return { back: c, front: T };
 }
 
-export { Ri, ac };
+export { buildHouseSprite, buildShopSprite };

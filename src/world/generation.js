@@ -2,7 +2,8 @@
 // Extraído de game.js; los nombres internos siguen minificados.
 import { st } from '../render/color.js';
 import { STATE } from '../core/store.js';
-import { MAP_H, CROP_DEFS, FARM_BUILDINGS, TILE, MAP_W } from '../core/state.js';
+import { FARM_BUILDINGS, MAP_H, MAP_W, TILE } from '../core/constants.js';
+import { CROP_DEFS } from '../core/content.js';
 import { Co, dt, ft, migrateToV4, sn } from '../systems/farm.js';
 import { newAnimal } from '../systems/interactions.js';
 import { Ca, Fa } from './doors-and-sleep.js';

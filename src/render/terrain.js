@@ -2,7 +2,8 @@
 // Extraído de game.js; los nombres internos siguen minificados.
 import { spriteLib } from './sprites.js';
 import { STATE } from '../core/store.js';
-import { hash3, TILE } from '../core/state.js';
+import { TILE } from '../core/constants.js';
+import { hash3 } from '../core/helpers.js';
 import { buildPalette, valueNoise, shoreDistance, Se, ge } from '../systems/mine-and-fishing.js';
 
 export const Ns = function (a, o) {

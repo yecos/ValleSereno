@@ -6,7 +6,11 @@ import { spriteLib } from '../render/sprites.js';
 import { Mo } from '../systems/romance.js';
 import { STATE } from '../core/store.js';
 import { clearButtonHighlight } from '../core/loop-and-input.js';
-import { INTERIOR_W, LOOKS, CROP_DEFS, byId, HOUSE_LAYOUT, INTERIOR_H, ICON_URLS, TOOLS, isInHouse } from '../core/state.js';
+import { ICON_URLS } from '../core/caches.js';
+import { byId } from '../core/canvas.js';
+import { HOUSE_LAYOUT, INTERIOR_H, INTERIOR_W } from '../core/constants.js';
+import { CROP_DEFS, LOOKS, TOOLS } from '../core/content.js';
+import { isInHouse } from '../core/helpers.js';
 import { getInterior } from './building-menus.js';
 
 export const tileAt = function (a, o) {

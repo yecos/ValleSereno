@@ -2,7 +2,11 @@
 // Extraído de game.js; los nombres internos siguen minificados.
 import { audioEngine } from '../audio/audio.js';
 import { STATE } from '../core/store.js';
-import { camera, WATER_CAPACITY, HOUSE_UPGRADES, CROP_DEFS, SEASON_NAMES, TOOL_UPGRADE_COSTS, FESTIVALS, inPlaza, TOOL_UPGRADE_TEXT, ICON_URLS, TOOLS, gameCtx, TILE, NPC_LIST, ORES } from '../core/state.js';
+import { ICON_URLS } from '../core/caches.js';
+import { camera, gameCtx } from '../core/canvas.js';
+import { SEASON_NAMES, TILE, WATER_CAPACITY } from '../core/constants.js';
+import { CROP_DEFS, FESTIVALS, HOUSE_UPGRADES, NPC_LIST, ORES, TOOLS, TOOL_UPGRADE_COSTS, TOOL_UPGRADE_TEXT } from '../core/content.js';
+import { inPlaza } from '../core/helpers.js';
 import { Ke, checkAchievements, openAchievements } from './farm.js';
 import { newAnimal, shopRowHtml, eo } from './interactions.js';
 import { showToast, bumpStat, sayDialog, openDialog } from '../ui/dialogs.js';

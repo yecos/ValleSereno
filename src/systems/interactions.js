@@ -3,7 +3,11 @@
 import { audioEngine } from '../audio/audio.js';
 import { st } from '../render/color.js';
 import { STATE } from '../core/store.js';
-import { ANIMAL_NAMES, byId, FOUNTAIN_AREA, dayNumber, ITEM_DEFS, ICON_URLS, TILE } from '../core/state.js';
+import { ICON_URLS } from '../core/caches.js';
+import { byId } from '../core/canvas.js';
+import { FOUNTAIN_AREA, TILE } from '../core/constants.js';
+import { ANIMAL_NAMES, ITEM_DEFS } from '../core/content.js';
+import { dayNumber } from '../core/helpers.js';
 import { Ke, checkAchievements, holdItem } from './farm.js';
 import { todaysFestival } from './livestock.js';
 import { typewrite, showToast, bumpStat, floatText, sayDialog, spawnBurst, openDialog } from '../ui/dialogs.js';

@@ -2,7 +2,9 @@
 // Extraído de game.js; los nombres internos siguen minificados.
 import { spriteLib } from './sprites.js';
 import { STATE } from '../core/store.js';
-import { INTERIOR_W, isIndoors, INTERIOR_H, interiorCtx, gameCtx, TILE } from '../core/state.js';
+import { gameCtx, interiorCtx } from '../core/canvas.js';
+import { INTERIOR_H, INTERIOR_W, TILE } from '../core/constants.js';
+import { isIndoors } from '../core/helpers.js';
 
 export const _s = function () {
       const a = (r, m, $, j, H) => {

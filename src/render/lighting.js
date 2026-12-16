@@ -1,8 +1,12 @@
 // Iluminación, noche y clima visual.
 // Extraído de game.js; los nombres internos siguen minificados.
-import { Ri, ac } from './furniture.js';
+import { buildHouseSprite, buildShopSprite } from './furniture.js';
 import { STATE } from '../core/store.js';
-import { camera, gameCanvas, hexToRgb, lightCtx, isIndoors, SKY_COLOR_STOPS, Un, _n, lightCanvas, gameCtx, TILE, lerpRgb } from '../core/state.js';
+import { houseSpriteCache, shopSpriteCache } from '../core/caches.js';
+import { camera, gameCanvas, gameCtx, lightCanvas, lightCtx } from '../core/canvas.js';
+import { SKY_COLOR_STOPS, TILE } from '../core/constants.js';
+import { isIndoors } from '../core/helpers.js';
+import { hexToRgb, lerpRgb } from '../core/palette.js';
 import { getInterior } from '../ui/building-menus.js';
 import { tileAt } from '../ui/dialogs.js';
 
@@ -15,12 +19,12 @@ export const getLampPositions = function () {
       return STATE.lampList;
     };
 
-export const Rs = function () {
-      return Un[STATE.game.season] || (Un[STATE.game.season] = Ri(STATE.game.season));
+export const getHouseSprite = function () {
+      return houseSpriteCache[STATE.game.season] || (houseSpriteCache[STATE.game.season] = buildHouseSprite(STATE.game.season));
     };
 
-export const ar = function () {
-      return _n[STATE.game.season] || (_n[STATE.game.season] = ac(STATE.game.season));
+export const getShopSprite = function () {
+      return shopSpriteCache[STATE.game.season] || (shopSpriteCache[STATE.game.season] = buildShopSprite(STATE.game.season));
     };
 
 export const Ct = function (a) {

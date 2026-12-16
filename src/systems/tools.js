@@ -3,9 +3,11 @@
 import { audioEngine } from '../audio/audio.js';
 import { S } from '../render/character.js';
 import { st } from '../render/color.js';
-import { Ri } from '../render/furniture.js';
+import { buildHouseSprite } from '../render/furniture.js';
 import { STATE } from '../core/store.js';
-import { WATER_CAPACITY, CROP_DEFS, SEASON_NAMES, growsInSeason, isIndoors, npcNear, groundKind, dayNumber, inFarmField, cropSeasonLabel, CHARGEABLE_TOOLS, TOOLS, TILE, ORES, isInHouse } from '../core/state.js';
+import { CHARGEABLE_TOOLS, SEASON_NAMES, TILE, WATER_CAPACITY } from '../core/constants.js';
+import { CROP_DEFS, ORES, TOOLS } from '../core/content.js';
+import { cropSeasonLabel, dayNumber, groundKind, growsInSeason, inFarmField, isInHouse, isIndoors, npcNear } from '../core/helpers.js';
 import { refreshTerrainAround } from '../render/terrain.js';
 import { Ke, checkAchievements, holdItem, petDog, startCharge, dismountHorse, ms, mt, openHotSprings, ys } from './farm.js';
 import { feedTrough, Fe, startFishing, reelIn, fa, talkToNpc, checkShopHours } from './interactions.js';

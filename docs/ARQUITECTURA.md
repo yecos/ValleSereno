@@ -27,7 +27,7 @@ formateado, antes de mover nada.
 
 ## Mapa real del bundle (legacy/formatted/index.js, 12 839 líneas)
 Formateado con Prettier 3 (solo espacios; sintaxis verificada con `node --check`).
-Los identificadores siguen minificados (`Pr`, `Ll`, `Za`…).
+Los identificadores de este archivo siguen minificados (`Pr`, `Ll`, `Za`…); en `src/` los de módulo ya se renombraron (ver `docs/GLOSARIO.md`).
 
 | Líneas | Contenido | Destino propuesto |
 | --- | --- | --- |
@@ -57,7 +57,12 @@ identificadores; después render y audio; la lógica al final, de a un sistema.
   `ui/building-menus`, `systems/interactions`, `systems/livestock`, `systems/farm`, `systems/tools`,
   `systems/mine-and-fishing`, `render/terrain`, `render/atmosphere`, `render/entities`, `render/scene`,
   `render/lighting`. `game.js` queda como arranque (~200 líneas).
-- [ ] Pendiente: renombrar identificadores minificados (`l`, `Zs`, `STATE.e`…), repartir
-  `core/state.js` (131 constantes y utilidades) por dominio, y revisar que los nombres de módulos
-  reflejen su contenido (agrupados por cercanía y strings, no por lectura completa).
+- [x] Renombrado de identificadores de módulo: 203 nombres exportados y 58 propiedades de `STATE`
+  (`STATE.e` → `STATE.game`, `Za` → `GAME_DATA`…). Hecho con análisis de AST y resolución de ámbitos, sin tocar
+  variables locales con el mismo nombre. Tabla completa en `docs/GLOSARIO.md`.
+- [x] `core/state.js` repartido: `constants`, `content`, `achievements`, `palette`, `canvas`, `caches`, `helpers`;
+  el estado inicial de `STATE` vive ahora en `core/store.js`.
+- [ ] Pendiente: quedan ~65 funciones exportadas con nombre minificado (no se pudo deducir su función con seguridad),
+  los nombres privados de `systems/phase4.js` y `systems/romance.js`, y las variables locales/parámetros
+  (`a`, `o`, `n`…) dentro de las funciones. Revisar también que los nombres de módulos reflejen su contenido.
 - [ ] Pendiente: pruebas de jugabilidad completas (tienda, dormir, estaciones, guardado/carga, mina, festivales).

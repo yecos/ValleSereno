@@ -2,7 +2,7 @@
 // Extraído de game.js; los nombres internos siguen minificados.
 import { desktopAdapter } from '../platform/platform.js';
 import { STATE } from './store.js';
-import { SAVE_KEY } from './state.js';
+import { SAVE_KEY } from './constants.js';
 import { migrateSave } from '../world/generation.js';
 import { invalidateTerrain } from '../world/scenes.js';
 

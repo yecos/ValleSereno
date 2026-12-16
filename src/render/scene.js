@@ -2,10 +2,14 @@
 // Extraído de game.js; los nombres internos siguen minificados.
 import { spriteLib } from './sprites.js';
 import { STATE } from '../core/store.js';
-import { camera, INTERIOR_W, shadowCtx, hash3, interiorCanvas, gameCanvas, CROP_DEFS, DIR_VECTORS, shadowCanvas, OUTLINE_COLOR, FOLIAGE_COLORS, INTERIOR_H, dayNumber, FARM_BUILDINGS, ROSA_SPRITES, gameCtx, TILE, isInHouse } from '../core/state.js';
+import { camera, gameCanvas, gameCtx, interiorCanvas, shadowCanvas, shadowCtx } from '../core/canvas.js';
+import { DIR_VECTORS, FARM_BUILDINGS, INTERIOR_H, INTERIOR_W, OUTLINE_COLOR, TILE } from '../core/constants.js';
+import { CROP_DEFS, ROSA_SPRITES } from '../core/content.js';
+import { dayNumber, hash3, isInHouse } from '../core/helpers.js';
+import { FOLIAGE_COLORS } from '../core/palette.js';
 import { drawSprite, getShadowSkew, Mt, Ys, drawSkewed, drawShadow, windSway } from './atmosphere.js';
 import { drawGrassBlades, drawReflections, drawPlayer, drawWater } from './entities.js';
-import { Ct, Mn, Rs, ar, or } from './lighting.js';
+import { Ct, Mn, getHouseSprite, getShopSprite, or } from './lighting.js';
 import { rebuildTerrain, rebuildGrassBlades } from './terrain.js';
 import { itemIcon } from '../systems/farm.js';
 import { todaysFestival, drawFireworks } from '../systems/livestock.js';
@@ -363,7 +367,7 @@ export const renderScene = function (a) {
             }
           }
         if (STATE.game.scene === "farm") {
-          const Y = Rs();
+          const Y = getHouseSprite();
           (ba.push({ y: 4 * TILE, sh: [Y, 2 * TILE - 5, -3, 4 * TILE - 1], f: () => drawSprite(Y, 2 * TILE - 5, -3) }),
             ba.push({
               y: 4 * TILE - 2,
@@ -372,7 +376,7 @@ export const renderScene = function (a) {
                 (drawShadow(8 * TILE + 8, 4 * TILE - 1, 16), drawSprite(spriteLib.bin, 8 * TILE - 1, 3 * TILE));
               },
             }));
-          const ga = ar();
+          const ga = getShopSprite();
           (ba.push({
             y: 3 * TILE - 6,
             sh: [ga.back, 11 * TILE - 4, TILE - 13, 3 * TILE + 1],

@@ -3,7 +3,11 @@
 import { st } from './color.js';
 import { spriteLib } from './sprites.js';
 import { STATE } from '../core/store.js';
-import { camera, hash3, LOOKS, gameCanvas, hexToRgb, DIR_VECTORS, isIndoors, reflectionCtx, FARMER_SPRITES, gameCtx, reflectionCanvas, TILE, lerpRgb } from '../core/state.js';
+import { camera, gameCanvas, gameCtx, reflectionCanvas, reflectionCtx } from '../core/canvas.js';
+import { DIR_VECTORS, TILE } from '../core/constants.js';
+import { FARMER_SPRITES, LOOKS } from '../core/content.js';
+import { hash3, isIndoors } from '../core/helpers.js';
+import { hexToRgb, lerpRgb } from '../core/palette.js';
 import { drawSprite, drawShadow, windSway } from './atmosphere.js';
 import { Mn } from './lighting.js';
 import { itemIcon } from '../systems/farm.js';
