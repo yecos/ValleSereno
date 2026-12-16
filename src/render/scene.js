@@ -608,6 +608,33 @@ export const renderScene = function (a) {
           ((gameCtx.fillStyle = "#3a2412"), gameCtx.fillRect(bx + 8, by - 1, 4, bh + 2));
           ((gameCtx.fillStyle = "#e8414a"), gameCtx.fillRect(bx + 9, by + Math.round((1 - R.progress) * bh), 2, Math.round(R.progress * bh)));
         }
+        if (STATE.game.scene === "farm" && camera.x + t > 57 * TILE && camera.x < 84 * TILE) {
+          const pal = ["#4f93d6", "#fff4d8", "#ffd25a"],
+            gx0 = 57 * TILE + 8,
+            gx1 = 83 * TILE + 8,
+            gy = 4 * TILE - 4;
+          for (let seg = 0; seg < 3; seg++) {
+            const sx = gx0 + ((gx1 - gx0) / 3) * seg,
+              ex = gx0 + ((gx1 - gx0) / 3) * (seg + 1);
+            ((gameCtx.strokeStyle = "#5a3418"),
+              (gameCtx.lineWidth = 0.6),
+              gameCtx.beginPath(),
+              gameCtx.moveTo(sx, gy),
+              gameCtx.quadraticCurveTo((sx + ex) / 2, gy + 8, ex, gy),
+              gameCtx.stroke());
+            for (let J = 1; J < 10; J++) {
+              const ma = J / 10,
+                da = sx + ma * (ex - sx),
+                _a = gy + Math.sin(ma * Math.PI) * 4;
+              ((gameCtx.fillStyle = pal[(J + seg) % 3]),
+                gameCtx.beginPath(),
+                gameCtx.moveTo(da - 2, _a),
+                gameCtx.lineTo(da + 2, _a),
+                gameCtx.lineTo(da, _a + 4),
+                gameCtx.fill());
+            }
+          }
+        }
         if (STATE.game.scene === "farm" && todaysFestival() && camera.x + t > (WORLD.plaza.x0 - 1) * TILE) {
           const Y = ["#e8414a", "#ffd25a", "#4f93d6", "#4caf3c", "#ff8ab8"];
           for (const ga of [WORLD.plaza.y0 * TILE + 2, WORLD.plaza.y1 * TILE + 2]) {
