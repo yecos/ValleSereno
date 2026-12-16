@@ -13,6 +13,7 @@ import { checkAchievements } from '../systems/farm.js';
 import { shopRowHtml, bindShopButtons } from '../systems/interactions.js';
 import { showToast, bumpStat, floatText, fadeTo, sayDialog, openDialog } from './dialogs.js';
 import { buyItem, shopDialogHtml } from '../world/scenes.js';
+import { WORLD, spawnPx } from '../data/world.js';
 
 export const openSupermarket = function () {
       const a = Object.entries(CROP_DEFS)
@@ -279,8 +280,8 @@ export const exitBuilding = function () {
         audioEngine.sfx("puerta"),
         fadeTo("", () => {
           ((STATE.game.scene = "farm"),
-            (STATE.player.x = STATE.game.inRet ? STATE.game.inRet.x : 40 * TILE),
-            (STATE.player.y = STATE.game.inRet ? STATE.game.inRet.y : 5 * TILE),
+            (STATE.player.x = STATE.game.inRet ? STATE.game.inRet.x : spawnPx(WORLD.spawn.town, TILE).x),
+            (STATE.player.y = STATE.game.inRet ? STATE.game.inRet.y : spawnPx(WORLD.spawn.town, TILE).y),
             (STATE.player.dir = "down"),
             (STATE.player._going = !1),
             (STATE.dialogOpen = !1));

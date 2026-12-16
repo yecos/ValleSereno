@@ -16,6 +16,7 @@ import { canStandAt } from './mine-and-fishing.js';
 import { facingTile } from '../ui/building-menus.js';
 import { showToast, bumpStat, floatText, fadeTo, sayDialog, spawnBurst, bagCount, openDialog } from '../ui/dialogs.js';
 import { itemSellPrice, addFriendship, friendHearts, checkQuestProgress, itemDisplayName } from '../world/doors-and-sleep.js';
+import { WORLD, spawnPx } from '../data/world.js';
 
 export const checkAchievements = function () {
       if (!(!STATE.game || STATE.onTitle)) {
@@ -78,7 +79,7 @@ export const migrateToV4 = function (a) {
         (a.ground = a.ground || []),
         (a.lvl = Object.assign({ hoz: 1, hacha: 1 }, a.lvl)));
       for (const o of ["hoz", "hacha"]) a.own.includes(o) || a.own.push(o);
-      ((a.dog = a.dog || { name: "Canelo", aff: 10, x: 6 * TILE + 8, y: 5 * TILE + 8, petted: !1 }),
+      ((a.dog = a.dog || { name: "Canelo", aff: 10, x: spawnPx(WORLD.spawn.dog, TILE).x, y: spawnPx(WORLD.spawn.dog, TILE).y, petted: !1 }),
         (a.horse = a.horse || null));
     };
 

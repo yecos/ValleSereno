@@ -7,7 +7,7 @@ import { clearButtonHighlight } from '../core/loop-and-input.js';
 import { saveGame } from '../core/save.js';
 import { ICON_URLS } from '../core/caches.js';
 import { byId } from '../core/canvas.js';
-import { FARM_BUILDINGS, FOUNTAIN_AREA, MAP_H, MAP_W, SEASON_NAMES, TILE, WEATHER_NAMES, WEEKDAY_NAMES } from '../core/constants.js';
+import { CORE_H, CORE_W, FARM_BUILDINGS, FOUNTAIN_AREA, MAP_H, MAP_W, SEASON_NAMES, TILE, WEATHER_NAMES, WEEKDAY_NAMES } from '../core/constants.js';
 import { CROP_DEFS, ITEM_DEFS, ORES, QUESTS } from '../core/content.js';
 import { dayNumber, growsInSeason, inPlaza, maxStamina } from '../core/helpers.js';
 import { dismountHorse, endingSummaryHtml } from '../systems/farm.js';
@@ -15,6 +15,7 @@ import { todaysFestival } from '../systems/livestock.js';
 import { showToast, bumpStat, floatText, fadeTo, spawnBurst, openDialog } from '../ui/dialogs.js';
 import { achievementProgress } from '../ui/panels.js';
 import { updateAnimalsOvernight, invalidateTerrain } from './scenes.js';
+import { WORLD, spawnPx } from '../data/world.js';
 
 export const checkQuestProgress = function () {
       const a = QUESTS[STATE.game.quest];
@@ -88,8 +89,8 @@ export const advanceDay = function (a) {
       scatterRocks();
       const r = STATE.game.year === 4 && STATE.game.season === 0 && STATE.game.day === 1 && !STATE.game.ended;
       for (let j = 0; j < 5; j++) {
-        const H = 1 + Math.floor(Math.random() * 17),
-          L = 7 + Math.floor(Math.random() * (MAP_H - 8));
+        const H = WORLD.field.x0 + Math.floor(Math.random() * (WORLD.field.x1 - WORLD.field.x0 + 1)),
+          L = WORLD.field.y0 + Math.floor(Math.random() * (WORLD.field.y1 - WORLD.field.y0 + 1));
         STATE.game.map[L][H].k === "grass" && STATE.game.season !== 3 && (STATE.game.map[L][H] = { k: "weed" });
       }
       if (
@@ -100,7 +101,7 @@ export const advanceDay = function (a) {
         (STATE.game.st = Math.round(maxStamina() * (a === "cama" ? (o ? 0.75 : 1) : 0.5))),
         (STATE.game.fat = a === "cama" ? (o ? 25 : 0) : 40),
         STATE.player.ride && dismountHorse(),
-        STATE.game.dog && ((STATE.game.dog.x = 4 * TILE + 8), (STATE.game.dog.y = 5 * TILE + 8)),
+        STATE.game.dog && ((STATE.game.dog.x = spawnPx(WORLD.spawn.player, TILE).x), (STATE.game.dog.y = spawnPx(WORLD.spawn.player, TILE).y)),
         (STATE.game.scene = "house"),
         (STATE.player.x = 3 * TILE + 8),
         (STATE.player.y = 3 * TILE + 8),
@@ -187,7 +188,7 @@ export const leaveHouse = function () {
       if (a) return ((STATE.player.y = 6 * TILE + 2), (STATE.player.dir = "up"), (STATE.inputDirs = {}), clearButtonHighlight(), audioEngine.sfx("error"), showToast(a));
       (audioEngine.sfx("puerta"),
         fadeTo("", () => {
-          ((STATE.game.scene = "farm"), (STATE.player.x = 4 * TILE + 8), (STATE.player.y = 4 * TILE + 10), (STATE.player.dir = "down"), (STATE.dialogOpen = !1));
+          ((STATE.game.scene = "farm"), (STATE.player.x = spawnPx(WORLD.spawn.houseExit, TILE).x), (STATE.player.y = spawnPx(WORLD.spawn.houseExit, TILE).y), (STATE.player.dir = "down"), (STATE.dialogOpen = !1));
         }));
     };
 
@@ -219,10 +220,10 @@ export const buildPasture = function (a) {
     };
 
 export const generateTownWest = function (a, o) {
-      for (let t = 0; t < MAP_H; t++)
-        for (let s = 26; s < MAP_W; s++) {
+      for (let t = 0; t < CORE_H; t++)
+        for (let s = 26; s < CORE_W; s++) {
           let r = "grass";
-          (t === 0 || t === MAP_H - 1 || s === MAP_W - 1
+          (t === 0 || t === CORE_H - 1 || s === CORE_W - 1
             ? (r = "tree")
             : t === 4
               ? (r = "path")

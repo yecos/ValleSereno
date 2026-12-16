@@ -1,12 +1,18 @@
 // Constantes del juego: tamaños del mundo, claves, listas y tablas fijas.
+import { WORLD } from '../data/world.js';
 
 export const TILE = 16;
 
-export const MAP_W = 86;
+export const MAP_W = WORLD.size.w;
 
-export const MAP_H = 20;
+export const CORE_W = WORLD.core.w;
 
-export const SAVE_KEY = "valle-sereno-v1";
+export const CORE_H = WORLD.core.h;
+
+export const MAP_H = WORLD.size.h;
+
+/** v2: mapa ampliado (120×56); las partidas v1 no son compatibles y se ignoran. */
+export const SAVE_KEY = "valle-sereno-v2";
 
 export const SEASON_NAMES = ["Primavera", "Verano", "Otoño", "Invierno"];
 
@@ -61,18 +67,21 @@ export const FARM_BUILDINGS = [
       { id: "herreria", x: 28, y: 1, w: 4, h: 3, spr: "herreria" },
       { id: "ganaderia", x: 33, y: 1, w: 5, h: 3, spr: "ganaderia" },
       { id: "ayunt", x: 44, y: 1, w: 6, h: 3, spr: "ayunt" },
-      { id: "casaL", x: 30, y: 7, w: 4, h: 3, spr: "casaL" },
-      { id: "casaT", x: 50, y: 7, w: 4, h: 3, spr: "casaT" },
+      { id: "casaL", x: 68, y: 25, w: 4, h: 3, spr: "casaL", zone: "prado" },
+      { id: "casaT", x: 75, y: 25, w: 4, h: 3, spr: "casaT", zone: "prado" },
       { id: "super", x: 57, y: 1, w: 5, h: 3, spr: "super", d: 1 },
       { id: "clinica", x: 63, y: 1, w: 4, h: 3, spr: "clinica", d: 1 },
       { id: "iglesia", x: 70, y: 1, w: 6, h: 3, spr: "iglesia", d: 1 },
       { id: "biblio", x: 78, y: 1, w: 5, h: 3, spr: "biblio", d: 1 },
       { id: "taberna", x: 58, y: 7, w: 5, h: 3, spr: "taberna", d: 1 },
       { id: "carpin", x: 66, y: 7, w: 5, h: 3, spr: "carpin", d: 1 },
-      { id: "casaA", x: 72, y: 7, w: 4, h: 3, spr: "casaA", d: 1 },
-      { id: "casaB", x: 79, y: 7, w: 4, h: 3, spr: "casaB", d: 1 },
+      { id: "casaA", x: 82, y: 25, w: 4, h: 3, spr: "casaA", d: 1, zone: "prado" },
+      { id: "casaB", x: 89, y: 25, w: 4, h: 3, spr: "casaB", d: 1, zone: "prado" },
       { id: "mina", x: 8, y: 2, w: 3, h: 3, spr: "mina", d: 1, scene: "hill" },
     ];
+
+/** Busca un edificio exterior por id. */
+export const getBuilding = (id) => FARM_BUILDINGS.find((b) => b.id === id);
 
 export const HOUSE_LAYOUT = [
       "WWWWWWWWWW",
@@ -91,7 +100,7 @@ export const INTERIOR_H = 8;
 
 export const DIR_VECTORS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
-export const FOUNTAIN_AREA = { x0: 42, y0: 8, x1: 45, y1: 10 };
+export const FOUNTAIN_AREA = WORLD.fountain;
 
 export const WATER_CAPACITY = [0, 20, 40, 60, 90];
 

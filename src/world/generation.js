@@ -2,12 +2,15 @@
 // Extraído de game.js; los nombres internos siguen minificados.
 import { st } from '../render/color.js';
 import { STATE } from '../core/store.js';
-import { FARM_BUILDINGS, MAP_H, MAP_W, TILE } from '../core/constants.js';
+import { CORE_H, FARM_BUILDINGS, MAP_H, MAP_W, TILE } from '../core/constants.js';
 import { CROP_DEFS } from '../core/content.js';
 import { clearTreesNearPaths, relocateCoop, scatterStumps, migrateToV4, addHotSprings } from '../systems/farm.js';
 import { newAnimal } from '../systems/interactions.js';
 import { buildPasture, generateTownWest } from './doors-and-sleep.js';
 import { invalidateTerrain, addTownExits, generateTownEast } from './scenes.js';
+import { WORLD, spawnPx } from '../data/world.js';
+import { generateWilds } from './wilds.js';
+import { buildNeighborhood } from './district.js';
 
 export const makeRng = function (a) {
       return () => {
@@ -42,8 +45,8 @@ export const generateFarm = function (a) {
         const s = [];
         for (let r = 0; r < MAP_W; r++) {
           let m = "grass";
-          if (r >= 26) m = "grass";
-          else if (r === 0 || t === 0 || r === 25 || t === MAP_H - 1) m = "tree";
+          if (r >= 26 || t >= CORE_H) m = "grass";
+          else if (r === 0 || t === 0 || r === 25 || t === CORE_H - 1) m = "tree";
           else if (t === 4) m = "path";
           else if (t === 6) m = r === 12 || r === 13 ? "path" : "fence";
           else if (r >= 20 && r <= 23 && t >= 1 && t <= 3) m = "water";
@@ -67,6 +70,8 @@ export const generateFarm = function (a) {
         addHotSprings(n),
         addTownExits(n),
         relocateCoop(n),
+        generateWilds(n, o, { w: MAP_W, h: MAP_H, core: WORLD.core }),
+        buildNeighborhood(n, FARM_BUILDINGS, WORLD.freedSites, o),
         clearTreesNearPaths(n),
         scatterStumps(n, 14, 5, o),
         (STATE.game = {
@@ -109,7 +114,7 @@ export const generateFarm = function (a) {
           stats: {},
           quest: 0,
         }),
-        (STATE.player = { x: 4 * TILE + 8, y: 5 * TILE + 8, dir: "down", walk: 0, hold: null, ride: !1 }),
+        (STATE.player = { x: spawnPx(WORLD.spawn.player, TILE).x, y: spawnPx(WORLD.spawn.player, TILE).y, dir: "down", walk: 0, hold: null, ride: !1 }),
         migrateToV4(STATE.game),
         (STATE.game.v = 11),
         a)

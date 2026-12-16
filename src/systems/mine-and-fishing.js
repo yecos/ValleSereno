@@ -14,6 +14,7 @@ import { exitBuilding, getInterior, facingTile } from '../ui/building-menus.js';
 import { showToast, tileAt, spawnBurst } from '../ui/dialogs.js';
 import { goToSleep, leaveHouse, enterHouse } from '../world/doors-and-sleep.js';
 import { updateNpcSchedule, changeScene, nextMineFloor, updateCompanions } from '../world/scenes.js';
+import { WORLD, districtAt } from '../data/world.js';
 
 export const cycleToolBack = function () {
       if (STATE.dialogOpen || STATE.onTitle) return;
@@ -89,8 +90,15 @@ export const updateFishing = function (a) {
           }
           if (!isIndoors() && !H && STATE.player.dir === "up") {
             const L = facingTile();
-            tileAt(L.x, L.y).b === "casa" && L.x === 4 && ((STATE.doorTimer += a), STATE.doorTimer > 0.2 && ((STATE.doorTimer = 0), enterHouse()));
+            tileAt(L.x, L.y).b === "casa" && L.x === WORLD.houseDoorX && ((STATE.doorTimer += a), STATE.doorTimer > 0.2 && ((STATE.doorTimer = 0), enterHouse()));
           } else STATE.doorTimer = 0;
+          if (STATE.game.scene === "farm") {
+            const d = districtAt(Math.floor(STATE.player.x / TILE), Math.floor(STATE.player.y / TILE));
+            if (d !== STATE.district) {
+              STATE.district = d;
+              d && showToast(d.name);
+            }
+          }
           if (!isIndoors()) {
             const L = tileAt(Math.floor(STATE.player.x / TILE), Math.floor(STATE.player.y / TILE));
             if (L.k === "exit") {
@@ -151,11 +159,11 @@ export const updateLivestock = function (a) {
             (t.walk = (t.walk || 0) + (s || r ? a * 4 : 0)));
           const m = t.x + s,
             $ = t.y + r;
-          m > 19.6 * TILE &&
-            m < 24.5 * TILE &&
-            $ > 10.8 * TILE &&
-            $ < 18.4 * TILE &&
-            !(m > 22.2 * TILE && m < 24.2 * TILE && $ > 10.4 * TILE && $ < 12.2 * TILE) &&
+          m > WORLD.yard.x0 * TILE &&
+            m < WORLD.yard.x1 * TILE &&
+            $ > WORLD.yard.y0 * TILE &&
+            $ < WORLD.yard.y1 * TILE &&
+            !(m > WORLD.yard.blocked.x0 * TILE && m < WORLD.yard.blocked.x1 * TILE && $ > WORLD.yard.blocked.y0 * TILE && $ < WORLD.yard.blocked.y1 * TILE) &&
             ((t.x = m), (t.y = $));
         }
       (updateFireworks(a), updateCompanions(a));

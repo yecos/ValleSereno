@@ -16,6 +16,7 @@ import { todaysFestival, drawFireworks } from '../systems/livestock.js';
 import { getInterior, facingTile } from '../ui/building-menus.js';
 import { cropStage, tileAt } from '../ui/dialogs.js';
 import { renderVisibleTerrain, syncSceneMap } from '../world/scenes.js';
+import { WORLD } from '../data/world.js';
 
 export const renderScene = function (a) {
       syncSceneMap();
@@ -77,9 +78,9 @@ export const renderScene = function (a) {
             gameCtx.fillRect(za * TILE + 3, 6, 2, 1),
             gameCtx.fillRect(za * TILE + 9, 6, 2, 1));
         ((gameCtx.fillStyle = `hsl(${(j / 20) % 360},40%,${45 + Math.sin(j / 90) * 8}%)`),
-          gameCtx.fillRect(7 * TILE + 2, 2 * TILE + 3, 9, 8),
+          gameCtx.fillRect((WORLD.house.x + 5) * TILE + 2, (WORLD.house.y + 1) * TILE + 3, 9, 8),
           (gameCtx.fillStyle = "rgba(255,255,255,.25)"),
-          gameCtx.fillRect(7 * TILE + 2, 2 * TILE + 3 + (Math.floor(j / 40) % 8), 9, 1),
+          gameCtx.fillRect((WORLD.house.x + 5) * TILE + 2, (WORLD.house.y + 1) * TILE + 3 + (Math.floor(j / 40) % 8), 9, 1),
           !STATE.onTitle && !STATE.dialogOpen && !STATE.toolSwing && drawTileHighlight(facingTile()));
         for (const za of STATE.npcs) {
           if (!za.vis || za.scene !== "house") continue;
@@ -368,25 +369,25 @@ export const renderScene = function (a) {
           }
         if (STATE.game.scene === "farm") {
           const Y = getHouseSprite();
-          (ba.push({ y: 4 * TILE, sh: [Y, 2 * TILE - 5, -3, 4 * TILE - 1], f: () => drawSprite(Y, 2 * TILE - 5, -3) }),
+          (ba.push({ y: (WORLD.house.y + 3) * TILE, sh: [Y, WORLD.house.x * TILE - 5, WORLD.house.y * TILE - 19, (WORLD.house.y + 3) * TILE - 1], f: () => drawSprite(Y, WORLD.house.x * TILE - 5, WORLD.house.y * TILE - 19) }),
             ba.push({
-              y: 4 * TILE - 2,
-              sh: [spriteLib.bin, 8 * TILE - 1, 3 * TILE, 4 * TILE - 1],
+              y: (WORLD.bin.y + 1) * TILE - 2,
+              sh: [spriteLib.bin, WORLD.bin.x * TILE - 1, WORLD.bin.y * TILE, (WORLD.bin.y + 1) * TILE - 1],
               f: () => {
-                (drawShadow(8 * TILE + 8, 4 * TILE - 1, 16), drawSprite(spriteLib.bin, 8 * TILE - 1, 3 * TILE));
+                (drawShadow(WORLD.bin.x * TILE + 8, (WORLD.bin.y + 1) * TILE - 1, 16), drawSprite(spriteLib.bin, WORLD.bin.x * TILE - 1, WORLD.bin.y * TILE));
               },
             }));
           const ga = getShopSprite();
           (ba.push({
-            y: 3 * TILE - 6,
-            sh: [ga.back, 11 * TILE - 4, TILE - 13, 3 * TILE + 1],
+            y: (WORLD.shop.y + 2) * TILE - 6,
+            sh: [ga.back, WORLD.shop.x * TILE - 4, WORLD.shop.y * TILE - 13, (WORLD.shop.y + 2) * TILE + 1],
             f: () => {
-              (drawSprite(ga.back, 11 * TILE - 4, TILE - 13),
+              (drawSprite(ga.back, WORLD.shop.x * TILE - 4, WORLD.shop.y * TILE - 13),
                 (STATE.game.min < 1020 || STATE.onTitle) &&
-                  drawSprite(ROSA_SPRITES.down[0], 12 * TILE - 1, TILE - 3 + (Math.floor(j / 700) % 2)));
+                  drawSprite(ROSA_SPRITES.down[0], (WORLD.shop.x + 1) * TILE - 1, WORLD.shop.y * TILE - 3 + (Math.floor(j / 700) % 2)));
             },
           }),
-            ba.push({ y: 3 * TILE, f: () => drawSprite(ga.front, 11 * TILE - 4, 2 * TILE + 1) }));
+            ba.push({ y: (WORLD.shop.y + 2) * TILE, f: () => drawSprite(ga.front, WORLD.shop.x * TILE - 4, (WORLD.shop.y + 1) * TILE + 1) }));
           for (const J of FARM_BUILDINGS)
             if (J.spr && !J.d && J.x * TILE < camera.x + t + 64 && (J.x + J.w) * TILE > camera.x - 64) {
               const ma =
@@ -402,9 +403,9 @@ export const renderScene = function (a) {
           {
             const J = spriteLib.siloS(STATE.game.season);
             ba.push({
-              y: 10 * TILE,
-              sh: [J, 24 * TILE - 3, 10 * TILE - J.height + 1, 10 * TILE - 1],
-              f: () => drawSprite(J, 24 * TILE - 3, 10 * TILE - J.height + 1),
+              y: WORLD.silo.y * TILE,
+              sh: [J, WORLD.silo.x * TILE - 3, WORLD.silo.y * TILE - J.height + 1, WORLD.silo.y * TILE - 1],
+              f: () => drawSprite(J, WORLD.silo.x * TILE - 3, WORLD.silo.y * TILE - J.height + 1),
             });
           }
           for (const J of STATE.game.ground) {
@@ -446,12 +447,12 @@ export const renderScene = function (a) {
             });
           }
           if (
-            (camera.x + t > 40 * TILE &&
-              camera.x < 48 * TILE &&
+            (camera.x + t > (WORLD.statue.x - 4) * TILE &&
+              camera.x < (WORLD.statue.x + 4) * TILE &&
               ba.push({
-                y: 10 * TILE,
-                sh: [spriteLib.statue, 44 * TILE - 8, 9 * TILE - 14, 10 * TILE],
-                f: () => drawSprite(spriteLib.statue, 44 * TILE - 8, 9 * TILE - 14),
+                y: (WORLD.statue.y + 1) * TILE,
+                sh: [spriteLib.statue, WORLD.statue.x * TILE - 8, WORLD.statue.y * TILE - 14, (WORLD.statue.y + 1) * TILE],
+                f: () => drawSprite(spriteLib.statue, WORLD.statue.x * TILE - 8, WORLD.statue.y * TILE - 14),
               }),
             STATE.farmBuildings.out())
           )
@@ -552,18 +553,18 @@ export const renderScene = function (a) {
               gameCtx.fillRect(Math.round(STATE.player.x), Math.round(STATE.player.y) - 32, 1, 4),
               gameCtx.fillRect(Math.round(STATE.player.x), Math.round(STATE.player.y) - 27, 1, 1)));
         }
-        if (STATE.game.scene === "farm" && todaysFestival() && camera.x + t > 37 * TILE) {
+        if (STATE.game.scene === "farm" && todaysFestival() && camera.x + t > (WORLD.plaza.x0 - 1) * TILE) {
           const Y = ["#e8414a", "#ffd25a", "#4f93d6", "#4caf3c", "#ff8ab8"];
-          for (const ga of [5 * TILE + 2, 12 * TILE + 2]) {
+          for (const ga of [WORLD.plaza.y0 * TILE + 2, WORLD.plaza.y1 * TILE + 2]) {
             ((gameCtx.strokeStyle = "#5a3418"),
               (gameCtx.lineWidth = 0.6),
               gameCtx.beginPath(),
-              gameCtx.moveTo(38 * TILE + 8, ga - 10),
-              gameCtx.quadraticCurveTo(44 * TILE, ga - 2, 49 * TILE + 8, ga - 10),
+              gameCtx.moveTo(WORLD.plaza.x0 * TILE + 8, ga - 10),
+              gameCtx.quadraticCurveTo(((WORLD.plaza.x0 + WORLD.plaza.x1 + 1) / 2) * TILE, ga - 2, WORLD.plaza.x1 * TILE + 8, ga - 10),
               gameCtx.stroke());
             for (let J = 1; J < 18; J++) {
               const ma = J / 18,
-                da = 38 * TILE + 8 + ma * (11 * TILE),
+                da = WORLD.plaza.x0 * TILE + 8 + ma * ((WORLD.plaza.x1 - WORLD.plaza.x0) * TILE),
                 _a = ga - 10 + Math.sin(ma * Math.PI) * 6;
               ((gameCtx.fillStyle = Y[J % 5]),
                 gameCtx.beginPath(),
