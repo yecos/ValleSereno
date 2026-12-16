@@ -11,6 +11,13 @@ No existe código fuente legible: `legacy/dist/` es lo único que hay.
 
 (La fuente Pixelify Sans se carga de Google Fonts: sin internet cae a `system-ui`.)
 
+## Versión modular (en progreso)
+    python3 -m http.server 8080      # http://localhost:8080  (usa módulos ES nativos, sin instalar nada)
+
+- `src/main.js` — lógica (aún un solo archivo, nombres minificados).
+- `src/data/` — datos del juego, un archivo por tema (verificado idéntico al original).
+- `src/styles/main.css` — estilos.
+
 ## Estado
 - `legacy/dist/` — copia byte a byte del artifact (ver `legacy/SHA256SUMS`). No editar.
 - `legacy/formatted/index.js` — mismo código con Prettier, para leer.

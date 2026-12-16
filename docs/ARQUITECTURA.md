@@ -39,3 +39,11 @@ Los identificadores siguen minificados (`Pr`, `Ll`, `Za`…).
 
 Siguiente paso seguro: extraer `src/data/` (datos puros) y renombrar sus
 identificadores; después render y audio; la lógica al final, de a un sistema.
+
+## Progreso
+- [x] Datos → `src/data/` (18 módulos + `index.js` que exporta `Za`). Comprobado en Node:
+  el objeto resultante es idéntico al original. Probado en navegador: menú y partida nueva sin errores.
+- [ ] Renombrar identificadores internos de `src/data/`.
+- [ ] Render (líneas 30–2233 del formateado) → `src/render/`.
+- [ ] Audio y opciones → `src/audio/`, `src/core/options.js`.
+- [ ] Lógica → sistemas.
