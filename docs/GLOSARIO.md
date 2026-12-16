@@ -274,7 +274,6 @@ Los nombres se dedujeron del uso y de los textos del propio código; si alguno n
 | `Et` | `WEEKDAY_NAMES` |
 | `xn` | `windSway` |
 | `kr` | `WINTER_SAND_COLORS` |
-
 | `dt` | `relocateCoop` |
 
 ## Propiedades de `STATE` (`core/store.js`)
