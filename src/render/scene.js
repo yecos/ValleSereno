@@ -450,8 +450,10 @@ export const renderScene = function (a) {
             if (J.spr && !J.d && J.x * TILE < camera.x + t + 64 && (J.x + J.w) * TILE > camera.x - 64) {
               const ma =
                   J.spr === "gallinero" ? STATE.farmBuildings.coopSprite(STATE.game.season) : spriteLib.building(J.spr, STATE.game.season),
-                da = J.x * TILE + Math.round((J.w * TILE - ma.width) / 2),
-                _a = (J.y + J.h) * TILE - ma.height + 2;
+                mw = ma.width / (ma.hd || 1),
+                mh = ma.height / (ma.hd || 1),
+                da = J.x * TILE + Math.round((J.w * TILE - mw) / 2),
+                _a = (J.y + J.h) * TILE - mh + 2;
               ba.push({
                 y: (J.y + J.h) * TILE,
                 sh: [ma, da, _a, (J.y + J.h) * TILE - 1],
@@ -545,8 +547,10 @@ export const renderScene = function (a) {
             (Y.x + Y.w) * TILE > camera.x - 64
           ) {
             const ga = spriteLib.district(Y.spr, STATE.game.season),
-              J = Y.x * TILE + Math.round((Y.w * TILE - ga.width) / 2),
-              ma = (Y.y + Y.h) * TILE - ga.height + 2;
+              gw = ga.width / (ga.hd || 1),
+              gh = ga.height / (ga.hd || 1),
+              J = Y.x * TILE + Math.round((Y.w * TILE - gw) / 2),
+              ma = (Y.y + Y.h) * TILE - gh + 2;
             ba.push({
               y: (Y.y + Y.h) * TILE,
               sh: [ga, J, ma, (Y.y + Y.h) * TILE - 1],
@@ -595,7 +599,9 @@ export const renderScene = function (a) {
                 Math.round(J) * STATE.zoom - wa,
                 Math.round(da) * STATE.zoom - Ta,
               ),
-                shadowCtx.drawImage(spriteLib.sil(ga), 0, Math.round(ma) - Math.round(da)));
+                ga.hd
+                  ? shadowCtx.drawImage(spriteLib.sil(ga), 0, Math.round(ma) - Math.round(da), ga.width / ga.hd, ga.height / ga.hd)
+                  : shadowCtx.drawImage(spriteLib.sil(ga), 0, Math.round(ma) - Math.round(da)));
             }
           (gameCtx.setTransform(1, 0, 0, 1, 0, 0),
             (gameCtx.globalAlpha = ie.a),
